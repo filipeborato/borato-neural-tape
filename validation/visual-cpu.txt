@@ -1,0 +1,4 @@
+layers-1x mean absolute error 0.1239/255
+standalone-1x mean absolute error 0.2468/255
+layers-2x mean absolute error 0.1085/255
+standalone-2x mean absolute error 0.2305/255

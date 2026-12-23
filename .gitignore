@@ -1,0 +1,68 @@
+# Build & CMake artifacts
+/build/
+/out/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+panel.zip
+
+# Compiled binaries, plugins & debug symbols
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.idb
+*.exe
+*.dll
+*.so
+*.dylib
+*.vst3/
+*.component/
+*.aaxplugin/
+*.app/
+*.dir/
+
+# Visual Studio / IDEs
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.user
+*.suo
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# Keep generated UI assets versioned (required by CMakeLists.txt)
+!assets/
+!assets/generated/
+!assets/generated/**
+
+# REAPER waveform cache
+*.reapeaks

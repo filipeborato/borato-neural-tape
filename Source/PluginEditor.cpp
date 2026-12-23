@@ -1,0 +1,110 @@
+#include "PluginEditor.h"
+#include "UI/Panel.h"
+
+namespace nt1
+{
+Editor::Editor(Tape& tape) : AudioProcessorEditor(tape), processor(tape)
+{
+    addAndMakeVisible(panel);
+    panel.setSize(1659, 948);
+    panel.addAndMakeVisible(display);
+    bindKnobs();
+    display.powered = buttons.refresh();
+    setResizable(true, false);
+    setResizeLimits(840, 480, 3318, 1896);
+    getConstrainer()->setFixedAspectRatio(1659.0 / 948);
+    setSize(1260, 720);
+    startTimerHz(30);
+}
+
+Editor::~Editor()
+{
+    stopTimer();
+    for (auto* slider : sliders)
+        slider->setLookAndFeel(nullptr);
+}
+
+void Editor::resized()
+{
+    panel.setTransform(AffineTransform::scale(getWidth() / 1659.f, getHeight() / 948.f));
+}
+
+void Editor::paint(Graphics& g)
+{
+    g.addTransform(panel.getTransform());
+    Panel::draw(g, art, rotation, meters);
+}
+
+void Editor::bindKnobs()
+{
+    for (auto knob : param::knobs)
+    {
+        auto& s = *sliders.add(new Slider(knob.layer));
+        s.setSliderStyle(Slider::RotaryHorizontalVerticalDrag);
+        s.setTextBoxStyle(Slider::NoTextBox, false, 0, 0);
+        s.setLookAndFeel(&look);
+        s.setBounds(art[String(knob.layer) + "-control-rotating"].bounds.expanded(2));
+        panel.addAndMakeVisible(s);
+        attachments.add(new AudioProcessorValueTreeState::SliderAttachment(processor.state, knob.id, s));
+        s.setComponentID(knob.id);
+        s.setDoubleClickReturnValue(true, knob.initial);
+        s.onValueChange = [this, &s]
+        {
+            display.readout = String(s.getValue(), s.getMinimum() < 0 ? 1 : 2);
+            display.repaint();
+            readoutUntil = Time::getMillisecondCounterHiRes() + 1100;
+        };
+    }
+}
+
+void Editor::timerCallback()
+{
+    const auto powered = buttons.refresh();
+    String status;
+    if (processor.preferences.requestGpu && processor.meters.gpuCompiled &&
+        processor.meters.effective == Backend::cpu)
+        status = processor.meters.gpu == Backend::unavailable ? "CPU" : "...";
+    if (display.powered != powered || display.status != status)
+    {
+        display.powered = powered;
+        display.status = status;
+        display.repaint();
+    }
+    const auto now = Time::getMillisecondCounterHiRes();
+    if (now >= readoutUntil && display.readout.isNotEmpty())
+    {
+        display.readout.clear();
+        display.repaint();
+    }
+    if (display.powered)
+    {
+        const float speed = buttons.isFast() ? 90.f : 45.f;
+        rotation = std::fmod(rotation + speed * float((now - lastTime) * 0.001), 360.f);
+        panel.repaint(560, 110, 640, 290);
+    }
+    lastTime = now;
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        const auto next = art.meterAngle(display.powered ? processor.meters.output[ch].load() : 0.f);
+        if (meters[ch] != next)
+        {
+            meters[ch] = next;
+            panel.repaint(rect(art.layout["clips"][ch == 0 ? "vu-left" : "vu-right"]));
+        }
+    }
+}
+
+} // namespace nt1
+
+juce::AudioProcessorEditor* Tape::createEditor()
+{
+#if NT1_TESTS
+    if (juce::JUCEApplicationBase::isStandaloneApp() &&
+        juce::JUCEApplication::getCommandLineParameterArray().contains("--nt1-validate"))
+    {
+        extern void validateStandalone();
+        juce::MessageManager::callAsync([] { validateStandalone(); });
+    }
+#endif
+    return new nt1::Editor(*this);
+}

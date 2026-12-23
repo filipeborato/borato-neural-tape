@@ -1,0 +1,79 @@
+{
+  "revision": "228b6e366d0d895e7562a3035fdbd5ff816c442f",
+  "torch": "2.8.0+cpu",
+  "device": "cpu",
+  "experiments": {
+    "EXP1A": {
+      "checkpoint": "GRU-HS[64]-L[DCPreESR]-DS[ReelToReel_Dataset_MiniPulse100_CHOWTAPE]_2",
+      "sha256": "ae8eca02df0450fc5be7254329440497f73a870eb881d109fe1aebd1fcdbed46",
+      "examples": {
+        "109_input.wav": {
+          "rate": 44100,
+          "frames": 220500,
+          "esr": 0.4524664878845215,
+          "correlation": 0.9966362866174887
+        },
+        "21_input.wav": {
+          "rate": 44100,
+          "frames": 220500,
+          "esr": 0.08931335061788559,
+          "correlation": 0.9996326817323159
+        },
+        "52_input.wav": {
+          "rate": 44100,
+          "frames": 220500,
+          "esr": 0.12361439317464828,
+          "correlation": 0.9930540354213518
+        },
+        "77_input.wav": {
+          "rate": 44100,
+          "frames": 220500,
+          "esr": 0.12100129574537277,
+          "correlation": 0.9540161573632059
+        },
+        "78_input.wav": {
+          "rate": 44100,
+          "frames": 220500,
+          "esr": 0.11923115700483322,
+          "correlation": 0.9487775170957646
+        }
+      }
+    },
+    "EXP2": {
+      "checkpoint": "GRU-HS[64]-L[DCPreESR]-DS[ReelToReel_Dataset_MiniPulse100_AKAI_IPS[7.5]_MAXELL]_1",
+      "sha256": "eed513e660fce5a69e2ad1f585d77460d3c0dc233c69f49af0efa43e746b2b21",
+      "examples": {
+        "109_input.wav": {
+          "rate": 44100,
+          "frames": 212308,
+          "esr": 2.146592140197754,
+          "correlation": -0.056195327445735
+        },
+        "52_input.wav": {
+          "rate": 44100,
+          "frames": 212308,
+          "esr": 2.2446820735931396,
+          "correlation": 0.0017709510724437773
+        },
+        "70_input.wav": {
+          "rate": 44100,
+          "frames": 212308,
+          "esr": 2.3699305057525635,
+          "correlation": -0.1890158353684306
+        },
+        "84_input.wav": {
+          "rate": 44100,
+          "frames": 212308,
+          "esr": 2.1838552951812744,
+          "correlation": -0.0017964432997596494
+        },
+        "98_input.wav": {
+          "rate": 44100,
+          "frames": 212308,
+          "esr": 2.0708837509155273,
+          "correlation": -0.03688000882036354
+        }
+      }
+    }
+  }
+}

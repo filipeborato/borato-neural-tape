@@ -1,0 +1,1231 @@
+{
+  "viewBox": [
+    0,
+    0,
+    1659,
+    948
+  ],
+  "sha256": "ffee7d9df987f70d06ef58bfbaae4a2de1e08976a7f911a46d4727d1e0cc0d32",
+  "layers": {
+    "transport-static": {
+      "file": "reels/transport-static",
+      "bounds": [
+        518,
+        105,
+        715,
+        355
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "input-control-static-scale": {
+      "file": "knobs/input-control-static-scale",
+      "bounds": [
+        130,
+        514,
+        197,
+        209
+      ],
+      "pivot": [
+        228,
+        650
+      ],
+      "angle": 0
+    },
+    "input-control-shadow": {
+      "file": "knobs/input-control-shadow",
+      "bounds": [
+        121,
+        555,
+        217,
+        214
+      ],
+      "pivot": [
+        228,
+        650
+      ],
+      "angle": 0
+    },
+    "input-control-rotating": {
+      "file": "knobs/input-control-rotating",
+      "bounds": [
+        151,
+        573,
+        154,
+        154
+      ],
+      "pivot": [
+        228,
+        650
+      ],
+      "angle": 0
+    },
+    "input-control-specular-overlay": {
+      "file": "knobs/input-control-specular-overlay",
+      "bounds": [
+        171,
+        574,
+        114,
+        138
+      ],
+      "pivot": [
+        228,
+        650
+      ],
+      "angle": 0
+    },
+    "drive-control-static-scale": {
+      "file": "knobs/drive-control-static-scale",
+      "bounds": [
+        431,
+        514,
+        197,
+        209
+      ],
+      "pivot": [
+        529,
+        650
+      ],
+      "angle": 0
+    },
+    "drive-control-shadow": {
+      "file": "knobs/drive-control-shadow",
+      "bounds": [
+        422,
+        555,
+        217,
+        214
+      ],
+      "pivot": [
+        529,
+        650
+      ],
+      "angle": 0
+    },
+    "drive-control-rotating": {
+      "file": "knobs/drive-control-rotating",
+      "bounds": [
+        452,
+        573,
+        154,
+        154
+      ],
+      "pivot": [
+        529,
+        650
+      ],
+      "angle": 0
+    },
+    "drive-control-specular-overlay": {
+      "file": "knobs/drive-control-specular-overlay",
+      "bounds": [
+        472,
+        574,
+        114,
+        138
+      ],
+      "pivot": [
+        529,
+        650
+      ],
+      "angle": 0
+    },
+    "bias-control-static-scale": {
+      "file": "knobs/bias-control-static-scale",
+      "bounds": [
+        732,
+        514,
+        197,
+        209
+      ],
+      "pivot": [
+        830,
+        650
+      ],
+      "angle": 0
+    },
+    "bias-control-shadow": {
+      "file": "knobs/bias-control-shadow",
+      "bounds": [
+        723,
+        555,
+        217,
+        214
+      ],
+      "pivot": [
+        830,
+        650
+      ],
+      "angle": 0
+    },
+    "bias-control-rotating": {
+      "file": "knobs/bias-control-rotating",
+      "bounds": [
+        753,
+        573,
+        154,
+        154
+      ],
+      "pivot": [
+        830,
+        650
+      ],
+      "angle": 0
+    },
+    "bias-control-specular-overlay": {
+      "file": "knobs/bias-control-specular-overlay",
+      "bounds": [
+        773,
+        574,
+        114,
+        138
+      ],
+      "pivot": [
+        830,
+        650
+      ],
+      "angle": 0
+    },
+    "mix-control-static-scale": {
+      "file": "knobs/mix-control-static-scale",
+      "bounds": [
+        1033,
+        514,
+        197,
+        209
+      ],
+      "pivot": [
+        1131,
+        650
+      ],
+      "angle": 0
+    },
+    "mix-control-shadow": {
+      "file": "knobs/mix-control-shadow",
+      "bounds": [
+        1024,
+        555,
+        217,
+        214
+      ],
+      "pivot": [
+        1131,
+        650
+      ],
+      "angle": 0
+    },
+    "mix-control-rotating": {
+      "file": "knobs/mix-control-rotating",
+      "bounds": [
+        1054,
+        573,
+        154,
+        154
+      ],
+      "pivot": [
+        1131,
+        650
+      ],
+      "angle": 0
+    },
+    "mix-control-specular-overlay": {
+      "file": "knobs/mix-control-specular-overlay",
+      "bounds": [
+        1074,
+        574,
+        114,
+        138
+      ],
+      "pivot": [
+        1131,
+        650
+      ],
+      "angle": 0
+    },
+    "output-control-static-scale": {
+      "file": "knobs/output-control-static-scale",
+      "bounds": [
+        1334,
+        514,
+        197,
+        209
+      ],
+      "pivot": [
+        1432,
+        650
+      ],
+      "angle": 0
+    },
+    "output-control-shadow": {
+      "file": "knobs/output-control-shadow",
+      "bounds": [
+        1325,
+        555,
+        217,
+        214
+      ],
+      "pivot": [
+        1432,
+        650
+      ],
+      "angle": 0
+    },
+    "output-control-rotating": {
+      "file": "knobs/output-control-rotating",
+      "bounds": [
+        1355,
+        573,
+        154,
+        154
+      ],
+      "pivot": [
+        1432,
+        650
+      ],
+      "angle": 0
+    },
+    "output-control-specular-overlay": {
+      "file": "knobs/output-control-specular-overlay",
+      "bounds": [
+        1375,
+        574,
+        114,
+        138
+      ],
+      "pivot": [
+        1432,
+        650
+      ],
+      "angle": 0
+    },
+    "wow-control-static-scale": {
+      "file": "knobs/wow-control-static-scale",
+      "bounds": [
+        497,
+        787,
+        116,
+        131
+      ],
+      "pivot": [
+        555,
+        874
+      ],
+      "angle": 0
+    },
+    "wow-control-shadow": {
+      "file": "knobs/wow-control-shadow",
+      "bounds": [
+        484,
+        809,
+        144,
+        139
+      ],
+      "pivot": [
+        555,
+        874
+      ],
+      "angle": 0
+    },
+    "wow-control-rotating": {
+      "file": "knobs/wow-control-rotating",
+      "bounds": [
+        512,
+        831,
+        86,
+        86
+      ],
+      "pivot": [
+        555,
+        874
+      ],
+      "angle": 0
+    },
+    "wow-control-specular-overlay": {
+      "file": "knobs/wow-control-specular-overlay",
+      "bounds": [
+        524,
+        832,
+        62,
+        75
+      ],
+      "pivot": [
+        555,
+        874
+      ],
+      "angle": 0
+    },
+    "flutter-control-static-scale": {
+      "file": "knobs/flutter-control-static-scale",
+      "bounds": [
+        772,
+        787,
+        116,
+        131
+      ],
+      "pivot": [
+        830,
+        874
+      ],
+      "angle": 0
+    },
+    "flutter-control-shadow": {
+      "file": "knobs/flutter-control-shadow",
+      "bounds": [
+        759,
+        809,
+        144,
+        139
+      ],
+      "pivot": [
+        830,
+        874
+      ],
+      "angle": 0
+    },
+    "flutter-control-rotating": {
+      "file": "knobs/flutter-control-rotating",
+      "bounds": [
+        787,
+        831,
+        86,
+        86
+      ],
+      "pivot": [
+        830,
+        874
+      ],
+      "angle": 0
+    },
+    "flutter-control-specular-overlay": {
+      "file": "knobs/flutter-control-specular-overlay",
+      "bounds": [
+        799,
+        832,
+        62,
+        75
+      ],
+      "pivot": [
+        830,
+        874
+      ],
+      "angle": 0
+    },
+    "hiss-control-static-scale": {
+      "file": "knobs/hiss-control-static-scale",
+      "bounds": [
+        1047,
+        787,
+        116,
+        131
+      ],
+      "pivot": [
+        1105,
+        874
+      ],
+      "angle": 0
+    },
+    "hiss-control-shadow": {
+      "file": "knobs/hiss-control-shadow",
+      "bounds": [
+        1034,
+        809,
+        144,
+        139
+      ],
+      "pivot": [
+        1105,
+        874
+      ],
+      "angle": 0
+    },
+    "hiss-control-rotating": {
+      "file": "knobs/hiss-control-rotating",
+      "bounds": [
+        1062,
+        831,
+        86,
+        86
+      ],
+      "pivot": [
+        1105,
+        874
+      ],
+      "angle": 0
+    },
+    "hiss-control-specular-overlay": {
+      "file": "knobs/hiss-control-specular-overlay",
+      "bounds": [
+        1074,
+        832,
+        62,
+        75
+      ],
+      "pivot": [
+        1105,
+        874
+      ],
+      "angle": 0
+    },
+    "panel": {
+      "file": "backgrounds/panel",
+      "bounds": [
+        0,
+        0,
+        1659,
+        948
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "model": {
+      "file": "displays/model",
+      "bounds": [
+        1325,
+        143,
+        211,
+        48
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "glass": {
+      "file": "displays/glass",
+      "bounds": [
+        1312,
+        143,
+        244,
+        22
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "reel-left-rotating-shadow": {
+      "file": "reels/reel-left-rotating-shadow",
+      "bounds": [
+        534,
+        95,
+        352,
+        346
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "reel-left-rotating-tape": {
+      "file": "reels/reel-left-rotating-tape",
+      "bounds": [
+        581,
+        133,
+        218,
+        236
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 24.5
+    },
+    "reel-left-rotating": {
+      "file": "reels/reel-left-rotating",
+      "bounds": [
+        562,
+        112,
+        284,
+        284
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 24.5
+    },
+    "reel-left-rotating-shine": {
+      "file": "reels/reel-left-rotating-shine",
+      "bounds": [
+        583,
+        114,
+        232,
+        281
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "reel-left-rotating-windows": {
+      "file": "reels/reel-left-rotating-windows",
+      "bounds": [
+        579,
+        131,
+        222,
+        240
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 24.5
+    },
+    "reel-left-rotating-hub": {
+      "file": "reels/reel-left-rotating-hub",
+      "bounds": [
+        649,
+        202,
+        112,
+        111
+      ],
+      "pivot": [
+        704.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "vu-left-housing": {
+      "file": "meters/vu-left-housing",
+      "bounds": [
+        72,
+        113,
+        413,
+        162
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-left-light": {
+      "file": "meters/vu-left-light",
+      "bounds": [
+        129,
+        128,
+        340,
+        131
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-left-scale": {
+      "file": "meters/vu-left-scale",
+      "bounds": [
+        150,
+        150,
+        291,
+        81
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-left-glass": {
+      "file": "meters/vu-left-glass",
+      "bounds": [
+        129,
+        128,
+        340,
+        131
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-left-needle-shadow": {
+      "file": "meters/vu-left-needle-shadow",
+      "bounds": [
+        259,
+        181,
+        51,
+        148
+      ],
+      "pivot": [
+        304.5,
+        325.5
+      ],
+      "angle": -16.2
+    },
+    "vu-left-needle": {
+      "file": "meters/vu-left-needle",
+      "bounds": [
+        257,
+        177,
+        45,
+        145
+      ],
+      "pivot": [
+        299.0,
+        321.0
+      ],
+      "angle": -16.2
+    },
+    "reel-right-rotating-shadow": {
+      "file": "reels/reel-right-rotating-shadow",
+      "bounds": [
+        886,
+        95,
+        352,
+        346
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "reel-right-rotating-tape": {
+      "file": "reels/reel-right-rotating-tape",
+      "bounds": [
+        946,
+        131,
+        233,
+        226
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": -11.5
+    },
+    "reel-right-rotating": {
+      "file": "reels/reel-right-rotating",
+      "bounds": [
+        914,
+        112,
+        284,
+        284
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": -11.5
+    },
+    "reel-right-rotating-shine": {
+      "file": "reels/reel-right-rotating-shine",
+      "bounds": [
+        935,
+        114,
+        232,
+        281
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "reel-right-rotating-windows": {
+      "file": "reels/reel-right-rotating-windows",
+      "bounds": [
+        944,
+        129,
+        236,
+        229
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": -11.5
+    },
+    "reel-right-rotating-hub": {
+      "file": "reels/reel-right-rotating-hub",
+      "bounds": [
+        1001,
+        202,
+        112,
+        111
+      ],
+      "pivot": [
+        1056.0,
+        254.0
+      ],
+      "angle": 0
+    },
+    "vu-right-housing": {
+      "file": "meters/vu-right-housing",
+      "bounds": [
+        70,
+        289,
+        415,
+        162
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-right-light": {
+      "file": "meters/vu-right-light",
+      "bounds": [
+        129,
+        304,
+        340,
+        131
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-right-scale": {
+      "file": "meters/vu-right-scale",
+      "bounds": [
+        150,
+        326,
+        291,
+        81
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-right-glass": {
+      "file": "meters/vu-right-glass",
+      "bounds": [
+        129,
+        304,
+        340,
+        131
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "vu-right-needle-shadow": {
+      "file": "meters/vu-right-needle-shadow",
+      "bounds": [
+        259,
+        357,
+        51,
+        148
+      ],
+      "pivot": [
+        304.5,
+        501.5
+      ],
+      "angle": -16.2
+    },
+    "vu-right-needle": {
+      "file": "meters/vu-right-needle",
+      "bounds": [
+        257,
+        353,
+        45,
+        145
+      ],
+      "pivot": [
+        299.0,
+        497.0
+      ],
+      "angle": -16.2
+    },
+    "cpu-toggle-active": {
+      "file": "buttons/cpu-toggle-active",
+      "bounds": [
+        1323,
+        20,
+        80,
+        43
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "cpu-toggle-inactive": {
+      "file": "buttons/cpu-toggle-inactive",
+      "bounds": [
+        1323,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "cpu-toggle-pressed": {
+      "file": "buttons/cpu-toggle-pressed",
+      "bounds": [
+        1323,
+        20,
+        80,
+        43
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "cpu-toggle-disabled": {
+      "file": "buttons/cpu-toggle-disabled",
+      "bounds": [
+        1323,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "gpu-toggle-active": {
+      "file": "buttons/gpu-toggle-active",
+      "bounds": [
+        1402,
+        20,
+        80,
+        43
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "gpu-toggle-inactive": {
+      "file": "buttons/gpu-toggle-inactive",
+      "bounds": [
+        1402,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "gpu-toggle-pressed": {
+      "file": "buttons/gpu-toggle-pressed",
+      "bounds": [
+        1402,
+        20,
+        80,
+        43
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "gpu-toggle-disabled": {
+      "file": "buttons/gpu-toggle-disabled",
+      "bounds": [
+        1402,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "power-switch-active": {
+      "file": "buttons/power-switch-active",
+      "bounds": [
+        1546,
+        5,
+        59,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "power-switch-inactive": {
+      "file": "buttons/power-switch-inactive",
+      "bounds": [
+        1546,
+        4,
+        59,
+        80
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "power-switch-pressed": {
+      "file": "buttons/power-switch-pressed",
+      "bounds": [
+        1546,
+        5,
+        59,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "power-switch-disabled": {
+      "file": "buttons/power-switch-disabled",
+      "bounds": [
+        1546,
+        4,
+        59,
+        80
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-375-active": {
+      "file": "buttons/speed-375-active",
+      "bounds": [
+        1304,
+        236,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-375-inactive": {
+      "file": "buttons/speed-375-inactive",
+      "bounds": [
+        1317,
+        250,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-375-pressed": {
+      "file": "buttons/speed-375-pressed",
+      "bounds": [
+        1304,
+        236,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-375-disabled": {
+      "file": "buttons/speed-375-disabled",
+      "bounds": [
+        1317,
+        250,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-75-active": {
+      "file": "buttons/speed-75-active",
+      "bounds": [
+        1431,
+        236,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-75-inactive": {
+      "file": "buttons/speed-75-inactive",
+      "bounds": [
+        1444,
+        250,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-75-pressed": {
+      "file": "buttons/speed-75-pressed",
+      "bounds": [
+        1431,
+        236,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "speed-75-disabled": {
+      "file": "buttons/speed-75-disabled",
+      "bounds": [
+        1444,
+        250,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-std-active": {
+      "file": "buttons/quality-std-active",
+      "bounds": [
+        1304,
+        355,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-std-inactive": {
+      "file": "buttons/quality-std-inactive",
+      "bounds": [
+        1317,
+        369,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-std-pressed": {
+      "file": "buttons/quality-std-pressed",
+      "bounds": [
+        1304,
+        355,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-std-disabled": {
+      "file": "buttons/quality-std-disabled",
+      "bounds": [
+        1317,
+        369,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-hq-active": {
+      "file": "buttons/quality-hq-active",
+      "bounds": [
+        1431,
+        355,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-hq-inactive": {
+      "file": "buttons/quality-hq-inactive",
+      "bounds": [
+        1444,
+        369,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-hq-pressed": {
+      "file": "buttons/quality-hq-pressed",
+      "bounds": [
+        1431,
+        355,
+        134,
+        79
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "quality-hq-disabled": {
+      "file": "buttons/quality-hq-disabled",
+      "bounds": [
+        1444,
+        369,
+        108,
+        53
+      ],
+      "pivot": null,
+      "angle": 0
+    }
+  },
+  "clips": {
+    "vu-left": [
+      129.0,
+      128.0,
+      340.0,
+      131.0,
+      6.0
+    ],
+    "vu-right": [
+      129.0,
+      304.0,
+      340.0,
+      131.0,
+      6.0
+    ]
+  },
+  "ticks": [
+    [
+      -20,
+      -49.58756902640758
+    ],
+    [
+      -10,
+      -32.9501124841108
+    ],
+    [
+      -7,
+      -21.07317608430312
+    ],
+    [
+      -5,
+      -11.451030830590412
+    ],
+    [
+      -3,
+      -1.7871721283956048
+    ],
+    [
+      -1,
+      16.30130065305606
+    ],
+    [
+      0,
+      25.183109970650772
+    ],
+    [
+      1,
+      33.82721226539727
+    ],
+    [
+      3,
+      47.73271864355918
+    ]
+  ],
+  "hit": {
+    "cpu-toggle": [
+      1324.0,
+      25.5,
+      77,
+      36
+    ],
+    "gpu-toggle": [
+      1405.5,
+      25.5,
+      77,
+      36
+    ],
+    "power-switch": [
+      1551.0,
+      8.0,
+      49,
+      69
+    ],
+    "speed-375": [
+      1320.0,
+      252.0,
+      102,
+      47
+    ],
+    "speed-75": [
+      1447.0,
+      252.0,
+      102,
+      47
+    ],
+    "quality-std": [
+      1320.0,
+      371.0,
+      102,
+      47
+    ],
+    "quality-hq": [
+      1447.0,
+      371.0,
+      102,
+      47
+    ]
+  },
+  "densities": [
+    1,
+    2
+  ],
+  "led": [
+    1343.17,
+    154.9,
+    3.9499999999999886,
+    4.2
+  ]
+}

@@ -1,0 +1,21 @@
+name: Windows CPU
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: juce-framework/JUCE
+          ref: ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a
+          path: build/JUCE
+      - run: cmake -S . -B build/ci -A x64 "-DJUCE_DIR=$PWD/build/JUCE" -DNT1_CUDA=OFF
+      - run: cmake --build build/ci --config Release --parallel 4
+      - run: ctest --test-dir build/ci -C Release --timeout 120 --output-on-failure
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 soundfile==0.13.1 Pillow==12.2.0 pedalboard==0.9.17
+      - run: python Tests/test_alignment.py
+      - run: python Tests/test_controls.py --build build/ci
+      - run: python tools/validate_ui_assets.py --standalone

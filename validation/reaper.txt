@@ -1,0 +1,20 @@
+7.86/x64
+index 0
+VST3: Borato NT-1 (Borato Company)
+binary build/BoratoNT1_artefacts/Release/VST3/Borato NT-1.vst3/Contents/x86_64-win/Borato NT-1.vst3<1104765692{ABCDEF019182FAEB426F7261424E7431
+PDC 1408
+0 INPUT
+1 DRIVE
+2 BIAS
+3 MIX
+4 OUTPUT
+5 WOW
+6 FLUTTER
+7 HISS
+8 Tape Speed
+9 Quality
+10 Bypass
+11 Bypass
+12 Wet
+13 Delta
+bias points 3

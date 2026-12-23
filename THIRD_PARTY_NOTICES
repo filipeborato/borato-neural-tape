@@ -1,0 +1,35 @@
+Borato NT-1 0.2.0
+
+Original C++ and Python code and the six locally trained NT-1 weight packs
+are offered under AGPL-3.0-only. See LICENSE. This notice does not grant
+rights in third-party recordings, trademarks, fonts, drivers or SDKs.
+
+JUCE 9.0.7, JUCE Framework contributors and rights holders.
+Open-source licensing route AGPLv3. See docs/JUCE-LICENSE.md and
+docs/JUCE.spdx.json for upstream third-party components and notices.
+VST3 SDK, Copyright 2025 Steinberg Media Technologies GmbH, MIT.
+The full notice is in docs/VST3-LICENSE.txt.
+ASIO SDK, Copyright 2025 Steinberg Media Technologies GmbH.
+Use the GPLv3 alternative. See docs/ASIO-LICENSE.txt.
+
+Research and data attribution
+Otto Mikkonen, Alec Wright, Eloi Moliner and Vesa Välimäki.
+Neural Modeling of Magnetic Tape Recorders, DAFx 2023.
+https://arxiv.org/abs/2305.16862
+https://github.com/01tot10/neural-tape-modeling
+Upstream code MIT notice in docs/neural-tape-MIT.txt.
+Magnetic Tape Recorder Dataset, https://doi.org/10.5281/zenodo.8085482
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Local research uses time-aligned excerpts, subset selection and segmentation.
+No downloaded WAV or upstream trained checkpoint is bundled in the plugin.
+
+Synthetic teaching system
+CHOW Tape Model 2.11.4 by Jatin Chowdhury and contributors, GPLv3.
+https://github.com/jatinchowdhury18/AnalogTapeModel
+Used externally on locally generated excitation. No CHOW plugin binary or
+source code is incorporated. The validation teacher WAV is a rendered example.
+
+Development-only software and optional local CUDA builds
+See docs/licenses.md. CUDA Toolkit, driver and redistributables are subject
+to NVIDIA terms. The CPU build has no CUDA runtime dependency. No permission
+to distribute a linked CUDA build is inferred from the price of the toolkit.

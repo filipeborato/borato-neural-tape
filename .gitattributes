@@ -1,0 +1,7 @@
+# Preserve the exact bytes checked by the asset and model validators.
+assets/Borato-NT1-Vector-Master.svg -text
+Models/Bias.inc -text
+Models/Weights/*.bin binary
+Tests/Vectors/*.test binary
+*.png binary
+*.wav binary
