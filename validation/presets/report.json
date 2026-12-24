@@ -145,7 +145,9 @@
         "bias": 0.004127,
         "output_db": 0.018882,
         "tape_speed": 0.027068
-      }
+      },
+      "hq_delta_lufs_48k": -0.082,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Analog Glue": {
       "parameters": {
@@ -291,7 +293,9 @@
         "output_db": 0.000338,
         "hiss": 1e-05,
         "tape_speed": 0.025094
-      }
+      },
+      "hq_delta_lufs_48k": 0.035,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Warm Reel": {
       "parameters": {
@@ -438,7 +442,9 @@
         "flutter": 0.016857,
         "hiss": 4.5e-05,
         "tape_speed": 0.064887
-      }
+      },
+      "hq_delta_lufs_48k": -0.187,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Driven Tape": {
       "parameters": {
@@ -585,7 +591,9 @@
         "flutter": 0.018646,
         "hiss": 2.7e-05,
         "tape_speed": 0.055825
-      }
+      },
+      "hq_delta_lufs_48k": 0.115,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Vintage Console": {
       "parameters": {
@@ -730,7 +738,9 @@
         "output_db": 0.009545,
         "hiss": 1.9e-05,
         "tape_speed": 0.027691
-      }
+      },
+      "hq_delta_lufs_48k": -0.024,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Worn Tape": {
       "parameters": {
@@ -877,7 +887,9 @@
         "flutter": 0.094811,
         "hiss": 0.000255,
         "tape_speed": 0.105777
-      }
+      },
+      "hq_delta_lufs_48k": -0.211,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Dream Reel": {
       "parameters": {
@@ -1024,7 +1036,9 @@
         "flutter": 0.060243,
         "hiss": 8.9e-05,
         "tape_speed": 0.107674
-      }
+      },
+      "hq_delta_lufs_48k": -0.15,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Lo-Fi Archive": {
       "parameters": {
@@ -1171,7 +1185,9 @@
         "flutter": 0.169442,
         "hiss": 0.000453,
         "tape_speed": 0.128739
-      }
+      },
+      "hq_delta_lufs_48k": -0.248,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Parallel Tape": {
       "parameters": {
@@ -1316,7 +1332,9 @@
         "mix": 0.07651,
         "output_db": 0.002439,
         "tape_speed": 0.015164
-      }
+      },
+      "hq_delta_lufs_48k": 0.227,
+      "hq_cpu_cuda_det_max_diff": 0.0
     },
     "Neutral Reference": {
       "parameters": {
@@ -1457,12 +1475,24 @@
       "parameter_ablation_48k": {
         "output_db": 0.022956,
         "tape_speed": 0.026571
-      }
+      },
+      "hq_delta_lufs_48k": -0.119,
+      "hq_cpu_cuda_det_max_diff": 0.0
     }
   },
   "switching_max_step": {
     "44100": 0.08528,
     "48000": 0.0641,
     "96000": 0.04002
+  },
+  "hq_antialias_48k": {
+    "9973": {
+      "STD": -28.13,
+      "HQ": -108.98
+    },
+    "11497": {
+      "STD": -34.2,
+      "HQ": -113.11
+    }
   }
 }

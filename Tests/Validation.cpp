@@ -68,8 +68,12 @@ bool capture()
     if (!click(keys.standard) || !keys.standard.getToggleState() ||
         editor.getComponentAt(keys.high.hit.getCentre()) != &keys.high)
         return false;
-    if (!click(keys.slow) || keys.isFast() || !click(keys.fast) || !keys.isFast() || keys.high.isEnabled() ||
-        !keys.standard.getToggleState() || tape.state.getParameter(param::quality)->isAutomatable())
+    if (!click(keys.slow) || keys.isFast() || !click(keys.fast) || !keys.isFast() || !keys.high.isEnabled() ||
+        !click(keys.high) || !keys.high.getToggleState() || keys.standard.getToggleState() ||
+        tape.state.getRawParameterValue(param::quality)->load() != 1.f ||
+        !click(keys.standard) || !keys.standard.getToggleState() || keys.high.getToggleState() ||
+        tape.state.getRawParameterValue(param::quality)->load() != 0.f ||
+        tape.state.getParameter(param::quality)->isAutomatable())
         return false;
     tape.state.getParameter(param::speed)->setValueNotifyingHost(0.f);
     tape.state.getParameter(param::bypass)->setValueNotifyingHost(1.f);

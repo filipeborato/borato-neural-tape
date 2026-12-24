@@ -19,7 +19,7 @@ struct Telemetry
     std::atomic<int> devices{0}, activeDevice{-1}, gpuJobs{0}, mismatches{0};
     std::atomic<bool> gpuCompiled{false};
     std::atomic<int> rate{0}, latency{0}, underruns{0};
-    std::atomic<bool> fast{true};
+    std::atomic<bool> fast{true}, hq{false};
 };
 
 struct Preferences

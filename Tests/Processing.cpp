@@ -25,6 +25,15 @@ bool recall()
         juce::ValueTree::fromXml("<NT1 version=\"2\"><PARAM id=\"bias\" value=\"0.9\"/></NT1>"));
     if (float(v2.getChild(0)["value"]) != .5f)
         return false;
+    const auto v3 = nt1::param::migrate(
+        juce::ValueTree::fromXml("<NT1 version=\"3\"><PARAM id=\"quality\" value=\"1\"/></NT1>"));
+    if (float(v3.getChild(0)["value"]) != 0.f)
+        return false;
+    source.state.getParameter(nt1::param::quality)->setValueNotifyingHost(1.f);
+    source.getStateInformation(saved);
+    restored.setStateInformation(saved.getData(), int(saved.getSize()));
+    if (restored.state.getRawParameterValue(nt1::param::quality)->load() != 1.f)
+        return false;
     auto old = juce::ValueTree::fromXml(
         "<NT1><PARAM id=\"drive\" value=\"75\"/><PARAM id=\"power\" value=\"0\"/></NT1>");
     const auto migrated = nt1::param::migrate(old);
@@ -147,12 +156,13 @@ bool presetSystem()
     return true;
 }
 
-bool invariant(int rate)
+bool invariant(int rate, bool hq = false)
 {
     Tape tape;
     juce::MidiBuffer midi;
     tape.state.getParameter("mix")->setValueNotifyingHost(1.f);
     tape.state.getParameter("bias")->setValueNotifyingHost(.125f);
+    tape.state.getParameter(nt1::param::quality)->setValueNotifyingHost(hq ? 1.f : 0.f);
     tape.prepareToPlay(rate, 64);
     Block a(2, 4097);
     a.clear();
@@ -162,7 +172,9 @@ bool invariant(int rate)
     Block b(a);
     tape.processBlock(a, midi);
     const int delay = tape.meters.gpuCompiled ? nt1::GpuPipeline::delay(64) : 0;
-    if (tape.getLatencySamples() != delay || std::abs(a.getSample(0, delay)) < .01f ||
+    if (tape.getLatencySamples() != delay ||
+        (!hq && std::abs(a.getSample(0, delay)) < .01f) ||
+        (hq && a.getMagnitude(0, delay, 32) < .01f) ||
         a.getMagnitude(1, 0, 4097) > 1e-5f)
         return false;
     tape.reset();
@@ -174,7 +186,7 @@ bool invariant(int rate)
         offset += n;
     }
     for (int i = 0; i < 4097; ++i)
-        if (a.getSample(0, i) != b.getSample(0, i))
+        if (std::abs(a.getSample(0, i) - b.getSample(0, i)) > (hq ? 1e-5f : 0.f))
             return false;
     b.setSample(0, 1, std::numeric_limits<float>::quiet_NaN());
     b.setSample(1, 0, std::numeric_limits<float>::infinity());
@@ -225,7 +237,7 @@ bool checkProcessing()
            "pdc\n";
     for (int rate : {44100, 48000, 96000})
     {
-        if (!invariant(rate))
+        if (!invariant(rate, false) || !invariant(rate, true))
             return false;
         for (int frames : {64, 128, 256, 512, 1024})
             for (int channels : {1, 2})

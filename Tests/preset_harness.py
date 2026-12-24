@@ -272,6 +272,28 @@ def run_harness(cpu_build, cuda_build=None, write_audio=True):
             fx_cpu, presets, corpora[rate]["mix"], rate
         )
 
+    # HQ mode anti-aliasing & preset check (2x oversampling + GRU32)
+    report["hq_antialias_48k"] = {}
+    t48 = np.arange(48000 * 2) / 48000
+    for f_in in (9973, 11497):
+        sig_hi = np.stack([0.65 * np.sin(2.0 * np.pi * f_in * t48)] * 2, axis=1).astype(np.float32)
+        folded = 48000 - 3 * f_in
+        entry_aa = {}
+        for q in ("STD", "HQ"):
+            y_aa = apply_and_render(
+                fx_cpu, sig_hi, 48000,
+                dict(input_db=0.0, drive_db=6.0, bias=0.5, mix=1.0, output_db=0.0,
+                     wow=0.0, flutter=0.0, hiss=0.0, tape_speed="7.5 IPS", quality=q),
+            )[48000:, 0]
+            sp = np.abs(np.fft.rfft(y_aa)) * 2.0 / 48000
+            entry_aa[q] = round(db(sp[folded] / max(sp[f_in], 1e-12)), 2)
+        assert entry_aa["HQ"] < entry_aa["STD"] - 15.0, (f_in, entry_aa)
+        report["hq_antialias_48k"][str(f_in)] = entry_aa
+    # Reset quality to STD before STD preset battery
+    fx_cpu.quality = "STD"
+    if fx_cuda is not None:
+        fx_cuda.quality = "STD"
+
     spectral_curves = {}
     freqs_ref = None
 
@@ -327,6 +349,23 @@ def run_harness(cpu_build, cuda_build=None, write_audio=True):
                 rate_info["cpu_cuda_lufs_diff_db"] = round(float(lufs_cuda_diff), 4)
                 rate_info["cpu_cuda_spectral_max_diff_db"] = round(float(max_band_diff), 4)
             entry["rates"][str(rate)] = rate_info
+
+        # Also validate HQ mode across all 10 presets at 48 kHz
+        hq_params = dict(params, quality="HQ")
+        mix_hq = apply_and_render(fx_cpu, corpora[48000]["mix"], 48000, hq_params)
+        hq_dlufs = k_weighted_lufs(mix_hq, 48000) - k_weighted_lufs(corpora[48000]["mix"], 48000)
+        assert abs(hq_dlufs) <= 0.35, (name, "HQ", hq_dlufs)
+        entry["hq_delta_lufs_48k"] = round(float(hq_dlufs), 3)
+        if fx_cuda is not None:
+            det_hq = dict(hq_params, wow=0.0, flutter=0.0, hiss=0.0)
+            hq_cpu_det = apply_and_render(fx_cpu, corpora[48000]["mix"], 48000, det_hq)
+            hq_cuda_det = apply_and_render(fx_cuda, corpora[48000]["mix"], 48000, det_hq)
+            hq_parity = float(np.max(np.abs(hq_cpu_det - hq_cuda_det)))
+            assert hq_parity < 1e-5, (name, "HQ", hq_parity)
+            entry["hq_cpu_cuda_det_max_diff"] = hq_parity
+        fx_cpu.quality = "STD"
+        if fx_cuda is not None:
+            fx_cuda.quality = "STD"
 
         # All 6 musical sources at 48 kHz + loudness-compensated A/B WAV exports
         for src, dry in corpora[48000].items():

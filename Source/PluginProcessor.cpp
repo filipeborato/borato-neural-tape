@@ -38,10 +38,10 @@ void Tape::processBlockBypassed(AudioBuffer<float>& buffer, MidiBuffer&)
 void Tape::getStateInformation(MemoryBlock& bytes)
 {
     auto tree = state.copyState();
-    tree.setProperty("version", 3, nullptr);
+    tree.setProperty("version", 4, nullptr);
     tree.setProperty("backend", preferences.requestGpu.load() ? "gpu" : "cpu", nullptr);
     tree.setProperty("device", preferences.device.load(), nullptr);
-    tree.setProperty("model", "nt1-chow-gru16-v1", nullptr);
+    tree.setProperty("model", parameters.read().quality > .5f ? "nt1-chow-gru32-hq-v1" : "nt1-chow-gru16-v1", nullptr);
     presets.writeToState(tree);
     if (auto xml = tree.createXml())
         copyXmlToBinary(*xml, bytes);

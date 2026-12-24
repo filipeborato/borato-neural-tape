@@ -10,7 +10,7 @@ Versão 0.3.0 para avaliação no Windows x64. O plugin JUCE processa áudio mon
 
 Ouça [a entrada](validation/audio/dry.wav) e [o render do REAPER](validation/audio/reaper.wav). Para comparar com o professor na mesma escala, use [excitação](validation/audio/source.wav), [CHOWTape](validation/audio/teacher.wav) e [NT-1](validation/audio/prediction.wav). Os dois grupos usam sinais diferentes. Veja [resultados e limites](docs/results.md).
 
-Use 44,1, 48 ou 96 kHz. As demais taxas passam a seco. Comece com volume baixo e ajuste Mix para 1 ao ouvir a via processada. O Bias reage ao arrasto e à automação. Em 0,50 preserva o sinal original da GRU. HQ continua indisponível porque só há um nível de qualidade validado.
+Use 44,1, 48 ou 96 kHz. As demais taxas passam a seco. Comece com volume baixo e ajuste Mix para 1 ao ouvir a via processada. O Bias reage ao arrasto e à automação. Em 0,50 preserva o sinal original da GRU. O modo **STD** executa a GRU16 na taxa nativa e o modo **HQ** ativa oversampling 2× (polyphase IIR) com modelos **GRU32** dedicados (88,2, 96 e 192 kHz) para redução de aliasing.
 
 Use a variante CUDA para trocar entre CPU e GPU durante o áudio. O display mostra três pontos até receber áudio válido da placa e indica CPU em falha de inicialização. O botão aceso segue o processamento efetivo. A versão CUDA mantém inferência de segurança na CPU e reserva de 512 a 1.408 amostras de PDC mesmo em CPU. Para latência zero, use o build exclusivo de CPU. As duas variantes mantêm a mesma identificação VST3.
 

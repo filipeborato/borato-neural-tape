@@ -9,7 +9,7 @@ import torch
 from torch import nn
 
 from metrics import Losses
-from teacher import DATA, RATES, SPEEDS
+from teacher import DATA, RATES, HQ_RATES, SPEEDS
 
 RUNS = Path("build/runs")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -80,7 +80,7 @@ def train(profile, hidden, objective, steps, context_length=64):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("suite", choices=["ablation","profiles","pair"])
+    cli.add_argument("suite", choices=["ablation","profiles","hq","pair"])
     cli.add_argument("--profile", default="48000-7.5")
     cli.add_argument("--context", type=int, default=64)
     cli.add_argument("--width", type=int, default=16)
@@ -99,5 +99,11 @@ if __name__ == "__main__":
         for rate in RATES:
             for speed in SPEEDS:
                 train(f"{rate}-{speed}",a.width,a.loss,a.steps)
+    elif a.suite == "hq":
+        for rate in HQ_RATES:
+            ctx = 512 if rate == 192000 else 384 if rate == 96000 else 256
+            steps = 4000 if rate >= 96000 else 3000
+            for speed in SPEEDS:
+                train(f"{rate}-{speed}", 32, "mae", steps, ctx)
     else:
         train(a.profile,a.width,a.loss,a.steps,a.context)
