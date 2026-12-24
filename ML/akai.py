@@ -21,8 +21,8 @@ from metrics import Losses
 ROOT = Path.cwd()
 RATE = 44100
 # The record-to-play head gap takes twice as long at half the speed.
-TAPES = {"maxell": dict(ips=7.5, lead=7056, tone=False, work=ROOT/"build/v02", pinned="akai-alignment.json"),
-         "scotch": dict(ips=3.75, lead=14112, tone=True, work=ROOT/"build/v02/scotch", pinned="akai-scotch-alignment.json")}
+TAPES = {"maxell": dict(ips=7.5, lead=7056, work=ROOT/"build/v02/maxell", pinned="akai-alignment.json"),
+         "scotch": dict(ips=3.75, lead=14112, work=ROOT/"build/v02/scotch", pinned="akai-scotch-alignment.json")}
 
 
 def digest(path):
@@ -226,13 +226,12 @@ def tone_error(path, width, rate, hz, log):
     return float(abs(20*np.log10(gain)-20/np.log(10)*np.interp(np.log(test),np.log(hz),log)).max())
 
 
-def run(pairs, rate, width, batch, tape, ips, response=None):
+def run(pairs, rate, width, batch, tape, ips, response):
     divisor = math.gcd(rate,RATE)
     profile = f"{tape}-{rate}"
     data = {k:signal.resample_poly(v,rate//divisor,RATE//divisor,axis=0) for k,v in pairs.items()}
     values = {k:data[k][None] for k in ("train","val")}
-    if response:
-        values["train"] = with_noise(data["train"],rate,*response)
+    values["train"] = with_noise(data["train"],rate,*response)
     for split, value in values.items():
         np.save(train.DATA / f"{profile}-{split}",value)
     steps = 4000 if rate >= 96000 else 3000
@@ -262,8 +261,8 @@ def run(pairs, rate, width, batch, tape, ips, response=None):
             runs.append(r)
     # A model that amplifies float32 rounding cannot meet the C++ parity limit, whatever its score.
     rounding = {r["name"]:rounding_error(models[r["name"]],width) for r in runs}
-    tone = {r["name"]:tone_error(models[r["name"]],width,rate,*response) for r in runs} if response else {}
-    stable = [r for r in runs if rounding[r["name"]] < 5e-5 and tone.get(r["name"],0) < 2]
+    tone = {r["name"]:tone_error(models[r["name"]],width,rate,*response) for r in runs}
+    stable = [r for r in runs if rounding[r["name"]] < 5e-5 and tone[r["name"]] < 2]
     if not stable:
         raise ValueError(f"No acceptable model for {profile}-{width}: {rounding} {tone}")
     winner = min(stable,key=lambda r:r["validation"]["combined"])["name"]
@@ -292,15 +291,13 @@ if __name__ == "__main__":
     os.chdir(WORK)
     train.RUNS.mkdir(exist_ok=True)
     data = excerpts(raw, lead, pinned)
-    response = None
-    if TAPES[args.tape]["tone"]:
-        early, *response = linear_path(data["train"])
-        for pair in data.values():
-            pair[:,1] = delay(pair[:,1],early)
-        path = ROOT / f"validation/akai-{args.tape}-response.json"
-        path.write_text(json.dumps(dict(source="Train excerpt, coherence-weighted", target_early_ms=early*1e3,
-                                        hz=[round(q,1) for q in response[0]],
-                                        gain_db=[round(20/np.log(10)*g,2) for g in response[1]]),indent=2))
+    early, *response = linear_path(data["train"])
+    for pair in data.values():
+        pair[:,1] = delay(pair[:,1],early)
+    path = ROOT / f"validation/akai-{args.tape}-response.json"
+    path.write_text(json.dumps(dict(source="Train excerpt, coherence-weighted", target_early_ms=early*1e3,
+                                    hz=[round(q,1) for q in response[0]],
+                                    gain_db=[round(20/np.log(10)*g,2) for g in response[1]]),indent=2))
     for width,rates in [(16,[44100,48000,96000]),(32,[88200,96000,192000])]:
         for rate in rates:
             run(data,rate,width,args.batch,args.tape,ips,response)

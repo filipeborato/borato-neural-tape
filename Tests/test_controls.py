@@ -58,16 +58,16 @@ def check_akai_bias(fx, rate):
             change = 20*np.log10(tone(fx, rate, hz, .02, index/10)[0]/reference)
             expected = curves[key][index]-curves[key][centre]
             assert abs(change-expected) < 1., (rate, hz, index, change, expected)
-    # Under-bias must bring the third harmonic near the published ratio on every pack.
+    # Under-bias must add the published third harmonic to whatever each pack captured.
     clean, dirty = (np.divide(*tone(fx, rate, 400, .4, b)[::-1]) for b in (.5, 0.))
-    published = curves["harmonic_distortion_db"][0]
-    assert dirty > 1.5*clean and abs(20*np.log10(dirty)-published) < 4, (rate, clean, dirty)
+    expected = np.hypot(clean, 10**(curves["harmonic_distortion_db"][0]/20))
+    assert dirty > 1.5*clean and abs(20*np.log10(dirty/expected)) < 4, (rate, clean, dirty)
     fx.bias = .5
 
 
-def check_scotch_tone(fx, rate):
-    """The slow Akai tape must follow its captured response, including treble that ESR barely sees."""
-    curve = json.loads(Path("validation/akai-scotch-response.json").read_text())
+def check_akai_tone(fx, rate, tape):
+    """Each Akai tape must follow its captured response, including treble that ESR barely sees."""
+    curve = json.loads(Path(f"validation/akai-{tape}-response.json").read_text())
     for hz in (400, 1000, 3000, 6000, 10000, 18000):
         gain = 20*np.log10(tone(fx, rate, hz, .03, .5)[0]*8/rate/.03)
         if hz > 12000:
@@ -85,10 +85,11 @@ def check_family(fx, rate):
         select_akai(fx)
         akai = render(fx,x,rate)
         assert np.std(akai-chow) > .001 and np.std(akai) > .01
-        check_akai_bias(fx, rate)
         fx.tape_speed = "3.75 IPS"
-        check_scotch_tone(fx, rate)
+        check_akai_tone(fx, rate, "scotch")
         fx.tape_speed = "7.5 IPS"
+        check_akai_tone(fx, rate, "maxell")
+        check_akai_bias(fx, rate)
         if quality == "STD":
             for ips in ("3.75", "7.5"):
                 path = Path(f"Tests/Vectors/nt1-akai-{rate}-{ips}.test")

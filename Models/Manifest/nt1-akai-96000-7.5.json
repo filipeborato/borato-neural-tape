@@ -13,47 +13,61 @@
   "prefix_sha256": "484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096",
   "profile": "Akai 4000D Maxell 7.5 IPS",
   "normalization": "none",
-  "checkpoint_sha256": "c05971e80054e29132aa48f2ad0ac0cefc0a2bc42d252b7cd5a85483c9a82350",
+  "checkpoint_sha256": "17802e9d8c86a910aed7dac807820e736ebab5137ddc6c5bc18acfb393fd96a5",
   "training": {
     "context": 64,
-    "name": "maxell-96000-16-mae-4000-41-scratch",
+    "name": "maxell-96000-16-mae-4000-19-scratch",
     "hidden": 16,
     "objective": "mae",
     "steps": 4000,
     "params": 929,
     "validation": {
-      "mse": 1.4207726053427905e-05,
-      "mae": 0.0026610635686665773,
-      "esr": 0.025723077356815338,
-      "stft": 0.6123296022415161,
-      "sc": 0.12770213186740875,
-      "combined": 0.037969671189785004
+      "mse": 1.39019302878296e-05,
+      "mae": 0.0026486243586987257,
+      "esr": 0.025173652917146683,
+      "stft": 0.8973015546798706,
+      "sc": 0.12101935595273972,
+      "combined": 0.04311968386173248
     },
-    "step": 4000,
-    "seed": 41,
+    "step": 2000,
+    "seed": 19,
     "batch_size": 48,
     "initial": null,
     "device": "cuda",
-    "elapsed": 14.663793100000476
+    "elapsed": 11.782100900001751,
+    "config": {
+      "data": {
+        "train": "a22bc035d0b480927ae796fef4b6f8d1d3b061617a9b434dd33fb319fb6458c8",
+        "val": "8fcc79bd55ffcca3d42ca6cd758b60463f78522f45b0e648579152094b915a6c"
+      },
+      "initial_sha256": null,
+      "context": 64,
+      "seed": 19,
+      "batch_size": 48,
+      "steps": 4000,
+      "hidden": 16,
+      "objective": "mae"
+    },
+    "checkpoint_sha256": "17802e9d8c86a910aed7dac807820e736ebab5137ddc6c5bc18acfb393fd96a5"
   },
   "test": {
-    "mse": 9.127560770139098e-05,
-    "mae": 0.00626272102817893,
-    "esr": 0.030868049710989,
-    "stft": 1.1900569200515747,
-    "sc": 0.17538994550704956,
-    "combined": 0.05466918647289276,
-    "gain_db": -1.248154878616333,
-    "peak_mae": 0.021349290385842323,
-    "transient_mae": 0.013280055485665798,
+    "mse": 9.15574055397883e-05,
+    "mae": 0.0063470168970525265,
+    "esr": 0.030972817912697792,
+    "stft": 1.3308939933776855,
+    "sc": 0.17500455677509308,
+    "combined": 0.05759069696068764,
+    "gain_db": -1.150893211364746,
+    "peak_mae": 0.020184073597192764,
+    "transient_mae": 0.012919130735099316,
     "level_gain_db": [
-      -1.4984230995178223,
-      -1.607033610343933,
-      -1.1859676837921143
+      -1.1962406635284424,
+      -1.4255378246307373,
+      -1.103714108467102
     ]
   },
   "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
-  "sha256": "0352b4b1cfcef859bb91ce489e967f520ab4401c913c815c8cd2bba4b105f24b",
+  "sha256": "56c91693f03b107757350e823890d9ab38d9364cc2ebcac5ff878ccd9d903892",
   "input_channels": 1,
   "output_channels": 1,
   "recurrent_state": "per-channel",
@@ -62,7 +76,7 @@
     "causal",
     "dual-mono"
   ],
+  "run": "maxell-96000-16-mae-4000-19-scratch",
   "license": "Local evaluation - rights review pending",
-  "run": "maxell-96000-16-mae-4000-41-scratch",
-  "vector_sha256": "71f6c87f0201f6f5d5b0da687fdf23a414b9d5956526a699649d04a5f4eb119d"
+  "vector_sha256": "260224ddee2554af8c6b6d423278175e256265846d9373f08639fe45756e0b12"
 }

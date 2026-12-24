@@ -50,16 +50,16 @@ The historical Train and Val inputs are near duplicates despite distinct hashes.
 
 [Study CSV](../validation/akai-study.csv) records seeds 19 and 41, scratch and fine-tuned models, a frozen CHOW baseline and a causal 32-tap least-squares FIR fit on Train. The FIR uses stride 11 and a relative singular value cutoff of 1e-4 to avoid unstable fits on oversampled audio. Validation ranks four runs by ESR + 0.02 times MR-STFT. Final scores use the first 128 windows of 2048 samples per split with matched context per rate. Absolute duration varies across rates. Level bins are input-energy thirds. Transient MAE uses the highest 5 percent of target differences.
 
-| Internal Hz | Width | Selected | Test ESR | Frozen CHOW | FIR |
-|---:|---:|---|---:|---:|---:|
-| 44100 | 16 | transfer 41 | .01645 | .07161 | .10132 |
-| 48000 | 16 | transfer 19 | .01854 | .08170 | .11565 |
-| 96000 | 16 | scratch 41 | .03087 | .07432 | .25214 |
-| 88200 | 32 | scratch 19 | .02210 | .08267 | .24197 |
-| 96000 | 32 | scratch 19 | .01889 | .11877 | .25065 |
-| 192000 | 32 | scratch 41 | .02760 | .07651 | .20837 |
+| Internal Hz | Width | Selected | Val ESR | Val CHOW | Val FIR | Test ESR | Test CHOW | Test FIR | Max tone error (dB) |
+|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 44100 | 16 | scratch 19 | .0249 | .0732 | .0453 | .0156 | .0467 | .1007 | 1.4 |
+| 48000 | 16 | transfer 19 | .0245 | .0758 | .0441 | .0163 | .0579 | .1148 | 1.0 |
+| 96000 | 16 | scratch 19 | .0212 | .0635 | .0603 | .0310 | .0613 | .2512 | 1.0 |
+| 88200 | 32 | transfer 41 | .0214 | .0712 | .0615 | .0173 | .0651 | .2410 | 0.8 |
+| 96000 | 32 | scratch 41 | .0207 | .2215 | .0610 | .0131 | .1040 | .2498 | 1.1 |
+| 192000 | 32 | transfer 41 | .0207 | .0648 | .0615 | .0202 | .0586 | .2059 | 0.9 |
 
-At 44.1 kHz scratch ESR ranges from .01709 to .01935 and transfer from .01645 to .01825. The selected model improves waveform error but has higher MR-STFT than the FIR (2.087 vs 1.638) and a -0.87 dB gain error. A finite FIR has less memory than the recurrent models. These results alone cannot isolate saturation, hysteresis or a particular tape formulation. The [paper](https://arxiv.org/pdf/2305.16862) reports limited saturation for the tested recorder and tapes. No extra saturation was imposed. Akai here means a local approximation to the aligned signal path, without a generative noise or transport model.
+At 44.1 kHz scratch test ESR ranges from .01477 to .01561 and transfer from .01366 to .01452. The selected model has a higher MR-STFT than the FIR (2.229 vs 1.658) and a -0.85 dB gain error. A finite FIR has less memory than the recurrent models. These results alone cannot isolate saturation, hysteresis or a particular tape formulation. The [paper](https://arxiv.org/pdf/2305.16862) reports limited saturation for the tested recorder and tapes. No extra saturation was imposed. Akai here means a local approximation to the aligned signal path, without a generative noise or transport model.
 
 ## Scotch at 3.75 IPS
 
@@ -78,14 +78,14 @@ The first winners met the waveform limits but boosted 10 kHz by 12 to 14 dB, aga
 
 The FIR has lower validation error than every selected model and higher test error, so these results do not show a nonlinear advantage. The capture itself is bright: about +4 dB at 3 kHz and +6 dB from 6 to 10 kHz. Nothing above 12 kHz is measured. The model follows an assumed 12 dB/octave roll-off there. Tape and speed change together, so differences from Maxell cannot be credited to speed alone.
 
-The Maxell packs were trained without the treble check. Their [gain](../validation/akai-treble.json) is 4 to 5 dB at 10 kHz and 6 to 8 dB at 14 kHz, against -1 dB in the capture at 10 kHz. They need the same correction.
+The first Maxell packs had a milder form of the same fault, 4 to 5 dB at 10 kHz against -1 dB in the [capture](../validation/akai-maxell-response.json). They were retrained with the same steps. The [gain table](../validation/akai-treble.json) lists every shipped Akai pack.
 
 ## Modelled Akai Bias
 
 The dataset has no bias sweep, so Akai Bias comes from the manufacturer's graph for Maxell UD50/35 at 19.05 cm/s. The [digitized readings](../validation/akai-bias-curves.json) cover -5 to +5 dB. The dataset does not name its exact Maxell product, so the match is an assumption. The same curves are applied to Scotch, which has no published match here.
 
 - **Tone and level:** a one-pole split at 2 kHz applies the published 400 Hz and 10 kHz sensitivity changes. At 3.75 IPS the split moves to 1 kHz, because recording loss follows wavelength. That scaling is a model, not a reading.
-- **Distortion:** under-bias adds third harmonic. At 400 Hz and 0.4 amplitude, all six Maxell packs come within 4 dB of the published -26.2 dB at the left end. The packs learned different harmonic phases, so the added harmonic can partly cancel at other tones. One case was seen at 1 kHz on the 48 kHz STD pack.
+- **Distortion:** under-bias adds third harmonic. At 400 Hz and 0.4 amplitude the left end adds the published -26.2 dB to the distortion each Maxell pack already captured, within 4 dB. The total ranges from -28.0 to -21.4 dB. The packs learned different harmonic phases, so the added harmonic can partly cancel at other tones. One case was seen at 1 kHz on the 48 kHz STD pack.
 - **Level reference:** the captures have no flux reference. Output amplitude 0.4 stands for the published test level because the 48 kHz STD pack reaches the nominal -34.9 dB distortion there.
 - **Limit:** over-bias changes tone and level but does not remove distortion already captured by the model.
 

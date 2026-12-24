@@ -7,7 +7,7 @@
 - Added a 256-frame warm-up and a 20 ms linear model transition. Unsupported host rates pass dry.
 - Akai runs on CUDA with the same delay and CPU safety path as CHOWTape. GPU mode does not reduce CPU load. See the [offload spec](docs/gpu-offload-spec.md).
 - Bias works on Akai as a modelled effect based on published Maxell UD50/35 curves. Left is brighter and dirtier, right is darker. This treble direction differs from CHOWTape. Center keeps the captured sound.
-- Added dataset checks, pack metadata and paired studies. The Scotch study also checks the treble against the captured response, because waveform error barely sees it. Independent source verification, human listening and distribution review remain open.
+- Added dataset checks, pack metadata and paired studies. Both studies also check the treble against the captured response, because waveform error barely sees it. Independent source verification, human listening and distribution review remain open.
 
 ## 0.1.0
 
