@@ -1,22 +1,22 @@
-# Licenças e publicação
+# Licenses and Distribution
 
-A escolha de trabalho para o código novo e os pesos próprios é [AGPL-3.0-only](../LICENSE), alinhada à [opção aberta do JUCE](https://juce.com/get-juce/) e ao arquivo de licença da instalação 9.0.7. A versão compilada não autoriza tratá-la como software fechado. Ao distribuir binários, fornecer o código correspondente e os scripts de construção da versão, preservar avisos, verificar a seção 13 para aplicações modificadas que interajam via rede e conferir os termos de cada componente. Não houve publicação externa. A titularidade da arte fornecida e as permissões de distribuição dos recursos visuais precisam de confirmação pelo mantenedor antes de publicar. Nenhuma fonte Segoe UI foi empacotada.
+The license for new source code and locally trained weights is [AGPL-3.0-only](../LICENSE), aligned with [JUCE's open-source option](https://juce.com/get-juce/) and the 9.0.7 license file. Compiled binaries may not be treated as closed-source software. When distributing binaries, provide corresponding source code and build scripts, preserve notices, review AGPL Section 13 for network interaction, and verify each component's terms. No external release has been published yet. Ownership and redistribution rights for the supplied visual artwork must be confirmed by the maintainer before publishing. No Segoe UI font file is bundled.
 
-| Componente | Uso e licença |
+| Component | Usage and License |
 |---|---|
-| [JUCE](JUCE-LICENSE.md) | 9.0.7, AGPLv3 ou licença comercial. Inventário [SPDX](JUCE.spdx.json) da instalação |
-| [VST3 SDK](VST3-LICENSE.txt) | MIT na cópia desta versão do JUCE. Manter o aviso Steinberg |
-| [ASIO](ASIO-LICENSE.txt) | Alternativa GPLv3 do SDK fornecido com o JUCE. Combinação GPLv3/AGPLv3 prevista na seção 13. Respectivos componentes preservam suas licenças |
-| [neural-tape-modeling](neural-tape-MIT.txt) | Código MIT, checkout local para inferência. Não encontrei declaração separada para os pesos. Não são redistribuídos |
-| [Zenodo 8085482](https://zenodo.org/records/8085482) | CC BY 4.0, atribuição e alterações em [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES). Não redistribuir gravações sem revisar direitos subjacentes |
-| [CHOWTape](https://github.com/jatinchowdhury18/AnalogTapeModel) e [Pedalboard](https://github.com/spotify/pedalboard/blob/master/LICENSE) | GPLv3, executados externamente para treino e medições |
-| PyTorch e torchaudio | BSD de três cláusulas, dependências CUDA sujeitas aos termos NVIDIA. Uso em Python |
-| NumPy e SciPy | BSD de três cláusulas |
-| SoundFile e libsndfile | BSD de três cláusulas e LGPL, respectivamente |
-| [Auraloss](https://github.com/csteinmetz1/auraloss/blob/main/LICENSE), librosa, Matplotlib | Apache-2.0, ISC e licença Matplotlib baseada na PSF. Uso em desenvolvimento |
-| resvg-py e Pillow | Ferramentas de geração gráfica, conferir também as licenças da árvore resvg e HPND do Pillow antes de redistribuir ferramentas |
-| RTNeural, NAM e NAM Core | Referências BSD-3-Clause, MIT e MIT, respectivamente. Nenhum código ou modelo importado |
-| GPU Audio SDK | [Repositório consultado](https://github.com/gpuaudio/gpuaudio-sdk/blob/4cde62009594e0f4f1db712d27be4fea8b0d06c8/LICENSE) sob CC BY-NC-SA 4.0. Restrição não comercial incompatível com distribuição geral pretendida. Excluído do build |
-| CUDA Toolkit | [EULA e suplemento](https://docs.nvidia.com/cuda/eula/index.html). O build experimental liga cudart estático. A lista de redistribuíveis, condições de aplicação e restrições sobre outras licenças exigem revisão antes de qualquer distribuição. Não empacotar o SDK nem o driver |
+| [JUCE](JUCE-LICENSE.md) | 9.0.7, AGPLv3 or commercial license. Installation [SPDX](JUCE.spdx.json) inventory |
+| [VST3 SDK](VST3-LICENSE.txt) | MIT in this JUCE version; retain Steinberg notice |
+| [ASIO](ASIO-LICENSE.txt) | GPLv3 option bundled with JUCE; GPLv3/AGPLv3 compatibility per Section 13 |
+| [neural-tape-modeling](neural-tape-MIT.txt) | MIT code, local checkout for reference inference; upstream weights are not redistributed |
+| [Zenodo 8085482](https://zenodo.org/records/8085482) | CC BY 4.0; attribution and modifications in [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES). Review underlying recording rights before redistributing audio |
+| [CHOWTape](https://github.com/jatinchowdhury18/AnalogTapeModel) & [Pedalboard](https://github.com/spotify/pedalboard/blob/master/LICENSE) | GPLv3, invoked externally for training and black-box measurements |
+| PyTorch & torchaudio | BSD-3-Clause; CUDA dependencies subject to NVIDIA terms (Python development only) |
+| NumPy & SciPy | BSD-3-Clause |
+| SoundFile & libsndfile | BSD-3-Clause and LGPL, respectively |
+| [Auraloss](https://github.com/csteinmetz1/auraloss/blob/main/LICENSE), librosa, Matplotlib | Apache-2.0, ISC, and PSF-based Matplotlib license (development only) |
+| resvg-py & Pillow | Asset generation tools; check resvg dependency licenses and Pillow HPND before redistributing tools |
+| RTNeural, NAM & NAM Core | BSD-3-Clause, MIT, and MIT references only; no code or models imported |
+| GPU Audio SDK | [Inspected repository](https://github.com/gpuaudio/gpuaudio-sdk/blob/4cde62009594e0f4f1db712d27be4fea8b0d06c8/LICENSE) under CC BY-NC-SA 4.0; non-commercial restriction incompatible with general distribution, excluded from build |
+| CUDA Toolkit | [EULA and supplement](https://docs.nvidia.com/cuda/eula/index.html). Experimental build links static `cudart`. Review redistributables and license compatibility before any distribution; do not bundle SDK or driver |
 
-As dependências de pesquisa e renderização ficam fora do VST3 CPU. O ZIP local de avaliação não substitui o pacote de fonte correspondente. Esta auditoria técnica não é uma autorização jurídica de lançamento.
+Research and rendering dependencies remain outside the CPU VST3 binary. The local evaluation ZIP does not replace a full corresponding source archive. This technical inventory is not legal advice.

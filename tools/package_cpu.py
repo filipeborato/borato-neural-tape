@@ -28,5 +28,5 @@ with ZipFile(destination,"w",compression=ZIP_DEFLATED) as bundle:
                 bundle.write(path,path.relative_to(root))
 with ZipFile(destination) as bundle:
     assert bundle.testzip() is None and files.issubset(bundle.namelist())
-    assert len([n for n in bundle.namelist() if n.startswith("Models/Weights/")]) == 6
+    assert len([n for n in bundle.namelist() if n.startswith("Models/Weights/")]) == 12
     print(destination,sha256(destination.read_bytes()).hexdigest())
