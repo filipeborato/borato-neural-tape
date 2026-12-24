@@ -1,0 +1,98 @@
+{
+  "Core": {
+    "chow": {
+      "trim_db": 1.7970674437694747,
+      "residual_lu": 2.6186562607222186e-07,
+      "peak": 0.6787781119346619
+    },
+    "akai": {
+      "trim_db": 0.1955604121161194,
+      "residual_lu": -3.9876180579767606e-07,
+      "peak": 0.9277293086051941
+    }
+  },
+  "Studio Master": {
+    "chow": {
+      "trim_db": -0.005315055570839888,
+      "residual_lu": 7.598484330628708e-08,
+      "peak": 0.6536159515380859
+    },
+    "akai": {
+      "trim_db": -1.5817384689508458,
+      "residual_lu": -8.630349768168344e-08,
+      "peak": 0.9070940613746643
+    }
+  },
+  "Analog Glue": {
+    "chow": {
+      "trim_db": 0.004695082935864292,
+      "residual_lu": 3.9845410881866883e-07,
+      "peak": 0.576310396194458
+    },
+    "akai": {
+      "trim_db": -1.4100337336340605,
+      "residual_lu": 2.2281747646957228e-07,
+      "peak": 0.6594377756118774
+    }
+  },
+  "Warm Reel": {
+    "status": "Akai unavailable, verified dry"
+  },
+  "Driven Tape": {
+    "chow": {
+      "trim_db": -0.0065839384021160186,
+      "residual_lu": 1.9482347823895907e-07,
+      "peak": 0.49536943435668945
+    },
+    "akai": {
+      "trim_db": -1.0476766932342407,
+      "residual_lu": -1.0969170105568082e-07,
+      "peak": 0.46891653537750244
+    }
+  },
+  "Vintage Console": {
+    "chow": {
+      "trim_db": 0.007887160403601712,
+      "residual_lu": 3.3624800366283125e-07,
+      "peak": 0.6299880743026733
+    },
+    "akai": {
+      "trim_db": -1.592280571796186,
+      "residual_lu": 4.114101415098048e-08,
+      "peak": 0.8512454032897949
+    }
+  },
+  "Worn Tape": {
+    "status": "Akai unavailable, verified dry"
+  },
+  "Dream Reel": {
+    "status": "Akai unavailable, verified dry"
+  },
+  "Lo-Fi Archive": {
+    "status": "Akai unavailable, verified dry"
+  },
+  "Parallel Tape": {
+    "chow": {
+      "trim_db": 0.013983406107225704,
+      "residual_lu": 3.2071213951212485e-07,
+      "peak": 0.5087107419967651
+    },
+    "akai": {
+      "trim_db": -1.2202545364449797,
+      "residual_lu": 2.3778811097940888e-07,
+      "peak": 0.47193676233291626
+    }
+  },
+  "Neutral Reference": {
+    "chow": {
+      "trim_db": -0.0029321751376230054,
+      "residual_lu": -1.6393163804195865e-07,
+      "peak": 0.6787781119346619
+    },
+    "akai": {
+      "trim_db": -1.6044392061961812,
+      "residual_lu": -1.7370961913343308e-07,
+      "peak": 0.9277293086051941
+    }
+  }
+}

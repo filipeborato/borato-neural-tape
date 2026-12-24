@@ -47,3 +47,22 @@ No Zenodo audio or third-party checkpoint is bundled in the plugin.
 ## Bias Calibration
 
 Run `python ML/calibrate_bias.py` for STD (`Models/Bias.inc`, [validation/bias.json](../validation/bias.json)) and `python ML/calibrate_bias.py --hq` for HQ (`Models/BiasHQ.inc`, [validation/bias-hq.json](../validation/bias-hq.json)). The script records the same excitation (seeds 11–13 train, seed 211 test) across CHOWTape `tape_bias` anchors `0, 0.25, 0.50, 0.75, 1.0` and fits a 12-feature causal ridge regression predicting only the delta relative to `0.50`. Center position (`0.50`) yields exact zero correction while keeping filter memory updated. Across non-center test positions, residual delta energy ratios span `0.2804–0.6358` (STD) and `0.4101–0.6358` (HQ). `Tests/test_controls.py` verifies VST3 output against Python across interpolated bias points.
+
+## 0.2.0 Maxell experiment
+
+Use the existing authorized local archive at build/AKAI.tar. The loader does not fetch recordings. The official full archive MD5 is 71d03a5339f3276223ec293effe0e161. Only its first 3,033,886,720 bytes were locally available, with SHA-256 484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096. A full-file checksum cannot be inferred. The last Train member is incomplete and only its verified early window is used. The historical subset deliberately reproduces the old overlapping pilot.
+
+For the local comparison, keep the six matching 7.5 IPS CHOW checkpoints from the synthetic commands in build/runs. Run from the repository root.
+
+~~~powershell
+$python = 'build/ml/Scripts/python.exe'
+& $python Tests/test_alignment.py
+& $python ML/akai.py --batch 48
+& $python ML/export.py --akai build/v02
+& $python Tests/test_export.py
+& $python ML/audit_exp2.py
+~~~
+
+The study resumes completed trials under build/v02, with separate raw windows, resampled pairs, checkpoint files, validation logs, input hashes and results. Start with a new working directory for changed data or training settings. The audit script requires the reproduction outputs. Without --subset, datasets.py verifies the full archive MD5 and streams matched MiniPulse100 WAV members via temporary files. Use only cleared profiles. The seconds option specifies bounded processing windows in full mode. The generic importer detects identical prefixes and malformed pairs. Check recording IDs and near duplicates separately before training.
+
+The [dataset record](https://zenodo.org/records/8085482) distinguishes MiniPulse100 saturation pairs, Mini192kHzPulse100 delay data, Silence noise captures and diagnostic sweeps/sines. The 192 kHz Scotch addition does not establish saturation coverage. Only Maxell 7.5 IPS at 44.1 kHz was verified locally. All other Akai rates are polyphase resamplings of the aligned 44.1 kHz pairs. Upsampling adds no measured bandwidth.

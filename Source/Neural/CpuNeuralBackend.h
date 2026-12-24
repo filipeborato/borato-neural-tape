@@ -16,6 +16,8 @@ public:
     void reset() noexcept override;
     float process(int channel, float input, float speed) noexcept override;
     float processHq(int channel, float input, float speed) noexcept;
+    bool supportsAkai(bool hq) const noexcept { return hq ? akaiHqReady : akaiReady; }
+    float processAkai(int ch, float x, bool hq) noexcept { return hq ? akaiHq.run(ch, x) : akai.run(ch, x); }
     int getLatencySamples() const noexcept override { return 0; }
     Capabilities getCapabilities() const noexcept override { return {ready, ready, ready, hqReady}; }
     Backend getStatus() const noexcept override { return ready ? Backend::cpu : Backend::unavailable; }
@@ -29,8 +31,9 @@ private:
         float offset = 0;
         float run(int ch, float x) noexcept { return channel[ch].process(weights, x) - offset; }
     };
-    Profile<width> slow, fast;
-    Profile<hqWidth> slowHq, fastHq;
+    Profile<width> slow, fast, akai;
+    Profile<hqWidth> slowHq, fastHq, akaiHq;
+    bool akaiReady = false, akaiHqReady = false;
     bool ready = false, hqReady = false;
 };
 } // namespace nt1

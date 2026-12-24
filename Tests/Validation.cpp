@@ -37,6 +37,26 @@ bool capture()
         return false;
     editor.setSize(1659, 948);
 
+    tape.selectFamily(Family::akai);
+    AudioBuffer<float> silence(2, 4096);
+    silence.clear();
+    MidiBuffer events;
+    tape.processBlock(silence, events);
+    editor.timerCallback();
+    if (editor.display.model != "AKAI 4000D" || editor.sliders[2]->isEnabled() || !save("akai@1x") ||
+        !save("akai@2x", 2.f))
+        return false;
+    for (int width : {840, 1260, 1659, 3318})
+    {
+        editor.setSize(width, width * 4 / 7);
+        const auto centre =
+            editor.getLocalPoint(&editor.display, editor.display.getLocalBounds().getCentre());
+        if (editor.getComponentAt(centre) != &editor.display || !editor.display.getWantsKeyboardFocus())
+            return false;
+    }
+    tape.selectFamily(Family::chow);
+    tape.processBlock(silence, events);
+    editor.timerCallback();
     auto& keys = editor.buttons;
     if (!checkKnobs(editor, tape, editor.sliders))
         return false;
@@ -70,8 +90,8 @@ bool capture()
         return false;
     if (!click(keys.slow) || keys.isFast() || !click(keys.fast) || !keys.isFast() || !keys.high.isEnabled() ||
         !click(keys.high) || !keys.high.getToggleState() || keys.standard.getToggleState() ||
-        tape.state.getRawParameterValue(param::quality)->load() != 1.f ||
-        !click(keys.standard) || !keys.standard.getToggleState() || keys.high.getToggleState() ||
+        tape.state.getRawParameterValue(param::quality)->load() != 1.f || !click(keys.standard) ||
+        !keys.standard.getToggleState() || keys.high.getToggleState() ||
         tape.state.getRawParameterValue(param::quality)->load() != 0.f ||
         tape.state.getParameter(param::quality)->isAutomatable())
         return false;
@@ -121,11 +141,9 @@ bool capture()
     editor.timerCallback();
     if (bar.nameButton.label != "Studio Master" || bar.nameButton.modified || bar.save.getToggleState())
         return false;
-    if (!gesture(editor, bar.next, bar.next.hit.getCentre()) ||
-        tape.presets.currentName() != "Analog Glue")
+    if (!gesture(editor, bar.next, bar.next.hit.getCentre()) || tape.presets.currentName() != "Analog Glue")
         return false;
-    if (!gesture(editor, bar.prev, bar.prev.hit.getCentre()) ||
-        tape.presets.currentName() != "Studio Master")
+    if (!gesture(editor, bar.prev, bar.prev.hit.getCentre()) || tape.presets.currentName() != "Studio Master")
         return false;
     editor.sliders[0]->setValue(4.5, sendNotificationSync);
     editor.timerCallback();
@@ -159,6 +177,8 @@ bool capture()
         {
             for (auto* param : tape.getParameters())
                 param->setValueNotifyingHost(float((n / 9) % 2));
+            tape.preferences.family = n % 3 ? Family::chow : Family::akai;
+            tape.preferences.requestGpu = tape.meters.gpuCompiled && n % 7 > 2;
             block.clear();
             block.setSample(1, 0, -1.f);
             tape.processBlock(block, midi);

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "id": "nt1-akai-44100-7.5",
+  "family": "akai-4000d",
+  "tape": "Maxell",
+  "ips": 7.5,
+  "rate": 44100,
+  "quality": "STD",
+  "hidden": 16,
+  "source": "https://doi.org/10.5281/zenodo.8085482",
+  "source_rate": 44100,
+  "prefix_sha256": "484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096",
+  "profile": "Akai 4000D Maxell 7.5 IPS",
+  "normalization": "none",
+  "checkpoint_sha256": "f63c68dfad13c055340eb92098eed964d44130634cc6fcc8b36b80e83683dfc4",
+  "training": {
+    "context": 64,
+    "name": "maxell-44100-16-mae-3000-41-transfer",
+    "hidden": 16,
+    "objective": "mae",
+    "steps": 3000,
+    "params": 929,
+    "validation": {
+      "mse": 1.4645974260929506e-05,
+      "mae": 0.002564073074609041,
+      "esr": 0.020273147150874138,
+      "stft": 1.0257081985473633,
+      "sc": 0.1139213815331459,
+      "combined": 0.040787309408187866
+    },
+    "step": 1500,
+    "seed": 41,
+    "batch_size": 48,
+    "initial": "44100-7.5-16-mae-3000.pt",
+    "device": "cuda",
+    "elapsed": 11.313099700000748
+  },
+  "test": {
+    "mse": 5.3804116760147735e-05,
+    "mae": 0.0049617779441177845,
+    "esr": 0.016452565789222717,
+    "stft": 2.087125778198242,
+    "sc": 0.1305084228515625,
+    "combined": 0.0581950806081295,
+    "gain_db": -0.8684715628623962,
+    "peak_mae": 0.01668986864387989,
+    "transient_mae": 0.007278675679117441,
+    "level_gain_db": [
+      -0.9840022325515747,
+      -0.8466025590896606,
+      -0.8697121143341064
+    ]
+  },
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "1bba0c7933ef62b0e8f87b5a4507ac3368beb81f71fce9a1b3d830273dccc3a2",
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "license": "Local evaluation - rights review pending",
+  "run": "maxell-44100-16-mae-3000-41-transfer",
+  "vector_sha256": "778e816af1757aebe82d12dfe2313fe3ba9965e9b8d8b4ed5e46a32e1895d933"
+}

@@ -20,6 +20,8 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     maxBlockSize = std::max(1, maximumBlock);
     cpu.prepare(rate);
     meters.rate = rate;
+    meters.akaiStd = cpu.supportsAkai(false);
+    meters.akaiHq = cpu.supportsAkai(true);
 #ifdef NT1_CUDA
     if (cpu.getCapabilities().validRate)
         gpu = std::make_unique<GpuPipeline>(cpu, meters, preferences, maxBlockSize);
@@ -40,12 +42,16 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     meters.fast = initial.speed > .5f;
     meters.hq = activeHq;
     coefficient = rate > 0 ? float(1 - std::exp(-10. / rate)) : 1.f;
+    familyMix.reset(std::max(1, rate), .02);
+    unavailable.reset(std::max(1, rate), .02);
+    select(initial, true);
     update(initial, true);
     reset();
 }
 
 void AudioEngine::reset() noexcept
 {
+    firstBlock = true;
     cpu.reset();
     if (gpu)
         gpu->reset();
@@ -87,6 +93,35 @@ Controls AudioEngine::next() noexcept
     return result;
 }
 
+void AudioEngine::select(Controls c, bool initialise) noexcept
+{
+    const bool akai = preferences.family == Family::akai;
+    const bool missing =
+        !cpu.getCapabilities().validRate || (akai && (c.speed < .5f || !cpu.supportsAkai(activeHq)));
+    if (initialise)
+    {
+        warmup = 0;
+        wantAkai = akai;
+        familyMix.setCurrentAndTargetValue(akai ? 1.f : 0.f);
+        unavailable.setCurrentAndTargetValue(missing ? 1.f : 0.f);
+        meters.akaiMix = familyMix.getCurrentValue();
+        meters.dry = missing;
+    }
+    else
+    {
+        if (akai != wantAkai)
+        {
+            wantAkai = akai;
+            const float target = akai ? 1.f : 0.f;
+            // Prime only the incoming family on live input. Reversals keep both histories.
+            warmup = !familyMix.isSmoothing() && familyMix.getCurrentValue() != target ? 256 : 0;
+            if (!warmup)
+                familyMix.setTargetValue(target);
+        }
+        unavailable.setTargetValue(missing ? 1.f : 0.f);
+    }
+}
+
 void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, bool offline) noexcept
 {
     juce::ScopedNoDenormals noDenormals;
@@ -97,16 +132,15 @@ void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, boo
     if (hq != activeHq)
     {
         activeHq = hq;
-        if (oversampler)
+        if (hq && oversampler)
             oversampler->reset();
         if (dryOversampler)
             dryOversampler->reset();
     }
     update(target, false);
-    if (hq)
-        processHq(buffer, offline);
-    else
-        processStd(buffer, offline);
+    select(target, firstBlock);
+    firstBlock = false;
+    render(buffer, offline);
 
     for (int ch = 0; ch < 2; ++ch)
     {
@@ -117,50 +151,13 @@ void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, boo
     meters.hq = activeHq;
 }
 
-void AudioEngine::processStd(juce::AudioBuffer<float>& buffer, bool offline) noexcept
-{
-    const int channels = buffer.getNumChannels();
-    auto data = buffer.getArrayOfWritePointers();
-    for (int i = 0; i < buffer.getNumSamples(); ++i)
-    {
-        Frame frame;
-        frame.settings = next();
-        if (gpu)
-            gpu->begin(!offline && preferences.requestGpu.load(std::memory_order_relaxed), false);
-        for (int ch = 0; ch < channels; ++ch)
-        {
-            const auto& c = frame.settings;
-            const float raw = data[ch][i];
-            const float dry = frame.dry[ch] = std::isfinite(raw) ? raw : 0.f;
-            const float x = std::clamp(dry * c.input * c.drive, -2.f, 2.f);
-            if (gpu)
-                gpu->push(ch, x);
-            frame.neural[ch] = cpu.process(ch, x, c.speed);
-            frame.correction[ch] = bias.process(ch, x, c.bias, c.speed);
-            input[ch] += coefficient * (std::abs(dry) - input[ch]);
-        }
-        if (gpu)
-            frame = gpu->exchange(frame, channels, offline);
-        const auto& c = frame.settings;
-        transport.advance(c.wow, c.flutter, c.speed);
-        for (int ch = 0; ch < channels; ++ch)
-        {
-            const float dry = frame.dry[ch];
-            const float wet = transport.process(ch, frame.neural[ch] + frame.correction[ch]) / c.drive +
-                              c.hiss * noise.next(ch);
-            const float mix = std::lerp(dry, wet, c.mix) * c.output;
-            const float result = std::lerp(mix, dry, c.bypass);
-            data[ch][i] = std::isfinite(result) ? result : dry;
-            output[ch] += coefficient * (std::abs(data[ch][i]) - output[ch]);
-        }
-    }
-}
-
-void AudioEngine::processHq(juce::AudioBuffer<float>& buffer, bool offline) noexcept
+void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcept
 {
     const int channels = buffer.getNumChannels();
     const int totalSamples = buffer.getNumSamples();
     auto data = buffer.getArrayOfWritePointers();
+    const bool hq = activeHq;
+    const bool hasAkai = cpu.supportsAkai(hq);
 
     for (int offset = 0; offset < totalSamples;)
     {
@@ -169,13 +166,19 @@ void AudioEngine::processHq(juce::AudioBuffer<float>& buffer, bool offline) noex
         {
             auto& f = frameRing[size_t(i)];
             f = {};
-            f.hq = true;
+            f.hq = hq;
             f.settings = next();
+            f.priming = warmup > 0;
+            f.akai = familyMix.getNextValue();
+            if (f.priming && --warmup == 0)
+                familyMix.setTargetValue(wantAkai ? 1.f : 0.f);
+            f.unavailable = unavailable.getNextValue();
             for (int ch = 0; ch < channels; ++ch)
             {
                 const float raw = data[ch][offset + i];
                 const float dry = f.dry[ch] = std::isfinite(raw) ? raw : 0.f;
-                osDryBuffer.setSample(ch, i, dry);
+                if (hq)
+                    osDryBuffer.setSample(ch, i, dry);
                 osInputBuffer.setSample(ch, i, dry * f.settings.input * f.settings.drive);
                 input[ch] += coefficient * (std::abs(dry) - input[ch]);
             }
@@ -183,39 +186,82 @@ void AudioEngine::processHq(juce::AudioBuffer<float>& buffer, bool offline) noex
 
         juce::dsp::AudioBlock<float> inputBlock(osInputBuffer.getArrayOfWritePointers(), size_t(channels),
                                                 size_t(chunk));
-        juce::dsp::AudioBlock<float> dryBlock(osDryBuffer.getArrayOfWritePointers(), size_t(channels),
-                                              size_t(chunk));
-        auto upBlock = oversampler->processSamplesUp(inputBlock);
-        dryOversampler->processSamplesUp(dryBlock);
-        dryOversampler->processSamplesDown(dryBlock);
+        auto upBlock = inputBlock;
+        if (hq)
+        {
+            juce::dsp::AudioBlock<float> dryBlock(osDryBuffer.getArrayOfWritePointers(), size_t(channels),
+                                                  size_t(chunk));
+            upBlock = oversampler->processSamplesUp(inputBlock);
+            dryOversampler->processSamplesUp(dryBlock);
+            dryOversampler->processSamplesDown(dryBlock);
+        }
 
+        bool downsample = false;
         for (int i = 0; i < chunk; ++i)
         {
             auto& f = frameRing[size_t(i)];
             if (gpu)
-                gpu->begin(!offline && preferences.requestGpu.load(std::memory_order_relaxed), true);
+                gpu->begin(!offline && !f.priming && f.akai == 0.f &&
+                               preferences.requestGpu.load(std::memory_order_relaxed),
+                           hq);
             for (int ch = 0; ch < channels; ++ch)
             {
-                f.dryAligned[ch] = osDryBuffer.getSample(ch, i);
-                const float x0 = std::clamp(upBlock.getSample(ch, size_t(2 * i)), -2.f, 2.f);
-                const float x1 = std::clamp(upBlock.getSample(ch, size_t(2 * i + 1)), -2.f, 2.f);
+                f.dryAligned[ch] = hq ? osDryBuffer.getSample(ch, i) : f.dry[ch];
+                const int count = hq ? 2 : 1;
+                float samples[2]{};
+                for (int sub = 0; sub < count; ++sub)
+                {
+                    const float x = samples[sub] =
+                        std::clamp(upBlock.getSample(ch, size_t(count * i + sub)), -2.f, 2.f);
+                    const auto& c = f.settings;
+                    auto& neural = hq ? f.neuralHq[ch][sub] : f.neural[ch];
+                    auto& correction = hq ? f.correctionHq[ch][sub] : f.correction[ch];
+                    if (f.priming || f.akai < 1.f)
+                    {
+                        neural = hq ? cpu.processHq(ch, x, c.speed) : cpu.process(ch, x, c.speed);
+                        correction = (hq ? biasHq : bias).process(ch, x, c.bias, c.speed);
+                    }
+                    if (hasAkai && (f.priming || f.akai > 0.f))
+                    {
+                        const float physical = cpu.processAkai(ch, x, hq);
+                        if (f.akai > 0)
+                        {
+                            neural = std::lerp(neural + correction, physical, f.akai);
+                            correction = 0;
+                        }
+                    }
+                }
                 if (gpu)
-                    gpu->pushHq(ch, x0, x1);
-                f.neuralHq[ch][0] = cpu.processHq(ch, x0, f.settings.speed);
-                f.neuralHq[ch][1] = cpu.processHq(ch, x1, f.settings.speed);
-                f.correctionHq[ch][0] = biasHq.process(ch, x0, f.settings.bias, f.settings.speed);
-                f.correctionHq[ch][1] = biasHq.process(ch, x1, f.settings.bias, f.settings.speed);
+                {
+                    if (hq)
+                        gpu->pushHq(ch, samples[0], samples[1]);
+                    else
+                        gpu->push(ch, samples[0]);
+                }
             }
             if (gpu)
                 f = gpu->exchange(f, channels, offline);
-            for (int ch = 0; ch < channels; ++ch)
-            {
-                upBlock.setSample(ch, size_t(2 * i), f.neuralHq[ch][0] + f.correctionHq[ch][0]);
-                upBlock.setSample(ch, size_t(2 * i + 1), f.neuralHq[ch][1] + f.correctionHq[ch][1]);
-            }
+            downsample |= f.hq;
         }
 
-        oversampler->processSamplesDown(inputBlock);
+        // PDC can return HQ frames after the input has already switched to STD.
+        if (downsample)
+        {
+            if (!hq)
+            {
+                inputBlock.clear();
+                upBlock = oversampler->processSamplesUp(inputBlock);
+            }
+            for (int i = 0; i < chunk; ++i)
+            {
+                const auto& f = frameRing[size_t(i)];
+                for (int ch = 0; ch < channels; ++ch)
+                    for (int sub = 0; sub < 2; ++sub)
+                        upBlock.setSample(ch, size_t(2 * i + sub),
+                                          f.neuralHq[ch][sub] + f.correctionHq[ch][sub]);
+            }
+            oversampler->processSamplesDown(inputBlock);
+        }
 
         for (int i = 0; i < chunk; ++i)
         {
@@ -224,16 +270,18 @@ void AudioEngine::processHq(juce::AudioBuffer<float>& buffer, bool offline) noex
             transport.advance(c.wow, c.flutter, c.speed);
             for (int ch = 0; ch < channels; ++ch)
             {
-                const float dryRaw = f.dry[ch];
-                const float dryMix = f.dryAligned[ch];
-                const float wet =
-                    transport.process(ch, osInputBuffer.getSample(ch, i)) / c.drive + c.hiss * noise.next(ch);
-                const float mixed = std::lerp(dryMix, wet, c.mix) * c.output;
-                const float result = std::lerp(mixed, dryRaw, c.bypass);
-                data[ch][offset + i] = std::isfinite(result) ? result : dryRaw;
+                const float prediction =
+                    f.hq ? osInputBuffer.getSample(ch, i) : f.neural[ch] + f.correction[ch];
+                const float wet = transport.process(ch, prediction) / c.drive + c.hiss * noise.next(ch);
+                const float mixed = std::lerp(f.dryAligned[ch], wet, c.mix) * c.output;
+                const float result = std::lerp(mixed, f.dry[ch], std::max(c.bypass, f.unavailable));
+                data[ch][offset + i] = std::isfinite(result) ? result : f.dry[ch];
                 output[ch] += coefficient * (std::abs(data[ch][offset + i]) - output[ch]);
             }
         }
+        const auto& last = frameRing[size_t(chunk - 1)];
+        meters.akaiMix = last.akai;
+        meters.dry = last.unavailable == 1.f;
         offset += chunk;
     }
 }

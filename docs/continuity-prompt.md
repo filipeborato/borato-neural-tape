@@ -1,6 +1,6 @@
 # Borato Neural Tape NT-1 Continuity Prompt
 
-Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 tape emulation plugin. Work in English. The baseline for this continuity guide is v0.1.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
+Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 tape emulation plugin. Work in English. The local evaluation build is v0.2.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
 
 ## Core Principles
 
@@ -19,8 +19,6 @@ Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of
 - HQ (`nt1-chow-gru32-hq-v1`) runs 2× `filterHalfBandPolyphaseIIR` oversampling with 6 `GRU32` models (88.2, 96, 192 kHz × 3.75/7.5 IPS) and `Models/BiasHQ.inc`, plus a matching dry-path filter for `mix < 1.0`.
 - Keep `processBlock()` free of locks, allocations, file I/O, synchronous logging, and driver waits. Preserve the 11-parameter APVTS IDs and XML compatibility (`version 4`, migrating v1–v3 seamlessly).
 
-## Open Priorities
+## Open priorities
 
-1. Complete human critical A/B listening across all 10 factory presets using loudness-matched WAVs in `validation/audio/presets/` and commercial program material.
-2. Run REAPER verification (`.\Tests\reaper.ps1`, `.\Tests\reaper_presets.ps1`) in an environment without a stale global `Borato NT-1.vst3` in `Common Files\VST3`.
-3. Stress-test multi-instance sessions (4–32 instances), sample rates, buffer sizes, and CUDA recovery under realistic DAW load.
+Read [the progress log](v0.2.0-progress.md) and [model matrix](../validation/model-matrix.csv). Keep the upper LED as the model selector. Preserve virtual-tape sessions, the Akai CPU fallback and the unavailable-profile dry path. Obtain independently authorized Scotch 3.75 IPS pairs and recording IDs before extending coverage. Repeat the physical evaluation on source-disjoint data. Keep human listening and distribution clearance pending. Review serial deadline misses and 96 kHz HQ costs before recommending live use.

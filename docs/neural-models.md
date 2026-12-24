@@ -39,3 +39,24 @@ NT-1 ships **two** validated model tiers:
 Manifests in `Models/Manifest/` identify profiles, version, binary SHA-256, rate, normalization, channels, and provenance. CMake validates each pair and embeds little-endian float32 weights in order: input matrix, transposed recurrent matrix, two biases, linear projection, and final bias (PyTorch `r, z, n` gate order). CPU uses rational Padé `tanh` and SSE2 accumulation on x64. Reference vectors in `Tests/Vectors/` cover silence, impulse, sine, and noise (`max_error < 5 × 10⁻⁵`).
 
 Runtime computes the resting DC offset using 8,192 silent samples in STD (16,384 in HQ) and subtracts it. Each model runs strictly at its trained sample rate; creative tape wow/flutter interpolation runs after the GRU stage and is disabled in the teacher. Unsupported host rates pass dry audio.
+
+## 0.2.0 physical study
+
+[EXP2 audit](../validation/exp2-alignment.json) compares local dry RNN predictions with published Supervised 1 examples marked DELAY and NOISE Real. Both files in each comparison are mono, without a second pilot channel. The dry output has 212,308 frames and the references have 213,424. Global cross-correlation peaks at 8,191 to 8,195 frames. Short-window estimates vary, including an ambiguous 8,419-frame outlier in example 84. Correlations after local lag correction range from 0.433 to 0.999. The audit records RMS and signed correlation. It does not recover an independent noise stem or establish phase equivalence.
+
+[Maxell alignment](../validation/akai-alignment.json) uses channel 1 audio, channel 2 pilot and a 7,056-frame coarse target offset. Linear interpolation between 100 Hz pilot positions corrects the remaining fractional timing variation. The train/validation/test excerpts have median one-second correlations of 0.887/0.908/0.919 after correction. Residual waveform lags reach -19 samples. There is no per-file level normalization, added transport or injected hiss in the training targets. Physical capture noise and residual timing errors remain possible.
+
+The historical Train and Val inputs are near duplicates despite distinct hashes. The new test uses separate excerpt ranges with a one-second envelope overlap check. Original recording-level separation remains unverified. Neither the historical pilot nor these results constitute a blind generalization benchmark.
+
+[Study CSV](../validation/akai-study.csv) records seeds 19 and 41, scratch and fine-tuned models, a frozen CHOW baseline and a causal 32-tap least-squares FIR fit on Train. The FIR uses stride 11 and a relative singular value cutoff of 1e-4 to avoid unstable fits on oversampled audio. Validation ranks four runs by ESR + 0.02 times MR-STFT. Final scores use the first 128 windows of 2048 samples per split with matched context per rate. Absolute duration varies across rates. Level bins are input-energy thirds. Transient MAE uses the highest 5 percent of target differences.
+
+| Internal Hz | Width | Selected | Test ESR | Frozen CHOW | FIR |
+|---:|---:|---|---:|---:|---:|
+| 44100 | 16 | transfer 41 | .01645 | .07161 | .10132 |
+| 48000 | 16 | transfer 19 | .01854 | .08170 | .11565 |
+| 96000 | 16 | scratch 41 | .03087 | .07432 | .25214 |
+| 88200 | 32 | scratch 19 | .02210 | .08267 | .24197 |
+| 96000 | 32 | scratch 19 | .01889 | .11877 | .25065 |
+| 192000 | 32 | scratch 41 | .02760 | .07651 | .20837 |
+
+At 44.1 kHz scratch ESR ranges from .01709 to .01935 and transfer from .01645 to .01825. The selected model improves waveform error but has higher MR-STFT than the FIR (2.087 vs 1.638) and a -0.87 dB gain error. A finite FIR has less memory than the recurrent models. These results alone cannot isolate saturation, hysteresis or a particular tape formulation. The [paper](https://arxiv.org/pdf/2305.16862) reports limited saturation for the tested recorder and tapes. No extra saturation was imposed. Akai here means a local approximation to the aligned signal path, without a generative noise or transport model.

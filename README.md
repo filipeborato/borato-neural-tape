@@ -2,7 +2,15 @@
 
 [Project continuity prompt](docs/continuity-prompt.md)
 
-Version 0.1.0 (preset system, validation harness, and HQ 2× oversampling mode). The JUCE VST3 plugin processes mono or stereo audio with two causal GRUs per channel. The six STD weight packs (`GRU16`) and six HQ weight packs (`GRU32`, 2× oversampled) were trained against CHOWTape 2.11.4. The Akai 4000D recording study remains separate. Running the plugin requires no Python, server, or GPU.
+Version 0.2.0 is a local evaluation build. Click the amber display above IPS or focus it and press Return to choose **CHOWTape** or **Akai 4000D**. Both run offline on CPU. The 12 CHOWTape 2.11.4 packs are unchanged. Six new packs were trained on aligned Akai 4000D captures. See the [support matrix](validation/model-matrix.csv), [study](docs/neural-models.md) and [change log](CHANGELOG.md).
+
+| Model | Tape | IPS | Host kHz | Quality | Execution |
+|---|---|---|---|---|---|
+| CHOWTape | Virtual Tape | 3.75 / 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
+| Akai 4000D | Maxell | 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU in either build |
+| Akai 4000D | Scotch | 3.75 | All | Both | Unavailable, dry on recall |
+
+For a comparison in REAPER, load the local VST3, choose Neutral Reference at 7.5 IPS, loop a region and switch the display. Save and reopen the project. The selection belongs to each instance. Switching preserves your output setting. Perceived loudness can differ. Akai bypasses the CHOW-specific Bias calibration and retains its value. A slow-speed preset or automation on Akai passes dry until you select 7.5 IPS or CHOWTape.
 
 ![JUCE Panel](validation/resized.png)
 
@@ -10,9 +18,9 @@ Version 0.1.0 (preset system, validation harness, and HQ 2× oversampling mode).
 
 Listen to [the dry input](validation/audio/dry.wav) and [the REAPER render](validation/audio/reaper.wav). To compare against the teacher at the same scale, use [excitation](validation/audio/source.wav), [CHOWTape](validation/audio/teacher.wav), and [NT-1](validation/audio/prediction.wav). The two groups use different test signals. See [results and limits](docs/results.md) and [presets and validation harness](docs/presets.md).
 
-Use 44.1, 48, or 96 kHz; other sample rates pass dry audio. Start at low output volume and set Mix to 1 when auditioning the processed path. Bias responds to knob drag and host automation, preserving the original GRU signal at 0.50. **STD** runs `GRU16` at the native rate, and **HQ** enables 2× oversampling (polyphase IIR) with dedicated `GRU32` models (88.2, 96, and 192 kHz) for anti-aliasing.
+Use 44.1, 48, or 96 kHz; other sample rates pass dry audio. Start at low output volume and set Mix to 1 when auditioning the processed path. On CHOWTape, Bias responds to knob drag and host automation, preserving the original GRU signal at 0.50. **STD** runs `GRU16` at the native rate, and **HQ** enables 2× oversampling (polyphase IIR) with dedicated `GRU32` models (88.2, 96, and 192 kHz) for anti-aliasing.
 
-Use the CUDA build variant to switch between CPU and GPU while audio is running. The display shows three dots until valid GPU audio arrives and falls back to `CPU` if initialization fails. The lit button follows the active processing path. The CUDA variant retains CPU safety inference and reserves 512 to 1,408 samples of PDC even when running on CPU. For zero latency, use the CPU-only build. Both variants share the same VST3 plugin identifier.
+Use the CUDA build variant to switch between CPU and GPU while audio is running. The display shows three dots until valid GPU audio arrives and falls back to `CPU` if initialization fails. The lit button follows the active processing path. Akai uses CPU and retains the CUDA preference for CHOWTape. The CUDA variant retains CPU safety inference and reserves 512 to 1,408 samples of PDC even when running on CPU. For zero latency, use the CPU-only build. Both variants share the same VST3 plugin identifier.
 
 ## Automated Review
 
@@ -79,4 +87,4 @@ The transport plate, drop shadows, specular arcs, and counter-rotated hubs stay 
 
 CMake packages 1× and 2× PNGs plus the manifest into binary resources. The editor shares decoded assets across instances, and resolution follows physical display scale. Python, Inkscape, and the raw SVG stay outside plugin runtime.
 
-[Inkscape 1.4.4](validation/inkscape-buttons.png) dropped Power symbols and active legends using `txt-glow-warm`, whereas [resvg](validation/resvg-buttons.png) and [Chromium](validation/chromium.png) preserved them. VUs use mean-rectified level with 100 ms response and 0 VU calibrated to a -18 dBFS peak sine wave. Reels are illustrative. The LED display shows temporary readouts and the active `MODEL 01` family indicator. Backend and preparation state can be inspected via tooltips on the CPU and GPU keys.
+[Inkscape 1.4.4](validation/inkscape-buttons.png) dropped Power symbols and active legends using `txt-glow-warm`, whereas [resvg](validation/resvg-buttons.png) and [Chromium](validation/chromium.png) preserved them. VUs use mean-rectified level with 100 ms response and 0 VU calibrated to a -18 dBFS peak sine wave. Reels are illustrative. The LED display shows temporary readouts and the model menu, effective family and DRY indication. Backend and preparation state can be inspected via tooltips on the CPU and GPU keys.

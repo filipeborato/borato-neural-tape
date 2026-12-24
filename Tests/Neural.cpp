@@ -34,7 +34,7 @@ template <int N> bool check(const fs::path& prefix, std::ostream& out)
         }
     }
     std::cout << prefix << " max error " << worst << std::endl;
-    if (worst > .00005f)
+    if (worst >= .00005f)
         return false;
 
     for (int channels : {1, 2})
@@ -74,13 +74,13 @@ int main(int argc, char** argv)
             continue;
         name.replace_extension();
         const auto s = name.filename().string();
-        const bool ok = s.find("-128-") != s.npos                                  ? check<128>(name, out)
-                        : s.find("-64-") != s.npos                                 ? check<64>(name, out)
+        const bool ok = s.find("-128-") != s.npos                                   ? check<128>(name, out)
+                        : s.find("-64-") != s.npos                                  ? check<64>(name, out)
                         : (s.find("-32-") != s.npos || s.find("nt1-hq-") != s.npos) ? check<32>(name, out)
-                                                                                   : check<16>(name, out);
+                                                                                    : check<16>(name, out);
         if (!ok)
             return 1;
         ++count;
     }
-    return count < 6 || !out ? 1 : 0;
+    return count < (argc == 3 ? 18 : 6) || !out ? 1 : 0;
 }

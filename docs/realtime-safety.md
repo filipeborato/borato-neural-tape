@@ -29,3 +29,9 @@ Test executables verify variable partitioning, non-finite input handling, silent
 ## 7. Reviewed Code
 
 [PluginProcessor.cpp](../Source/PluginProcessor.cpp), [AudioEngine.cpp](../Source/DSP/AudioEngine.cpp), [Gru.h](../Source/Neural/Gru.h), [GpuPipeline.cpp](../Source/Neural/GpuPipeline.cpp), and [CudaDevice.cu](../Source/Neural/CudaDevice.cu). Offline rendering uses host `isNonRealtime()`. CPU outputs remain valid even if the host does not flag offline mode, though only explicit offline mode excludes minor CUDA rounding differences.
+
+## 0.2.0 switching measurements
+
+The always-running three-profile prototype averaged 716 microseconds in the 48 kHz stereo 256-frame CHOW case. With a bounded warm-up the same test averaged 434 microseconds. The measurements were separate short runs under desktop load. The chosen transition uses 256 new input frames before the ramp (5.33 ms at 48 kHz), with no PDC change or burst of history replay. Rapid reversals reuse histories. No new callback allocations, locks, driver calls or destruction were identified in code review.
+
+[Serial CPU stress](../validation/family-cpu.csv) uses 100 measured blocks after ten warm-ups. At one instance the p50/p99/max times in microseconds were 449/728/739 for CHOW, 234/254/291 for Akai and 661/903/1003 when switching every five blocks. With a 5333 microsecond deadline, synchronized switching missed 0, 0, 33, 96 and 100 blocks at 1, 4, 8, 16 and 32 instances. Object bytes exclude heap allocations and shared resources. This is a serial stress test, not a DAW track limit.

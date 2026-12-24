@@ -1,4 +1,4 @@
-# State Contract (XML v4 / JUCE versionHint 2)
+# State Contract (XML v5 / JUCE versionHint 2)
 
 The host receives JUCE parameters with `versionHint` 2. XML state versioning is independent of that hint. Physical ranges are listed below; the host automates normalized values. Audio thread reads use atomic pointers captured at construction. Every target uses a 20 ms linear ramp (in linear gain for the three dB controls).
 
@@ -20,6 +20,15 @@ With `mix = 0`, `outputDb` remains active. `bypass` preserves the dry input. In 
 
 ## Compatibility
 
-Legacy unversioned presets migrate `input`/`output` to `inputDb`/`outputDb`, `drive` from 0…100 to -12…+12 dB, percentages to 0…1, `power` to inverted `bypass`, `speed` to `tapeSpeed`, and `hq` to `quality`. States prior to version 3 reset `bias` to 0.50 to preserve existing mixes; version 3+ restores the saved `bias`. States prior to version 4 migrate `quality` to `STD`; version 4 preserves `STD`/`HQ`. Migration preserves control positions without guaranteeing identical timbre to older prototypes. DAW automation lanes bound to old parameter IDs may require re-mapping. Trees from other plugins or future versions are rejected.
+Legacy unversioned presets migrate `input`/`output` to `inputDb`/`outputDb`, `drive` from 0…100 to -12…+12 dB, percentages to 0…1, `power` to inverted `bypass`, `speed` to `tapeSpeed`, and `hq` to `quality`. States prior to version 3 reset `bias` to 0.50 to preserve existing mixes; version 3+ restores the saved `bias`. States prior to version 4 migrate `quality` to `STD`; versions 4 and 5 preserve `STD`/`HQ`. Migration preserves control positions without guaranteeing identical timbre to older prototypes. DAW automation lanes bound to old parameter IDs may require re-mapping. Trees from other plugins or future versions are rejected.
 
-The XML persists `version`, desired `backend`, `device`, `model` (`nt1-chow-gru16-v1` or `nt1-chow-gru32-hq-v1`), and optional active `preset` separately from automatable APVTS parameters. Weight packs are selected by host rate (or 2× in HQ) and crossfaded by `tapeSpeed`. Tape delay memory, GRU hidden states, and in-flight GPU queues are not serialized. The `GPU` button requests CUDA and additional clicks cycle through enumerated devices. The worker handles requests during playback while keeping preparation latency fixed and notifying the host of non-parameter state changes. CPU/GPU preferences stay out of automation lists and sound presets, and button lighting follows the active execution path.
+Version 5 adds `modelFamily` to the session. It is a per-instance preference outside APVTS and NT1Preset. The processor notifies the host of non-parameter changes. The following combinations are valid.
+
+| modelFamily | STD model | HQ model |
+|---|---|---|
+| virtual-tape | nt1-chow-gru16-v1 | nt1-chow-gru32-hq-v1 |
+| akai-4000d | nt1-akai-gru16-v1 | nt1-akai-gru32-hq-v1 |
+
+The XML also saves backend, device and optional preset name. Through v4 the family defaults to virtual-tape. V5 requires all 11 distinct parameters, finite in-range values, a valid backend/device and a consistent model ID. Invalid input is checked before replacing state. Recurrent state, delay memory and pending work are transient. Restoration before the first audio block selects the requested family immediately. Later changes use the live transition.
+
+Akai uses Maxell 7.5 IPS. A missing profile preserves the saved family and passes latency-compensated dry audio, including when a preset requests 3.75 IPS. Bias remains writable by the host and has no effect on Akai. Drive applies compensated excitation. Wow, Flutter and Hiss are creative effects shared by both families. No measured Akai bias sweep, transport or noise synthesis is claimed.

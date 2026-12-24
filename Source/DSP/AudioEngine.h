@@ -21,8 +21,8 @@ public:
 private:
     void update(Controls, bool initialise) noexcept;
     Controls next() noexcept;
-    void processStd(juce::AudioBuffer<float>&, bool offline) noexcept;
-    void processHq(juce::AudioBuffer<float>&, bool offline) noexcept;
+    void render(juce::AudioBuffer<float>&, bool offline) noexcept;
+    void select(Controls, bool initialise) noexcept;
 
     Telemetry& meters;
     Preferences& preferences;
@@ -34,9 +34,11 @@ private:
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler, dryOversampler;
     juce::AudioBuffer<float> osInputBuffer, osDryBuffer;
     std::vector<Frame> frameRing;
+    juce::LinearSmoothedValue<float> familyMix, unavailable;
     juce::LinearSmoothedValue<float> smoothing[std::size(bindings)];
     float input[2]{}, output[2]{}, coefficient = 0;
     int rate = 0, maxBlockSize = 0;
-    bool activeHq = false;
+    int warmup = 0;
+    bool activeHq = false, wantAkai = false, firstBlock = true;
 };
 } // namespace nt1

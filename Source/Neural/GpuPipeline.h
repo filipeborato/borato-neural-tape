@@ -9,7 +9,8 @@ namespace nt1
 struct Frame
 {
     Controls settings;
-    bool hq = false;
+    bool hq = false, priming = false;
+    float akai = 0, unavailable = 0;
     float dry[2]{}, dryAligned[2]{}, neural[2]{}, correction[2]{};
     float neuralHq[2][2]{}, correctionHq[2][2]{};
 };
@@ -40,7 +41,7 @@ private:
     struct Slot
     {
         std::atomic<Owner> owner{Owner::idle};
-        uint64_t sequence = 0;
+        uint64_t sequence = 0, generation = 0;
         int device = -1;
         Job audio{};
     };
@@ -56,7 +57,9 @@ private:
     Slot* write = nullptr;
     Slot* read = nullptr;
     int position = 0, primed = 0;
-    uint64_t sequence = 0;
+    uint64_t sequence = 0, generation = 0;
+    bool requested = false, high = false;
+    int requestedDevice = -1;
     std::unique_ptr<Worker> worker;
 };
 } // namespace nt1

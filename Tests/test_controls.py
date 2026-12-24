@@ -22,6 +22,47 @@ def render(fx, x, rate, **values):
     return y
 
 
+def select_akai(fx):
+    # JUCE stores the non-automatable selection inside the VST3 component state.
+    alphabet = b".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+"
+    state = fx.raw_state
+    entry = re.search(b"<IComponent>(.+?)</IComponent>", state)[1]
+    size, encoded = entry.split(b".", 1)
+    value = sum(alphabet.index(c) << (6*i) for i,c in enumerate(encoded))
+    component = value.to_bytes(int(size), "little")
+    assert b'version="5"' in component and b'modelFamily="virtual-tape"' in component
+    def resize(data, delta):
+        return data[:4] + (int.from_bytes(data[4:8],"little")+delta).to_bytes(4,"little") + data[8:]
+    component = resize(component.replace(b"virtual-tape",b"akai-4000d").replace(b"nt1-chow-",b"nt1-akai-"),-2)
+    bits = int.from_bytes(component,"little")
+    body = bytes(alphabet[(bits>>i)&63] for i in range(0,len(component)*8,6))
+    new = str(len(component)).encode()+b"."+body
+    fx.raw_state = resize(state.replace(entry,new),len(new)-len(entry))
+
+
+def check_family(fx, rate):
+    x = np.random.default_rng(18).normal(0,.08,8192).astype("f")
+    for quality in ("STD","HQ"):
+        chow = render(fx, x, rate, mix=1., quality=quality, bias=.5, tape_speed="7.5 IPS")
+        original = fx.raw_state
+        select_akai(fx)
+        akai = render(fx,x,rate)
+        assert np.std(akai-chow) > .001 and np.std(akai) > .01
+        np.testing.assert_allclose(render(fx,x,rate,bias=0.),akai,atol=2e-6)
+        if quality == "STD":
+            path = Path(f"Tests/Vectors/nt1-akai-{rate}-7.5.test")
+            source, expected = np.fromfile(path,dtype="<f4").reshape(2,4,2048)
+            actual = render(fx,source[2],rate)
+            np.testing.assert_allclose(actual[1024:],expected[2,1024:]-expected[0,-1],atol=5e-5,rtol=0)
+        saved = fx.raw_state
+        np.testing.assert_allclose(render(fx,x,rate,tape_speed="3.75 IPS"),x,atol=1e-6)
+        fx.raw_state = saved
+        np.testing.assert_allclose(render(fx,x,rate),akai,atol=2e-6)
+        fx.raw_state = original
+        np.testing.assert_allclose(render(fx,x,rate),chow,atol=2e-6)
+    fx.quality = "STD"
+
+
 def coefficients():
     meta = json.loads(Path("validation/bias.json").read_text())
     payload = Path("Models/Bias.inc").read_text().encode()
@@ -80,4 +121,10 @@ if __name__ == "__main__":
         x = (.48*np.sin(2*np.pi*403*t) + .21*np.sin(2*np.pi*7397*t)).astype("f")
         for speed in ("3.75 IPS", "7.5 IPS"):
             check_bias(plugin, x, rate, speed, next(weights), baseline)
+        if baseline:
+            for speed in ("3.75 IPS","7.5 IPS"):
+                settings = dict(quality="HQ",tape_speed=speed,bias=.5,mix=1.)
+                np.testing.assert_array_equal(render(plugin,x,rate,**settings),render(baseline,x,rate,**settings))
+            plugin.quality = baseline.quality = "STD"
         check_panel(plugin, x, rate)
+        check_family(plugin, rate)

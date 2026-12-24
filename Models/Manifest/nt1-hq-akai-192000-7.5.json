@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "id": "nt1-hq-akai-192000-7.5",
+  "family": "akai-4000d",
+  "tape": "Maxell",
+  "ips": 7.5,
+  "rate": 192000,
+  "quality": "HQ",
+  "hidden": 32,
+  "source": "https://doi.org/10.5281/zenodo.8085482",
+  "source_rate": 44100,
+  "prefix_sha256": "484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096",
+  "profile": "Akai 4000D Maxell 7.5 IPS",
+  "normalization": "none",
+  "checkpoint_sha256": "dac9a85f00163d062bde605e63d4057c8687a22a58e94aa555194ad5fac37e0c",
+  "training": {
+    "context": 512,
+    "name": "maxell-192000-32-mae-4000-41-scratch",
+    "hidden": 32,
+    "objective": "mae",
+    "steps": 4000,
+    "params": 3393,
+    "validation": {
+      "mse": 1.4036188076715916e-05,
+      "mae": 0.002605247311294079,
+      "esr": 0.028780831024050713,
+      "stft": 0.42460018396377563,
+      "sc": 0.13110201060771942,
+      "combined": 0.03727283328771591
+    },
+    "step": 1000,
+    "seed": 41,
+    "batch_size": 48,
+    "initial": null,
+    "device": "cuda",
+    "elapsed": 14.279695100000026
+  },
+  "test": {
+    "mse": 8.529968181392178e-05,
+    "mae": 0.005775740370154381,
+    "esr": 0.02759689837694168,
+    "stft": 0.6806437373161316,
+    "sc": 0.16139626502990723,
+    "combined": 0.04120977222919464,
+    "gain_db": -1.1375623941421509,
+    "peak_mae": 0.023616084828972816,
+    "transient_mae": 0.013855536468327045,
+    "level_gain_db": [
+      -0.9316009283065796,
+      -0.5810350775718689,
+      -1.1642764806747437
+    ]
+  },
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "e52c570bb9ae18437e7963a9f859ed427e17e66a37fd4d0703def0d070879098",
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "license": "Local evaluation - rights review pending",
+  "run": "maxell-192000-32-mae-4000-41-scratch",
+  "vector_sha256": "b753672e989939405fb5aa3a036397483ed4ef9b133da31a3b515053457e751a"
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "id": "nt1-hq-akai-88200-7.5",
+  "family": "akai-4000d",
+  "tape": "Maxell",
+  "ips": 7.5,
+  "rate": 88200,
+  "quality": "HQ",
+  "hidden": 32,
+  "source": "https://doi.org/10.5281/zenodo.8085482",
+  "source_rate": 44100,
+  "prefix_sha256": "484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096",
+  "profile": "Akai 4000D Maxell 7.5 IPS",
+  "normalization": "none",
+  "checkpoint_sha256": "a61dd0c31fe3b6ffa86b1fbb4fc5883a78a082f90b99201aca31bc1a5f8292e8",
+  "training": {
+    "context": 256,
+    "name": "maxell-88200-32-mae-3000-19-scratch",
+    "hidden": 32,
+    "objective": "mae",
+    "steps": 3000,
+    "params": 3393,
+    "validation": {
+      "mse": 1.4200612895365339e-05,
+      "mae": 0.002682926133275032,
+      "esr": 0.02165502868592739,
+      "stft": 0.6762481927871704,
+      "sc": 0.12084001302719116,
+      "combined": 0.0351799912750721
+    },
+    "step": 3000,
+    "seed": 19,
+    "batch_size": 48,
+    "initial": null,
+    "device": "cuda",
+    "elapsed": 10.654789700000038
+  },
+  "test": {
+    "mse": 6.936459976714104e-05,
+    "mae": 0.0054940455593168736,
+    "esr": 0.02210192009806633,
+    "stft": 1.2602136135101318,
+    "sc": 0.14410467445850372,
+    "combined": 0.04730619117617607,
+    "gain_db": -1.0668290853500366,
+    "peak_mae": 0.02001408487558365,
+    "transient_mae": 0.012066520750522614,
+    "level_gain_db": [
+      -0.45513564348220825,
+      -1.2407934665679932,
+      -1.0425050258636475
+    ]
+  },
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "d058db225b49ba9853d66862579cd330641fedf2b63557ad71c96d70864a849b",
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "license": "Local evaluation - rights review pending",
+  "run": "maxell-88200-32-mae-3000-19-scratch",
+  "vector_sha256": "1126b0f6ea08c5bd7ade0f52baec33bed12690bd9f6ef9fa8f498c0eaf1c9c2a"
+}

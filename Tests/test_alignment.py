@@ -24,3 +24,38 @@ except ValueError:
     pass
 else:
     raise AssertionError("Unrecoverable clock gaps must fail closed")
+
+import io
+import tarfile
+from tempfile import TemporaryDirectory
+import soundfile as sf
+from datasets import prepare
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    archive = root / "test.tar.gz"
+    for failure in ("none", "missing", "duplicate", "channels", "truncated"):
+        with tarfile.open(archive, "w:gz") as tar:
+            for i, split in enumerate(("train", "train", "val", "test")):
+                rng = np.random.default_rng(0 if failure == "duplicate" else i)
+                data = x.copy()
+                data[:, 0] = rng.normal(size=rate)*.05
+                for role in ("input", "target"):
+                    if failure == "missing" and i == 1 and role == "target":
+                        continue
+                    stream = io.BytesIO()
+                    wav = data[:rate-100*i] if role == "input" else data
+                    if failure == "channels":
+                        wav = wav[:, 0]
+                    sf.write(stream, wav, rate, format="WAV")
+                    member = tarfile.TarInfo(f"fixture/{split}/{role}_{i}_.wav")
+                    member.size = stream.tell() - (128 if failure == "truncated" else 0)
+                    stream.seek(0)
+                    tar.addfile(member, stream)
+        try:
+            result = prepare(archive, "fixture", rate, 1, output=root)
+        except ValueError:
+            assert failure != "none"
+        else:
+            assert failure == "none"
+            assert result["train"]["pairs"] == 2 and result["train"]["seconds"] > 1.8

@@ -1,0 +1,25 @@
+family,tape,ips,host_hz,internal_hz,quality,backend,pack,sha256,reference,test_esr,test_mae,mr_stft,status
+virtual-tape,CHOWTape,3.75,44100,44100,STD,CPU/CUDA,nt1-44100-3.75,61c01e0fd6dbb42b3e86ca014e1dfe430a6a30f61211178acb3f007d97e4c0e8,CHOWTape teacher,0.0522378,0.0375353,0.4409831,supported
+virtual-tape,CHOWTape,7.5,44100,44100,STD,CPU/CUDA,nt1-44100-7.5,1a87b5c1210d6925e26b2aa7d747009374acef15e60d7f06e76192c17c2b7e66,CHOWTape teacher,0.0601185,0.037397,0.4472997,supported
+virtual-tape,CHOWTape,3.75,48000,48000,STD,CPU/CUDA,nt1-48000-3.75,7f64644e2e5deb71fb24186ec0d792abb9e95695433e994349f5be595ae252fe,CHOWTape teacher,0.0413718,0.0332806,0.4842421,supported
+virtual-tape,CHOWTape,7.5,48000,48000,STD,CPU/CUDA,nt1-48000-7.5,62e8574856dd88aa475d4023f9b4177132e9837137e5b1cc3b440da4801631f7,CHOWTape teacher,0.0625462,0.0368505,0.5196075,supported
+virtual-tape,CHOWTape,3.75,96000,96000,STD,CPU/CUDA,nt1-96000-3.75,9e87563a9b9f7ec192bc612cdd65ba6b3e04024385b83e4f4d486073f36d9eb8,CHOWTape teacher,0.0800655,0.0365036,0.4993617,supported
+virtual-tape,CHOWTape,7.5,96000,96000,STD,CPU/CUDA,nt1-96000-7.5,f069c9d9040f9d38675dc6d6235e3bdaf0f00abd0acd15ad7395a8303ef0d14e,CHOWTape teacher,0.0830396,0.0332153,0.4428417,supported
+akai-4000d,Maxell,7.5,44100,44100,STD,CPU,nt1-akai-44100-7.5,1bba0c7933ef62b0e8f87b5a4507ac3368beb81f71fce9a1b3d830273dccc3a2,Maxell excerpt,0.0164526,0.0049618,2.0871258,local evaluation
+akai-4000d,Scotch,3.75,44100,44100,STD,none,,,,,,,unavailable - no authorized local pair
+akai-4000d,Maxell,7.5,48000,48000,STD,CPU,nt1-akai-48000-7.5,a3c52b9dbc6746e8c4abf559acc9f483b89341aa9473e89942b5ae99f0ec8777,Maxell excerpt,0.018539,0.0052587,2.0070302,local evaluation
+akai-4000d,Scotch,3.75,48000,48000,STD,none,,,,,,,unavailable - no authorized local pair
+akai-4000d,Maxell,7.5,96000,96000,STD,CPU,nt1-akai-96000-7.5,0352b4b1cfcef859bb91ce489e967f520ab4401c913c815c8cd2bba4b105f24b,Maxell excerpt,0.030868,0.0062627,1.1900569,local evaluation
+akai-4000d,Scotch,3.75,96000,96000,STD,none,,,,,,,unavailable - no authorized local pair
+virtual-tape,CHOWTape,3.75,96000,192000,HQ,CPU/CUDA,nt1-hq-192000-3.75,1b5167f4442bcec52427d111333bed3d3242e6826b32ea34c6c5d5f8b8b622f3,CHOWTape teacher,0.0926703,0.0512183,0.6565585,supported
+virtual-tape,CHOWTape,7.5,96000,192000,HQ,CPU/CUDA,nt1-hq-192000-7.5,17a7a861136d9085279d5523240302b6757bdaa0031298e3662802b358fb432a,CHOWTape teacher,0.0820571,0.0443319,0.4168336,supported
+virtual-tape,CHOWTape,3.75,44100,88200,HQ,CPU/CUDA,nt1-hq-88200-3.75,444ce773f0323cb574edd5d236f1d20b865f495c361d1c793425622bd2328d9d,CHOWTape teacher,0.0415565,0.0296644,0.4602462,supported
+virtual-tape,CHOWTape,7.5,44100,88200,HQ,CPU/CUDA,nt1-hq-88200-7.5,ce164cf77315bc5aecbc9bd8b608726af0a00ca74d8d398d280218a313bc6cf6,CHOWTape teacher,0.0439594,0.0278579,0.4224893,supported
+virtual-tape,CHOWTape,3.75,48000,96000,HQ,CPU/CUDA,nt1-hq-96000-3.75,69f9037131b0c706258873e3c9b595091dc0797fd8a000fca6404cfb15cb8464,CHOWTape teacher,0.0941752,0.0452552,0.5150614,supported
+virtual-tape,CHOWTape,7.5,48000,96000,HQ,CPU/CUDA,nt1-hq-96000-7.5,f167963ed207f4ba59b9688e53266f6c4c534009da5b874b249bdc5b67e71536,CHOWTape teacher,0.0841074,0.0347601,0.444496,supported
+akai-4000d,Maxell,7.5,96000,192000,HQ,CPU,nt1-hq-akai-192000-7.5,e52c570bb9ae18437e7963a9f859ed427e17e66a37fd4d0703def0d070879098,Maxell excerpt,0.0275969,0.0057757,0.6806437,local evaluation
+akai-4000d,Scotch,3.75,96000,192000,HQ,none,,,,,,,unavailable - no authorized local pair
+akai-4000d,Maxell,7.5,44100,88200,HQ,CPU,nt1-hq-akai-88200-7.5,d058db225b49ba9853d66862579cd330641fedf2b63557ad71c96d70864a849b,Maxell excerpt,0.0221019,0.005494,1.2602136,local evaluation
+akai-4000d,Scotch,3.75,44100,88200,HQ,none,,,,,,,unavailable - no authorized local pair
+akai-4000d,Maxell,7.5,48000,96000,HQ,CPU,nt1-hq-akai-96000-7.5,716887102e67126cbbc92cc8468fd45e026c62f7a9c57de05936cf89c7536015,Maxell excerpt,0.0188929,0.0047323,1.1093329,local evaluation
+akai-4000d,Scotch,3.75,48000,96000,HQ,none,,,,,,,unavailable - no authorized local pair

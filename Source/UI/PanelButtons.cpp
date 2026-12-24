@@ -45,13 +45,16 @@ void PanelButtons::select(const char* id, float value)
 bool PanelButtons::refresh()
 {
     const auto backend = status.effective.load();
-    gpu.setEnabled(status.gpuCompiled && backend != Backend::unavailable);
+    const bool akai = preferences.family == Family::akai;
+    gpu.setEnabled(!akai && status.gpuCompiled && backend != Backend::unavailable);
     const bool on = params.getRawParameterValue(param::bypass)->load() < .5f;
     const bool ips = params.getRawParameterValue(param::speed)->load() > .5f;
     const bool hq = params.getRawParameterValue(param::quality)->load() > .5f;
     cpu.setToggleState(backend == Backend::cpu, dontSendNotification);
     gpu.setToggleState(backend == Backend::gpu, dontSendNotification);
     power.setToggleState(on, dontSendNotification);
+    slow.setEnabled(!akai);
+    slow.setTooltip(akai ? "No Akai capture at 3.75 IPS." : "3.75 IPS");
     slow.setToggleState(!ips, dontSendNotification);
     fast.setToggleState(ips, dontSendNotification);
     standard.setToggleState(!hq, dontSendNotification);
@@ -65,10 +68,12 @@ void PanelButtons::diagnostics()
     cpu.setTooltip(status.effective == Backend::unavailable
                        ? String("Unsupported sample rate. Dry audio.")
                        : String(status.hq ? "NT-1 HQ GRU32 2x / " : "NT-1 STD GRU16 / ") +
-                             String(status.rate.load()) + " Hz / PDC " +
-                             String(status.latency.load()) + " / CUDA jobs " + String(status.gpuJobs.load()) +
-                             " / late " + String(status.underruns.load()));
-    if (!status.gpuCompiled)
+                             String(status.rate.load()) + " Hz / PDC " + String(status.latency.load()) +
+                             " / CUDA jobs " + String(status.gpuJobs.load()) + " / late " +
+                             String(status.underruns.load()));
+    if (preferences.family == Family::akai)
+        gpu.setTooltip("Akai 4000D runs on CPU. CUDA preference retained for CHOWTape.");
+    else if (!status.gpuCompiled)
         gpu.setTooltip("CPU build");
     else if (status.effective == Backend::unavailable)
         gpu.setTooltip("Unsupported sample rate. Dry audio.");

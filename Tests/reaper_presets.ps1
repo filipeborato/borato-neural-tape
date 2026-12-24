@@ -9,7 +9,8 @@ Set-Location $env:NT1_TEST_ROOT
 if ($LASTEXITCODE) { throw 'Baseline REAPER check failed' }
 
 $dir = New-Item -ItemType Directory -Force build/host
-$ini = Join-Path $dir.FullName 'reaper.ini'
+$config = New-Item -ItemType Directory -Force build/host/nt1-config
+$ini = Join-Path $config.FullName 'reaper.ini'
 $reaper = 'C:/Program Files/REAPER (x64)/reaper.exe'
 
 # 2. Save Warm Reel project & render
@@ -39,7 +40,7 @@ from pathlib import Path
 save_log = Path('validation/reaper_presets_save.txt').read_text().splitlines()
 rest_log = Path('validation/reaper_presets_restore.txt').read_text().splitlines()
 assert any('$build/BoratoNT1_artefacts/Release/VST3/' in l for l in save_log), save_log
-assert any('num_params 11' in l for l in rest_log), rest_log
+assert '10 Bypass 0.000000' in rest_log, rest_log
 
 def parse_params(lines):
     out = {}
@@ -63,12 +64,23 @@ assert restore_diff < 1e-6, restore_diff
 
 vst = next(p for p in Path('$build/BoratoNT1_artefacts/Release/VST3').rglob('Borato NT-1.vst3') if p.is_file())
 fx = pedalboard.load_plugin(str(vst.resolve()))
-fx.input_db = 2.0; fx.drive_db = 4.8; fx.bias = 0.40; fx.mix = 1.0; fx.output_db = -0.22
+fx.input_db = 2.0; fx.drive_db = 4.8; fx.bias = 0.40; fx.mix = 1.0; fx.parameters['output_db'].raw_value = (12.0 - 0.22) / 24.0
 fx.wow = 0.14; fx.flutter = 0.06; fx.hiss = 0.08; fx.tape_speed = '3.75 IPS'; fx.bypass = False
 dry, _ = sf.read('validation/audio/dry.wav', dtype='float32')
-pb = fx(dry, 48000, buffer_size=256, reset=True)
+pb = fx(dry, 48000, buffer_size=1024, reset=True)
 pb_diff = float(np.max(np.abs(w_rest[:, 0] - pb)))
 assert pb_diff < 1e-4, pb_diff
 print(f'REAPER preset save/restore verified: restore_diff={restore_diff:.2e}, pedalboard_diff={pb_diff:.2e}')
 "
 if ($LASTEXITCODE) { throw 'REAPER preset verification failed' }
+
+& $Python Tests/reaper_family.py prepare
+if ($LASTEXITCODE) { throw 'Akai fixture failed' }
+$project = Join-Path $dir.FullName 'akai_input.RPP'
+$app = Start-Process -FilePath $reaper -ArgumentList "-newinst -nosplash -cfgfile `"$ini`" `"$project`" `"$PSScriptRoot/reaper_presets_verify.lua`"" -PassThru -WindowStyle Hidden
+if (!$app.WaitForExit(90000)) { throw "Akai restore timeout" }
+$render = "-newinst -nosplash -cfgfile `"$ini`" -renderproject `"$($dir.FullName)/preset_akai_restored.RPP`""
+$app = Start-Process -FilePath $reaper -ArgumentList $render -PassThru -WindowStyle Hidden
+if (!$app.WaitForExit(90000)) { throw "Akai render timeout" }
+& $Python Tests/reaper_family.py verify
+if ($LASTEXITCODE) { throw 'Akai verification failed' }

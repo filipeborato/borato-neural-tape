@@ -90,24 +90,30 @@ void GpuPipeline::reset() noexcept
 
 void GpuPipeline::begin(bool request, bool hq) noexcept
 {
-    if (position % frames != 0)
+    const int device = preferences.device;
+    if (requested != request || high != hq || requestedDevice != device)
     {
-        if (write && write->audio.hq != hq)
-            write = nullptr;
-        return;
+        ++generation;
+        requested = request;
+        requestedDevice = device;
+        high = hq;
+        primed = 0;
+        read = write = nullptr;
+        meters.effective = Backend::cpu;
     }
+    if (position % frames != 0)
+        return;
     write = read = nullptr;
     const int depth = latency / frames;
     auto& output = slots[(sequence + 16 - depth) % 16];
-    const int device = preferences.device;
-    const bool ready = request && meters.gpu == Backend::gpu && meters.activeDevice == device &&
-                       (!hq || cpu.hqReady);
+    const bool ready =
+        request && meters.gpu == Backend::gpu && meters.activeDevice == device && (!hq || cpu.hqReady);
     if (!ready)
         primed = 0;
     if (ready && primed == depth)
     {
         if (output.owner.load(std::memory_order_acquire) == Owner::completed &&
-            output.sequence == sequence - depth && output.device == device)
+            output.sequence == sequence - depth && output.device == device && output.generation == generation)
             read = &output;
         else
             ++meters.underruns;
@@ -124,6 +130,7 @@ void GpuPipeline::begin(bool request, bool hq) noexcept
     input.owner.store(Owner::idle, std::memory_order_relaxed);
     write = &input;
     write->sequence = sequence;
+    write->generation = generation;
     write->device = device;
     write->audio.hq = hq;
     for (int ch = 0; ch < 2; ++ch)

@@ -27,7 +27,7 @@ class TapeGRU(nn.Module):
 
 
 def windows(profile, split, length):
-    a = np.load(DATA / f"{profile}-{split}.npy", allow_pickle=False)
+    a = np.load(DATA / f"{profile}-{split}.npy", allow_pickle=False, mmap_mode="c")
     assert np.isfinite(a).all() and a.shape[-1] == 2
     n = (a.shape[1]//length)*length
     return torch.from_numpy(a[:,:n].reshape(-1,length,2)).to(DEVICE)
@@ -39,20 +39,25 @@ def evaluate(model, data, losses):
     return losses.report(pred[:,64:], data[:,64:,1])
 
 
-def train(profile, hidden, objective, steps, context_length=64):
-    torch.manual_seed(19)
+def train(profile, hidden, objective, steps, context_length=64, *, seed=19, initial=None,
+          batch_size=48, final_test=True):
+    torch.manual_seed(seed)
     start = time.perf_counter()
     model = TapeGRU(hidden).to(DEVICE)
+    if initial:
+        model.load_state_dict(torch.load(initial, map_location=DEVICE, weights_only=True))
     losses = Losses(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=.007)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps, eta_min=.0005)
     train_set = windows(profile,"train",320+context_length)
     val = windows(profile,"val",1024)[:96]
     name = f"{profile}-{hidden}-{objective}-{steps}"
+    if not final_test:
+        name += f"-{seed}-{'transfer' if initial else 'scratch'}"
     path = RUNS / (name+".pt")
     best = float("inf")
     for i in range(steps):
-        batch = train_set[torch.randint(len(train_set),(48,),device=DEVICE)]
+        batch = train_set[torch.randint(len(train_set),(batch_size,),device=DEVICE)]
         x, y = batch.unbind(-1)
         with torch.no_grad():
             _, context = model(x[:,:context_length])
@@ -70,12 +75,15 @@ def train(profile, hidden, objective, steps, context_length=64):
                 torch.save(model.state_dict(), path)
                 selected = dict(validation=metrics, step=i+1)
     model.load_state_dict(torch.load(path,weights_only=True))
-    metrics = evaluate(model,windows(profile,"test",1024),losses)
+    metrics = evaluate(model,windows(profile,"test",1024),losses) if final_test else selected["validation"]
     report = dict(context=context_length,name=name, hidden=hidden, objective=objective, steps=steps,
                   params=sum(p.numel() for p in model.parameters()), **selected,
-                  test=metrics, device=DEVICE, elapsed=time.perf_counter()-start)
+                  seed=seed, batch_size=batch_size, initial=initial.name if initial else None, device=DEVICE, elapsed=time.perf_counter()-start)
+    if final_test:
+        report["test"] = metrics
     print(name, round(report["elapsed"],2), metrics, flush=True)
     Path(f"validation/{name}.json").write_text(json.dumps(report,indent=2))
+    return report
 
 
 if __name__ == "__main__":

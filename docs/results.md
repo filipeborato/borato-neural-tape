@@ -1,5 +1,13 @@
 # NT-1 Local Validation Results
 
+## 0.2.0 local evaluation
+
+The [matrix](../validation/model-matrix.csv) records all available packs and missing combinations. The [physical comparison](neural-models.md) and [switching benchmark](realtime-safety.md) use different tests. All 18 pack vectors passed the 5e-5 threshold with maximum error 7.90e-6. The CPU VST3 matched the saved 0.1.0 binary sample-for-sample at center Bias, both speeds, both quality tiers and all three host rates. The 48 kHz REAPER 7.86 CPU Akai project was loaded from a v5 fixture, saved, reopened and rendered. Its output differed from the separate Pedalboard instance by at most 5.96e-8. This is automated state and render verification. Manual UI audition in a loop remains open.
+
+Click the LED above IPS. Compare [CHOWTape](../validation/standalone@1x.png) and [Akai](../validation/akai@1x.png). Local loudness-matched WAVs are under build/v02/listening. [Preset results](../validation/family-presets.json) separate dry fallback from processed comparisons. Evaluate fidelity to aligned captures, blind discrimination and preference separately. No perceptual results have been collected.
+
+## 0.1.0 historical baseline
+
 CMake tests passed on both Windows x64 builds (`build/cpu` 2/2, `build` CUDA 4/4) on Windows 11 Pro, Ryzen 7 5700X, RTX 4060 8 GB, driver 621.14. Linux and macOS remain untested. See [presets.md](presets.md) for the preset validation harness and HQ anti-aliasing / loudness metrics.
 
 ## Audio

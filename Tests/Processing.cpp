@@ -19,6 +19,10 @@ bool recall()
     source.state.getParameter("driveDb")->setValueNotifyingHost(.75f);
     juce::MemoryBlock saved;
     source.getStateInformation(saved);
+    auto xml = juce::AudioProcessor::getXmlFromBinary(saved.getData(), int(saved.getSize()));
+    if (!xml || xml->getIntAttribute("version") != 5 ||
+        xml->getStringAttribute("modelFamily") != "virtual-tape")
+        return false;
     restored.setStateInformation(saved.getData(), int(saved.getSize()));
     if (!restored.preferences.requestGpu || restored.preferences.device != 2 ||
         restored.state.getRawParameterValue("bias")->load() != .875f ||
@@ -32,10 +36,30 @@ bool recall()
         juce::ValueTree::fromXml("<NT1 version=\"3\"><PARAM id=\"quality\" value=\"1\"/></NT1>"));
     if (float(v3.getChild(0)["value"]) != 0.f)
         return false;
+    source.selectFamily(nt1::Family::akai);
     source.state.getParameter(nt1::param::quality)->setValueNotifyingHost(1.f);
     source.getStateInformation(saved);
     restored.setStateInformation(saved.getData(), int(saved.getSize()));
-    if (restored.state.getRawParameterValue(nt1::param::quality)->load() != 1.f)
+    if (restored.state.getRawParameterValue(nt1::param::quality)->load() != 1.f ||
+        restored.preferences.family != nt1::Family::akai)
+        return false;
+    auto invalid = [&](const char* key, const char* value)
+    {
+        auto copy = *xml;
+        copy.setAttribute(key, value);
+        juce::AudioProcessor::copyXmlToBinary(copy, saved);
+        restored.setStateInformation(saved.getData(), int(saved.getSize()));
+        return restored.preferences.family == nt1::Family::akai &&
+               restored.state.getRawParameterValue("quality")->load() == 1.f;
+    };
+    if (!invalid("version", "6") || !invalid("version", "bad") || !invalid("modelFamily", "other") ||
+        !invalid("model", "nt1-akai-gru16-v1") || !invalid("device", "-1"))
+        return false;
+    xml->setAttribute("version", 4);
+    xml->removeAttribute("modelFamily");
+    juce::AudioProcessor::copyXmlToBinary(*xml, saved);
+    restored.setStateInformation(saved.getData(), int(saved.getSize()));
+    if (restored.preferences.family != nt1::Family::chow)
         return false;
     auto old = juce::ValueTree::fromXml(
         "<NT1><PARAM id=\"drive\" value=\"75\"/><PARAM id=\"power\" value=\"0\"/></NT1>");
@@ -50,8 +74,8 @@ bool presetSystem()
     const auto& factory = nt1::PresetManager::factoryPresets();
     if (factory.size() != 10)
         return false;
-    const char* expectedNames[]{"Studio Master",   "Analog Glue", "Warm Reel",     "Driven Tape",
-                                "Vintage Console", "Worn Tape",   "Dream Reel",    "Lo-Fi Archive",
+    const char* expectedNames[]{"Studio Master",   "Analog Glue",      "Warm Reel",  "Driven Tape",
+                                "Vintage Console", "Worn Tape",        "Dream Reel", "Lo-Fi Archive",
                                 "Parallel Tape",   "Neutral Reference"};
     for (size_t i = 0; i < factory.size(); ++i)
     {
@@ -74,6 +98,7 @@ bool presetSystem()
     tempDir.deleteRecursively();
 
     Tape a;
+    a.selectFamily(nt1::Family::akai);
     a.preferences.requestGpu = true;
     a.preferences.device = 1;
     a.state.getParameter(nt1::param::bypass)->setValueNotifyingHost(1.f);
@@ -83,9 +108,9 @@ bool presetSystem()
     if (!mgrA.applyPresetByName("Warm Reel"))
         return false;
     // Applying a sound preset must preserve hardware preferences and bypass.
-    if (!a.preferences.requestGpu || a.preferences.device != 1 ||
-        a.state.getRawParameterValue(nt1::param::bypass)->load() < .5f ||
-        mgrA.isModified() || mgrA.displayLabel() != "Warm Reel")
+    if (a.preferences.family != nt1::Family::akai || !a.preferences.requestGpu || a.preferences.device != 1 ||
+        a.state.getRawParameterValue(nt1::param::bypass)->load() < .5f || mgrA.isModified() ||
+        mgrA.displayLabel() != "Warm Reel")
         return false;
 
     a.state.getParameter("driveDb")->setValueNotifyingHost(.9f);
@@ -175,10 +200,8 @@ bool invariant(int rate, bool hq = false)
     Block b(a);
     tape.processBlock(a, midi);
     const int delay = tape.meters.gpuCompiled ? nt1::GpuPipeline::delay(64) : 0;
-    if (tape.getLatencySamples() != delay ||
-        (!hq && std::abs(a.getSample(0, delay)) < .01f) ||
-        (hq && a.getMagnitude(0, delay, 32) < .01f) ||
-        a.getMagnitude(1, 0, 4097) > 1e-5f)
+    if (tape.getLatencySamples() != delay || (!hq && std::abs(a.getSample(0, delay)) < .01f) ||
+        (hq && a.getMagnitude(0, delay, 32) < .01f) || a.getMagnitude(1, 0, 4097) > 1e-5f)
         return false;
     tape.reset();
     for (int offset = 0; offset < 4097;)
@@ -201,9 +224,65 @@ bool invariant(int rate, bool hq = false)
     return true;
 }
 
-void measure(std::ostream& out, int rate, int frames, int channels, int instances)
+bool familySwitch(int rate, bool hq)
 {
-    Tape tape[2];
+    Tape a, b;
+    juce::MidiBuffer midi;
+    for (auto* t : {&a, &b})
+    {
+        t->state.getParameter("mix")->setValueNotifyingHost(1);
+        t->state.getParameter("quality")->setValueNotifyingHost(hq ? 1.f : 0.f);
+        t->prepareToPlay(rate, 256);
+    }
+    b.selectFamily(nt1::Family::akai);
+    const int delay = a.getLatencySamples();
+    Block ref(2, 4096);
+    ref.clear();
+    for (int i = 0; i < 4096; ++i)
+        ref.setSample(0, i, .12f * std::sin(i * .15f));
+    Block actual(ref);
+    a.processBlock(ref, midi);
+    b.processBlock(actual, midi);
+    if (b.meters.akaiMix != 1.f || a.meters.akaiMix != 0.f || actual.getMagnitude(1, 0, 4096) > 1e-5f)
+        return false;
+    float diff = 0;
+    for (int i = delay; i < 4096; ++i)
+        diff = std::max(diff, std::abs(ref.getSample(0, i) - actual.getSample(0, i)));
+    if (diff < .001f || actual.getMagnitude(0, delay, 2048) < .01f)
+        return false;
+    int pos = 4096;
+    float last = ref.getSample(0, 4095);
+    for (int n = 0; n < 30; ++n)
+    {
+        const int sizes[]{32, 127, 256, 513, 1024};
+        Block block(2, sizes[n % 5]);
+        block.clear();
+        for (int i = 0; i < block.getNumSamples(); ++i)
+            block.setSample(0, i, .12f * std::sin(pos++ * .15f));
+        a.selectFamily(n < 16 && n % 3 == 2 ? nt1::Family::chow : nt1::Family::akai);
+        a.processBlock(block, midi);
+        for (int i = 0; i < block.getNumSamples(); ++i)
+        {
+            const float y = block.getSample(0, i);
+            if (!std::isfinite(y) || std::abs(y - last) > .08f)
+                return false;
+            last = y;
+        }
+    }
+    if (a.meters.akaiMix != 1.f || a.getLatencySamples() != delay)
+        return false;
+    a.state.getParameter(nt1::param::speed)->setValueNotifyingHost(0);
+    ref.clear();
+    a.processBlock(ref, midi);
+    ref.clear();
+    ref.setSample(0, 0, .25f);
+    a.processBlock(ref, midi);
+    return a.meters.dry && ref.getSample(0, delay) == .25f && a.preferences.family == nt1::Family::akai;
+}
+
+void measure(std::ostream& out, int rate, int frames, int channels, int instances, int mode = -1)
+{
+    auto tape = std::make_unique<Tape[]>(instances);
     juce::MidiBuffer midi;
     Block buffer(channels, frames);
     for (int j = 0; j < instances; ++j)
@@ -214,6 +293,10 @@ void measure(std::ostream& out, int rate, int frames, int channels, int instance
         for (int ch = 0; ch < channels; ++ch)
             for (int k = 0; k < frames; ++k)
                 buffer.setSample(ch, k, .2f * std::sin(.1f * (i * frames + k)));
+        if (mode >= 0)
+            for (int j = 0; j < instances; ++j)
+                tape[j].preferences.family =
+                    (mode == 1 || (mode == 2 && (i / 5) % 2 == 0)) ? nt1::Family::akai : nt1::Family::chow;
         auto start = std::chrono::steady_clock::now();
         for (int j = 0; j < instances; ++j)
             tape[j].processBlock(buffer, midi);
@@ -227,7 +310,14 @@ void measure(std::ostream& out, int rate, int frames, int channels, int instance
     out << rate << ',' << frames << ',' << channels << ',' << instances << ',' << limit << ',' << mean << ','
         << times[94] << ',' << times[98] << ',' << times.back() << ',' << 100 * mean / limit << ','
         << std::count_if(times.begin(), times.end(), [limit](double x) { return x > limit; }) << ','
-        << tape[0].getLatencySamples() << '\n';
+        << tape[0].getLatencySamples();
+    if (mode >= 0)
+        out << ',' << times[49] << ','
+            << (mode == 0   ? "chow"
+                : mode == 1 ? "akai"
+                            : "switch")
+            << ',' << instances * sizeof(Tape);
+    out << '\n';
 }
 } // namespace
 
@@ -240,12 +330,24 @@ bool checkProcessing()
            "pdc\n";
     for (int rate : {44100, 48000, 96000})
     {
-        if (!invariant(rate, false) || !invariant(rate, true))
+        if (!invariant(rate, false) || !invariant(rate, true) || !familySwitch(rate, false) ||
+            !familySwitch(rate, true))
             return false;
         for (int frames : {64, 128, 256, 512, 1024})
             for (int channels : {1, 2})
                 for (int instances : {1, 2})
                     measure(out, rate, frames, channels, instances);
+    }
+    if (!Tape{}.meters.gpuCompiled)
+    {
+        std::ofstream bench("validation/family-cpu.csv");
+        bench << "rate,frames,channels,instances,deadline_us,mean_us,p95_us,p99_us,worst_us,wall_percent,"
+                 "misses,pdc,p50_us,mode,object_bytes_excluding_heap\n";
+        for (int instances : {1, 4, 8, 16, 32})
+            for (int mode : {0, 1, 2})
+                measure(bench, 48000, 256, 2, instances, mode);
+        if (!bench)
+            return false;
     }
     return bool(out);
 }
