@@ -20,8 +20,9 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     maxBlockSize = std::max(1, maximumBlock);
     cpu.prepare(rate);
     meters.rate = rate;
-    meters.akaiStd = cpu.supportsAkai(false);
-    meters.akaiHq = cpu.supportsAkai(true);
+    for (bool hq : {false, true})
+        for (bool fast : {false, true})
+            meters.akai[hq][fast] = cpu.supportsAkai(hq, fast);
 #ifdef NT1_CUDA
     if (cpu.getCapabilities().validRate)
         gpu = std::make_unique<GpuPipeline>(cpu, meters, preferences, maxBlockSize);
@@ -56,6 +57,8 @@ void AudioEngine::reset() noexcept
         gpu->reset();
     bias.prepare(rate, false);
     biasHq.prepare(rate * 2, true);
+    akaiBias.prepare(rate);
+    akaiBiasHq.prepare(rate * 2);
     if (oversampler)
         oversampler->reset();
     if (dryOversampler)
@@ -100,7 +103,7 @@ void AudioEngine::select(Controls& c, bool initialise) noexcept
 {
     const bool akai = preferences.family == Family::akai;
     const bool wasDry = drySettled;
-    missing = !cpu.getCapabilities().validRate || (akai && (c.speed < .5f || !cpu.supportsAkai(activeHq)));
+    missing = !cpu.getCapabilities().validRate || (akai && !cpu.supportsAkai(activeHq, c.speed > .5f));
     if (missing)
         c.bypass = 1.f;
     if (initialise)
@@ -167,7 +170,7 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
     const int totalSamples = buffer.getNumSamples();
     auto data = buffer.getArrayOfWritePointers();
     const bool hq = activeHq;
-    const bool hasAkai = cpu.supportsAkai(hq);
+    const bool hasAkai = cpu.supportsAkai(hq, true);
 
     for (int offset = 0; offset < totalSamples;)
     {
@@ -212,9 +215,9 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
         {
             auto& f = frameRing[size_t(i)];
             if (gpu)
-                gpu->begin(!offline && !f.priming && f.akai == 0.f &&
+                gpu->begin(!offline && !missing && !f.priming && (f.akai == 0.f || f.akai == 1.f) &&
                                preferences.requestGpu.load(std::memory_order_relaxed),
-                           hq);
+                           hq, f.akai == 1.f);
             for (int ch = 0; ch < channels; ++ch)
             {
                 f.dryAligned[ch] = hq ? osDryBuffer.getSample(ch, i) : f.dry[ch];
@@ -234,10 +237,18 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
                     }
                     if (hasAkai && (f.priming || f.akai > 0.f))
                     {
-                        const float physical = cpu.processAkai(ch, x, hq);
-                        if (f.akai > 0)
+                        const float physical = cpu.processAkai(ch, x, c.speed, hq);
+                        const float shift =
+                            (hq ? akaiBiasHq : akaiBias).process(ch, physical, c.bias, c.speed);
+                        if (f.akai == 1.f)
                         {
-                            neural = std::lerp(neural + correction, physical, f.akai);
+                            // Kept apart so CUDA can replace the prediction alone.
+                            neural = physical;
+                            correction = shift;
+                        }
+                        else if (f.akai > 0)
+                        {
+                            neural = std::lerp(neural + correction, physical + shift, f.akai);
                             correction = 0;
                         }
                     }

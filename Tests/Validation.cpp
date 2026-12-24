@@ -43,7 +43,7 @@ bool capture()
     MidiBuffer events;
     tape.processBlock(silence, events);
     editor.timerCallback();
-    if (editor.display.model != "AKAI 4000D" || editor.sliders[2]->isEnabled() || !save("akai@1x") ||
+    if (editor.display.model != "AKAI 4000D" || !editor.sliders[2]->isEnabled() || !save("akai@1x") ||
         !save("akai@2x", 2.f))
         return false;
     for (int width : {840, 1260, 1659, 3318})
@@ -164,6 +164,15 @@ bool capture()
         tape.prepareToPlay(rate, 256);
         editor.timerCallback();
         if (keys.gpu.isEnabled() != (tape.meters.gpuCompiled && rate != 192000.))
+            return false;
+        // Model choice must not lock GPU or Bias.
+        tape.preferences.family = Family::akai;
+        editor.timerCallback();
+        const bool biasOpen = editor.sliders[2]->isEnabled();
+        const bool gpuOpen = keys.gpu.isEnabled() == (tape.meters.gpuCompiled && rate != 192000.);
+        tape.preferences.family = Family::chow;
+        editor.timerCallback();
+        if (!biasOpen || !gpuOpen)
             return false;
         const int delay = tape.getLatencySamples();
         AudioBuffer<float> click(2, delay + 256);

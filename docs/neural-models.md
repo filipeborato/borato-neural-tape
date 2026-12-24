@@ -60,3 +60,14 @@ The historical Train and Val inputs are near duplicates despite distinct hashes.
 | 192000 | 32 | scratch 41 | .02760 | .07651 | .20837 |
 
 At 44.1 kHz scratch ESR ranges from .01709 to .01935 and transfer from .01645 to .01825. The selected model improves waveform error but has higher MR-STFT than the FIR (2.087 vs 1.638) and a -0.87 dB gain error. A finite FIR has less memory than the recurrent models. These results alone cannot isolate saturation, hysteresis or a particular tape formulation. The [paper](https://arxiv.org/pdf/2305.16862) reports limited saturation for the tested recorder and tapes. No extra saturation was imposed. Akai here means a local approximation to the aligned signal path, without a generative noise or transport model.
+
+## Modelled Akai Bias
+
+The dataset has no bias sweep, so Akai Bias comes from the manufacturer's graph for Maxell UD50/35 at 19.05 cm/s. The [digitized readings](../validation/akai-bias-curves.json) cover -5 to +5 dB. The dataset does not name its exact Maxell product, so the match is an assumption.
+
+- **Tone and level:** a one-pole split at 2 kHz applies the published 400 Hz and 10 kHz sensitivity changes. At 3.75 IPS the split moves to 1 kHz, because recording loss follows wavelength. That scaling is a model, not a reading.
+- **Distortion:** under-bias adds third harmonic. At 400 Hz and 0.4 amplitude, all six Maxell packs come within 4 dB of the published -26.2 dB at the left end. The packs learned different harmonic phases, so the added harmonic can partly cancel at other tones. One case was seen at 1 kHz on the 48 kHz STD pack.
+- **Level reference:** the captures have no flux reference. Output amplitude 0.4 stands for the published test level because the 48 kHz STD pack reaches the nominal -34.9 dB distortion there.
+- **Limit:** over-bias changes tone and level but does not remove distortion already captured by the model.
+
+`Tests/test_controls.py` compares the VST3 with the readings within 1 dB at each tested rate and quality. Listening is pending.

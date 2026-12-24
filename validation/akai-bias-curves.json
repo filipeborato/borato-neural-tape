@@ -1,0 +1,58 @@
+{
+  "tape": "Maxell UD50/35",
+  "tape_speed_cm_s": 19.05,
+  "source": "https://www.petervis.com/Vintage%20Misc/Vintage%20Cassettes/Maxell%20UD%2035-90/Maxell%20UD%2035-90%20Specification.html",
+  "note": "Values read from the manufacturer's Bias Characteristics graph. The graph itself is not redistributed. Reading error is about 0.3 dB. The dataset does not name its Maxell product, so this tape is the closest documented match, not a confirmed one.",
+  "bias_db": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "sensitivity_400hz_db": [
+    -12.0,
+    -11.0,
+    -10.2,
+    -9.9,
+    -9.8,
+    -9.7,
+    -10.4,
+    -10.5,
+    -11.5,
+    -12.7,
+    -14.2
+  ],
+  "sensitivity_10khz_db": [
+    -6.3,
+    -6.4,
+    null,
+    -7.5,
+    -8.7,
+    -9.7,
+    -10.5,
+    -12.4,
+    -14.1,
+    -16.0,
+    -18.1
+  ],
+  "harmonic_distortion_db": [
+    -26.2,
+    -27.1,
+    -28.2,
+    -29.9,
+    -31.9,
+    -34.9,
+    -38.3,
+    -41.2,
+    -43.0,
+    -43.4,
+    -43.0
+  ]
+}

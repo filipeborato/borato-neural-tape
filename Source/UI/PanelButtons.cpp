@@ -46,15 +46,17 @@ bool PanelButtons::refresh()
 {
     const auto backend = status.effective.load();
     const bool akai = preferences.family == Family::akai;
-    gpu.setEnabled(!akai && status.gpuCompiled && backend != Backend::unavailable);
+    gpu.setEnabled(status.gpuCompiled && backend != Backend::unavailable);
     const bool on = params.getRawParameterValue(param::bypass)->load() < .5f;
     const bool ips = params.getRawParameterValue(param::speed)->load() > .5f;
     const bool hq = params.getRawParameterValue(param::quality)->load() > .5f;
     cpu.setToggleState(backend == Backend::cpu, dontSendNotification);
     gpu.setToggleState(backend == Backend::gpu, dontSendNotification);
     power.setToggleState(on, dontSendNotification);
-    slow.setEnabled(!akai);
-    slow.setTooltip(akai ? "No Akai capture at 3.75 IPS." : "3.75 IPS");
+    const bool slowReady = !akai || status.akai[hq][0];
+    slow.setEnabled(slowReady);
+    slow.setTooltip(!slowReady ? "No Akai pack at 3.75 IPS." : akai ? "Scotch 3.75 IPS" : "3.75 IPS");
+    fast.setTooltip(akai ? "Maxell 7.5 IPS" : "7.5 IPS");
     slow.setToggleState(!ips, dontSendNotification);
     fast.setToggleState(ips, dontSendNotification);
     standard.setToggleState(!hq, dontSendNotification);
@@ -71,9 +73,7 @@ void PanelButtons::diagnostics()
                              String(status.rate.load()) + " Hz / PDC " + String(status.latency.load()) +
                              " / CUDA jobs " + String(status.gpuJobs.load()) + " / late " +
                              String(status.underruns.load()));
-    if (preferences.family == Family::akai)
-        gpu.setTooltip("Akai 4000D runs on CPU. CUDA preference retained for CHOWTape.");
-    else if (!status.gpuCompiled)
+    if (!status.gpuCompiled)
         gpu.setTooltip("CPU build");
     else if (status.effective == Backend::unavailable)
         gpu.setTooltip("Unsupported sample rate. Dry audio.");

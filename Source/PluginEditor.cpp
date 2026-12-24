@@ -61,8 +61,8 @@ void Editor::bindKnobs()
 bool Editor::akaiAvailable() const
 {
     const bool hq = processor.state.getRawParameterValue(param::quality)->load() > .5f;
-    return processor.state.getRawParameterValue(param::speed)->load() > .5f &&
-           (hq ? processor.meters.akaiHq : processor.meters.akaiStd).load();
+    const bool fast = processor.state.getRawParameterValue(param::speed)->load() > .5f;
+    return processor.meters.akai[hq][fast].load();
 }
 
 void Editor::openModelMenu()
@@ -72,7 +72,8 @@ void Editor::openModelMenu()
     const bool available = akaiAvailable();
     menu.addSectionHeader("MODEL");
     menu.addItem(1, "CHOWTape", true, !akai);
-    menu.addItem(2, "Akai 4000D  /  Maxell 7.5 IPS", available, akai);
+    menu.addItem(2, buttons.isFast() ? "Akai 4000D  /  Maxell 7.5 IPS" : "Akai 4000D  /  Scotch 3.75 IPS",
+                 available, akai);
     if (!available)
         menu.addSectionHeader(buttons.isFast() ? "No pack at this rate" : "Select 7.5 IPS to use Akai");
     menu.showMenuAsync(PopupMenu::Options().withTargetComponent(&display),
@@ -99,17 +100,18 @@ void Editor::timerCallback()
     else if (pending)
         tip += akai ? ". Switching to Akai 4000D." : ". Switching to CHOWTape.";
     else if (akai)
-        tip += ". Akai 4000D, Maxell 7.5 IPS, CPU. Bias unavailable.";
+        tip += buttons.isFast() ? ". Akai 4000D, Maxell 7.5 IPS." : ". Akai 4000D, Scotch 3.75 IPS.";
     display.setTooltip(tip);
     display.setTitle(tip);
     for (auto* slider : sliders)
         if (slider->getComponentID() == "bias")
         {
-            slider->setEnabled(!akai);
-            slider->setTooltip(akai ? "Bias is only calibrated for CHOWTape." : "Tape Bias");
+            slider->setTooltip(akai ? "Modelled Bias from published Maxell UD curves. Left is brighter and "
+                                      "dirtier, right is darker. Centre is the captured sound."
+                                    : "Tape Bias, calibrated against CHOWTape.");
         }
     String status;
-    if (!akai && !pending && processor.preferences.requestGpu && processor.meters.gpuCompiled &&
+    if (!pending && !m.dry && processor.preferences.requestGpu && processor.meters.gpuCompiled &&
         processor.meters.effective == Backend::cpu)
         status = processor.meters.gpu == Backend::unavailable ? "CPU" : "...";
     if (display.powered != powered || display.status != status || display.model != label)

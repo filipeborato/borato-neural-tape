@@ -40,6 +40,31 @@ def select_akai(fx):
     fx.raw_state = resize(state.replace(entry,new),len(new)-len(entry))
 
 
+def tone(fx, rate, hz, level, bias):
+    x = (level*np.sin(2*np.pi*hz*np.arange(rate//2)/rate)).astype("f")
+    # A whole number of cycles over the settled half keeps the harmonics on exact bins.
+    settled = render(fx, x, rate, bias=bias)[-rate//4:]
+    spectrum = np.abs(np.fft.rfft(settled))
+    return spectrum[hz//4], spectrum[3*hz//4] if 3*hz < rate//2 else 0.
+
+
+def check_akai_bias(fx, rate):
+    """Compare the knob with the published tape curves, not with the DSP formula."""
+    curves = json.loads(Path("validation/akai-bias-curves.json").read_text())
+    centre = curves["bias_db"].index(0)
+    for hz, key in ((400,"sensitivity_400hz_db"), (10000,"sensitivity_10khz_db")):
+        reference = tone(fx, rate, hz, .02, .5)[0]
+        for index in (0, 3, 7, 10):
+            change = 20*np.log10(tone(fx, rate, hz, .02, index/10)[0]/reference)
+            expected = curves[key][index]-curves[key][centre]
+            assert abs(change-expected) < 1., (rate, hz, index, change, expected)
+    # Under-bias must bring the third harmonic near the published ratio on every pack.
+    clean, dirty = (np.divide(*tone(fx, rate, 400, .4, b)[::-1]) for b in (.5, 0.))
+    published = curves["harmonic_distortion_db"][0]
+    assert dirty > 1.5*clean and abs(20*np.log10(dirty)-published) < 4, (rate, clean, dirty)
+    fx.bias = .5
+
+
 def check_family(fx, rate):
     x = np.random.default_rng(18).normal(0,.08,8192).astype("f")
     for quality in ("STD","HQ"):
@@ -48,7 +73,7 @@ def check_family(fx, rate):
         select_akai(fx)
         akai = render(fx,x,rate)
         assert np.std(akai-chow) > .001 and np.std(akai) > .01
-        np.testing.assert_allclose(render(fx,x,rate,bias=0.),akai,atol=2e-6)
+        check_akai_bias(fx, rate)
         if quality == "STD":
             path = Path(f"Tests/Vectors/nt1-akai-{rate}-7.5.test")
             source, expected = np.fromfile(path,dtype="<f4").reshape(2,4,2048)

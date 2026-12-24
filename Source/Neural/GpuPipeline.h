@@ -26,7 +26,7 @@ public:
     GpuPipeline(CpuNeuralBackend&, Telemetry&, const Preferences&, int maximumBlock);
     ~GpuPipeline();
     void reset() noexcept;
-    void begin(bool request, bool hq = false) noexcept;
+    void begin(bool request, bool hq, bool akai) noexcept;
     void push(int ch, float x) noexcept;
     void pushHq(int ch, float x0, float x1) noexcept;
     Frame exchange(Frame, int channels, bool offline) noexcept;
@@ -50,15 +50,15 @@ private:
     const Preferences& preferences;
     CpuNeuralBackend& cpu;
     Telemetry& meters;
-    Model models[2];
-    HqModel modelsHq[2];
+    Model models[4];
+    HqModel modelsHq[4];
     Slot slots[16];
     Frame line[11 * frames]{};
     Slot* write = nullptr;
     Slot* read = nullptr;
     int position = 0, primed = 0;
     uint64_t sequence = 0, generation = 0;
-    bool requested = false, high = false;
+    bool requested = false, high = false, physical = false;
     int requestedDevice = -1;
     std::unique_ptr<Worker> worker;
 };

@@ -16,7 +16,9 @@ struct GpuPipeline::Worker
 GpuPipeline::GpuPipeline(CpuNeuralBackend& backend, Telemetry& telemetry, const Preferences& prefs,
                          int maximumBlock)
     : latency(delay(maximumBlock)), preferences(prefs), cpu(backend), meters(telemetry),
-      models{cpu.slow.weights, cpu.fast.weights}, modelsHq{cpu.slowHq.weights, cpu.fastHq.weights}
+      models{cpu.chow.slow.weights, cpu.chow.fast.weights, cpu.akai.slow.weights, cpu.akai.fast.weights},
+      modelsHq{cpu.chowHq.slow.weights, cpu.chowHq.fast.weights, cpu.akaiHq.slow.weights,
+               cpu.akaiHq.fast.weights}
 {
     meters.gpu = preferences.requestGpu ? Backend::preparing : Backend::cpu;
 #ifdef NT1_CUDA
@@ -39,7 +41,7 @@ GpuPipeline::GpuPipeline(CpuNeuralBackend& backend, Telemetry& telemetry, const 
                 const auto selected = [&]
                 { return !stop.stop_requested() && preferences.requestGpu && preferences.device == device; };
                 CudaDevice cuda;
-                bool ok = cuda.open(device, models, cpu.hqReady ? modelsHq : nullptr);
+                bool ok = cuda.open(device, models, cpu.hqReady ? modelsHq : nullptr, 2);
                 meters.devices = cuda.deviceCount;
                 if (ok)
                 {
@@ -88,15 +90,16 @@ void GpuPipeline::reset() noexcept
     std::fill_n(line, latency, Frame{});
 }
 
-void GpuPipeline::begin(bool request, bool hq) noexcept
+void GpuPipeline::begin(bool request, bool hq, bool akai) noexcept
 {
     const int device = preferences.device;
-    if (requested != request || high != hq || requestedDevice != device)
+    if (requested != request || high != hq || physical != akai || requestedDevice != device)
     {
         ++generation;
         requested = request;
         requestedDevice = device;
         high = hq;
+        physical = akai;
         primed = 0;
         read = write = nullptr;
         meters.effective = Backend::cpu;
@@ -133,17 +136,20 @@ void GpuPipeline::begin(bool request, bool hq) noexcept
     write->generation = generation;
     write->device = device;
     write->audio.hq = hq;
+    write->audio.akai = akai;
+    const auto& pair = akai ? cpu.akai : cpu.chow;
+    const auto& pairHq = akai ? cpu.akaiHq : cpu.chowHq;
     for (int ch = 0; ch < 2; ++ch)
     {
         if (hq)
         {
-            std::copy_n(cpu.slowHq.channel[ch].state.begin(), hqWidth, write->audio.stateHq[0][ch]);
-            std::copy_n(cpu.fastHq.channel[ch].state.begin(), hqWidth, write->audio.stateHq[1][ch]);
+            std::copy_n(pairHq.slow.channel[ch].state.begin(), hqWidth, write->audio.stateHq[0][ch]);
+            std::copy_n(pairHq.fast.channel[ch].state.begin(), hqWidth, write->audio.stateHq[1][ch]);
         }
         else
         {
-            std::copy_n(cpu.slow.channel[ch].state.begin(), width, write->audio.state[0][ch]);
-            std::copy_n(cpu.fast.channel[ch].state.begin(), width, write->audio.state[1][ch]);
+            std::copy_n(pair.slow.channel[ch].state.begin(), width, write->audio.state[0][ch]);
+            std::copy_n(pair.fast.channel[ch].state.begin(), width, write->audio.state[1][ch]);
         }
     }
 }
@@ -175,13 +181,17 @@ Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
         if (meters.effective != Backend::cpu)
             meters.effective = Backend::cpu;
     }
-    if (read && read->audio.hq != output.hq)
+    const bool akai = output.akai == 1.f;
+    if (read && (read->audio.hq != output.hq || read->audio.akai != akai))
     {
         read = nullptr;
         meters.effective = Backend::cpu;
     }
     if (read)
     {
+        const auto& pair = akai ? cpu.akai : cpu.chow;
+        const auto& pairHq = akai ? cpu.akaiHq : cpu.chowHq;
+        const float speed = akai ? cpu.akaiSpeed(output.settings.speed, output.hq) : output.settings.speed;
         if (output.hq)
         {
             float processed[2][2]{};
@@ -190,9 +200,9 @@ Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
                 for (int sub = 0; sub < 2; ++sub)
                 {
                     const int idx = 2 * (position % frames) + sub;
-                    const float slow = read->audio.output[0][ch][idx] - cpu.slowHq.offset;
-                    const float fast = read->audio.output[1][ch][idx] - cpu.fastHq.offset;
-                    const float y = slow + output.settings.speed * (fast - slow);
+                    const float slow = read->audio.output[0][ch][idx] - pairHq.slow.offset;
+                    const float fast = read->audio.output[1][ch][idx] - pairHq.fast.offset;
+                    const float y = slow + speed * (fast - slow);
                     if (std::abs(y - output.neuralHq[ch][sub]) < 5.e-5f)
                         processed[ch][sub] = y;
                     else
@@ -215,9 +225,9 @@ Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
             float processed[2]{};
             for (int ch = 0; ch < channels; ++ch)
             {
-                const float slow = read->audio.output[0][ch][position % frames] - cpu.slow.offset;
-                const float fast = read->audio.output[1][ch][position % frames] - cpu.fast.offset;
-                const float y = slow + output.settings.speed * (fast - slow);
+                const float slow = read->audio.output[0][ch][position % frames] - pair.slow.offset;
+                const float fast = read->audio.output[1][ch][position % frames] - pair.fast.offset;
+                const float y = slow + speed * (fast - slow);
                 if (std::abs(y - output.neural[ch]) < 5.e-5f)
                     processed[ch] = y;
                 else

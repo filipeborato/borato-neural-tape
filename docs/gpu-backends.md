@@ -24,4 +24,6 @@ Because CPU inference still executes continuously for safety verification and st
 
 ## 0.2.0 scope
 
-CUDA kernels handle the two CHOWTape speeds only. Akai uses a single Maxell speed on CPU, including in CUDA builds. GPU preference is retained. During priming, transition and Akai processing the callback uses CPU predictions with the existing delay. Changes to GPU eligibility, device and quality invalidate the active batch and advance a generation counter. Consumption checks generation, device, sequence, frame quality and numerical parity. No Akai weights are sent to the CUDA device.
+The CUDA device holds a slow and a fast pack for each family. A job names its family, and the kernels read the matching weights and recurrent states. During priming and crossfades the callback uses CPU predictions with the existing delay, and GPU audio resumes once one family is fully active. Changes to family, GPU eligibility, device or quality advance a generation counter and invalidate the active batch. Consumption checks generation, device, sequence, quality, family and numerical parity. Bias is added on the CPU for both families.
+
+The CPU still runs all active models, so GPU mode has no performance benefit today. [GPU Offload Spec](gpu-offload-spec.md) proposes how to change that.

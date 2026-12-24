@@ -39,19 +39,21 @@ void CpuNeuralBackend::prepare(int rate)
         return std::isfinite(profile.offset);
     };
 
-    ready = loadProfile(slow, Family::chow, false) && loadProfile(fast, Family::chow, true);
-    hqReady = loadProfile(slowHq, Family::chow, false) && loadProfile(fastHq, Family::chow, true);
-    akaiReady = loadProfile(akai, Family::akai, true);
-    akaiHqReady = loadProfile(akaiHq, Family::akai, true);
+    ready = loadProfile(chow.slow, Family::chow, false) && loadProfile(chow.fast, Family::chow, true);
+    hqReady = loadProfile(chowHq.slow, Family::chow, false) && loadProfile(chowHq.fast, Family::chow, true);
+    akaiReady[0][0] = loadProfile(akai.slow, Family::akai, false);
+    akaiReady[0][1] = loadProfile(akai.fast, Family::akai, true);
+    akaiReady[1][0] = loadProfile(akaiHq.slow, Family::akai, false);
+    akaiReady[1][1] = loadProfile(akaiHq.fast, Family::akai, true);
     reset();
 }
 
 void CpuNeuralBackend::reset() noexcept
 {
-    for (auto* p : {&slow, &fast, &akai})
+    for (auto* p : {&chow.slow, &chow.fast, &akai.slow, &akai.fast})
         for (auto& channel : p->channel)
             channel = p->silent;
-    for (auto* p : {&slowHq, &fastHq, &akaiHq})
+    for (auto* p : {&chowHq.slow, &chowHq.fast, &akaiHq.slow, &akaiHq.fast})
         for (auto& channel : p->channel)
             channel = p->silent;
 }
@@ -61,8 +63,8 @@ float CpuNeuralBackend::process(int ch, float x, float speed) noexcept
     if (!ready)
         return x;
     // Both histories follow the same input so automated speed changes can crossfade.
-    const float a = slow.run(ch, x);
-    const float b = fast.run(ch, x);
+    const float a = chow.slow.run(ch, x);
+    const float b = chow.fast.run(ch, x);
     return a + speed * (b - a);
 }
 
@@ -70,8 +72,21 @@ float CpuNeuralBackend::processHq(int ch, float x, float speed) noexcept
 {
     if (!hqReady)
         return x;
-    const float a = slowHq.run(ch, x);
-    const float b = fastHq.run(ch, x);
+    const float a = chowHq.slow.run(ch, x);
+    const float b = chowHq.fast.run(ch, x);
     return a + speed * (b - a);
+}
+
+float CpuNeuralBackend::processAkai(int ch, float x, float speed, bool hq) noexcept
+{
+    const auto blend = [&](auto& pair)
+    {
+        const float b = pair.fast.run(ch, x);
+        if (!akaiReady[hq][0])
+            return b;
+        const float a = pair.slow.run(ch, x);
+        return a + speed * (b - a);
+    };
+    return hq ? blend(akaiHq) : blend(akai);
 }
 } // namespace nt1

@@ -124,5 +124,32 @@ bool checkPipeline()
         if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, rate, 256, 2, out))
             return false;
     }
-    return true;
+
+    // Akai must consume real CUDA batches with its own weights, Bias included.
+    tape.selectFamily(nt1::Family::akai);
+    tape.state.getParameter(nt1::param::speed)->setValueNotifyingHost(1.f);
+    tape.state.getParameter("bias")->setValueNotifyingHost(.2f);
+    for (float hq : {0.f, 1.f})
+        for (int rate : {44100, 48000, 96000})
+        {
+            tape.state.getParameter(nt1::param::quality)->setValueNotifyingHost(hq);
+            tape.prepareToPlay(rate, 256);
+            for (int i = 0; i < 500 && tape.meters.gpu == nt1::Backend::preparing; ++i)
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, rate, 256, 2, out) ||
+                tape.meters.akaiMix != 1.f || tape.meters.gpuJobs <= 0 || tape.meters.mismatches != 0)
+                return false;
+        }
+    // Family changes during playback must never consume the other family's batch.
+    juce::AudioBuffer<float> live(2, 256);
+    for (int n = 0; n < 120; ++n)
+    {
+        tape.selectFamily(n / 12 % 2 ? nt1::Family::akai : nt1::Family::chow);
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < 256; ++i)
+                live.setSample(ch, i, .3f * std::sin((n * 256 + i) * .131f));
+        tape.processBlock(live, settleMidi);
+        std::this_thread::sleep_for(std::chrono::milliseconds(3));
+    }
+    return tape.meters.mismatches == 0 && tape.meters.gpuJobs > 0;
 }

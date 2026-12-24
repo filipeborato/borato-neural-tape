@@ -1,6 +1,7 @@
 #pragma once
 #include "../Parameters/Controls.h"
 #include "../Neural/GpuPipeline.h"
+#include "../Neural/AkaiBias.h"
 #include "../Neural/BiasResponse.h"
 #include "TapeNoise.h"
 #include "TapeTransport.h"
@@ -29,6 +30,7 @@ private:
     CpuNeuralBackend cpu;
     std::unique_ptr<GpuPipeline> gpu;
     BiasResponse bias, biasHq;
+    AkaiBias akaiBias, akaiBiasHq;
     TapeTransport transport;
     TapeNoise noise;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler, dryOversampler;

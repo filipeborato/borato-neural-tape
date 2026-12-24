@@ -68,7 +68,8 @@ __global__ void inferHq(Job* job, const Weights<32>* weights)
     }
 }
 
-bool CudaDevice::open(int device, const Weights<16>* weights, const Weights<32>* weightsHq)
+bool CudaDevice::open(int device, const Weights<16>* weights, const Weights<32>* weightsHq,
+                      int families)
 {
     cudaDeviceProp props{};
     if (cudaGetDeviceCount(&deviceCount) != cudaSuccess || device < 0 || device >= deviceCount ||
@@ -76,14 +77,16 @@ bool CudaDevice::open(int device, const Weights<16>* weights, const Weights<32>*
         cudaSetDevice(device) != cudaSuccess)
         return false;
     std::memcpy(name, props.name, sizeof name);
+    loaded = families;
+    const auto packs = size_t(2 * families);
     if (cudaMalloc(&memory, sizeof(Job)) != cudaSuccess ||
-        cudaMalloc(&models, 2 * sizeof(*models)) != cudaSuccess ||
-        cudaMemcpy(models, weights, 2 * sizeof(*models), cudaMemcpyHostToDevice) != cudaSuccess)
+        cudaMalloc(&models, packs * sizeof(*models)) != cudaSuccess ||
+        cudaMemcpy(models, weights, packs * sizeof(*models), cudaMemcpyHostToDevice) != cudaSuccess)
         return false;
     if (weightsHq != nullptr)
     {
-        if (cudaMalloc(&modelsHq, 2 * sizeof(*modelsHq)) != cudaSuccess ||
-            cudaMemcpy(modelsHq, weightsHq, 2 * sizeof(*modelsHq), cudaMemcpyHostToDevice) != cudaSuccess)
+        if (cudaMalloc(&modelsHq, packs * sizeof(*modelsHq)) != cudaSuccess ||
+            cudaMemcpy(modelsHq, weightsHq, packs * sizeof(*modelsHq), cudaMemcpyHostToDevice) != cudaSuccess)
             return false;
     }
     Job warmup{};
@@ -100,14 +103,15 @@ bool CudaDevice::open(int device, const Weights<16>* weights, const Weights<32>*
 
 bool CudaDevice::run(Job& job)
 {
-    if (job.hq && modelsHq == nullptr)
+    const int first = job.akai ? 2 : 0;
+    if ((job.hq && modelsHq == nullptr) || first >= 2 * loaded)
         return false;
     if (cudaMemcpy(memory, &job, sizeof(Job), cudaMemcpyHostToDevice) != cudaSuccess)
         return false;
     if (job.hq)
-        inferHq<<<dim3(2, 2), 32>>>(memory, modelsHq);
+        inferHq<<<dim3(2, 2), 32>>>(memory, modelsHq + first);
     else
-        infer<<<dim3(2, 2), 16>>>(memory, models);
+        infer<<<dim3(2, 2), 16>>>(memory, models + first);
     if (cudaGetLastError() != cudaSuccess)
         return false;
     auto limit = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
