@@ -11,6 +11,11 @@ if(NOT version VERSION_EQUAL "9.0.7")
     message(FATAL_ERROR "Use JUCE 9.0.7")
 endif()
 
+set(nt1_formats VST3)
+if(BUILD_TESTING)
+    list(APPEND nt1_formats Standalone)
+endif()
+
 juce_add_plugin(BoratoNT1
     COMPANY_NAME "Borato Company"
     BUNDLE_ID com.boratoaudio.nt1
@@ -18,7 +23,7 @@ juce_add_plugin(BoratoNT1
     PLUGIN_CODE BNt1
     PRODUCT_NAME "Borato NT-1"
     COPY_PLUGIN_AFTER_BUILD FALSE
-    FORMATS VST3 Standalone)
+    FORMATS ${nt1_formats})
 
 set(assets assets/generated)
 set(master assets/Borato-NT1-Vector-Master.svg)

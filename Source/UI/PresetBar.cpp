@@ -31,7 +31,11 @@ void PresetBar::NameButton::paintButton(Graphics& g, bool over, bool down)
     }
 
     g.setColour(modified ? Colour(0xffffb429) : Colour(0xfff5ece0));
+#if JUCE_WINDOWS
     g.setFont(Font(FontOptions("Segoe UI", 18.f, Font::bold)));
+#else
+    g.setFont(Font(FontOptions(18.f, Font::bold)));
+#endif
     auto textArea = getLocalBounds().reduced(12, 0).withTrimmedRight(18);
     g.drawFittedText(label, textArea, Justification::centredLeft, 1);
 
