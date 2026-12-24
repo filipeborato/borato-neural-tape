@@ -3,6 +3,7 @@ project(BoratoNT1 VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(CTest)
 set(JUCE_DIR "C:/JUCE" CACHE PATH "JUCE checkout")
 add_subdirectory("${JUCE_DIR}" juce EXCLUDE_FROM_ALL)
 
@@ -100,7 +101,6 @@ if(WIN32)
 endif()
 target_link_libraries(BoratoNT1 PRIVATE TapeWeights PanelData juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)
 
-include(CTest)
 if(BUILD_TESTING)
     add_executable(NeuralCheck Tests/Neural.cpp)
     target_include_directories(NeuralCheck PRIVATE Source)
