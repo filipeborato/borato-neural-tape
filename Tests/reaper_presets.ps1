@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $env:NT1_TEST_ROOT = (Resolve-Path "$PSScriptRoot/..").Path
 Set-Location $env:NT1_TEST_ROOT
 
-# 1. Run baseline 0.3.0 REAPER check (also creates build/host/test.RPP)
+# 1. Run baseline REAPER check (also creates build/host/test.RPP)
 & "$PSScriptRoot/reaper.ps1" -CpuOnly:$CpuOnly
 & $Python ML/check_reaper.py
 if ($LASTEXITCODE) { throw 'Baseline REAPER check failed' }
@@ -27,7 +27,7 @@ if (!$p2.WaitForExit(180000)) { throw "REAPER preset restore timeout" }
 $p2Render = Start-Process -FilePath $reaper -ArgumentList "-newinst -nosplash -cfgfile `"$ini`" -renderproject `"$($dir.FullName)/preset_warm_restored.RPP`"" -PassThru -WindowStyle Hidden
 if (!$p2Render.WaitForExit(90000)) { throw "REAPER restored render timeout" }
 
-# 4. Also re-render 0.3.0 baseline test.RPP after reopen to verify backward compatibility
+# 4. Also re-render baseline test.RPP after reopen to verify backward compatibility
 $pLegacy = Start-Process -FilePath $reaper -ArgumentList "-newinst -nosplash -cfgfile `"$ini`" -renderproject `"$($dir.FullName)/test.RPP`"" -PassThru -WindowStyle Hidden
 if (!$pLegacy.WaitForExit(90000)) { throw "REAPER legacy render timeout" }
 

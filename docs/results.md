@@ -4,7 +4,7 @@ CMake tests passed on both Windows x64 builds (`build/cpu` 2/2, `build` CUDA 4/4
 
 ## Audio
 
-In the 0.3.0 baseline [REAPER 7.86 log](../validation/reaper.txt), NT-1 appeared at index 0 with 11 JUCE parameters, rendering [reaper.wav](../validation/audio/reaper.wav) (480,000 stereo frames at 48 kHz, Mix 1, CPU, 7.5 IPS, PDC 0 on CPU / 1,408 on CUDA) with max difference `5.96 × 10⁻⁸` against Pedalboard and peak `0.4291`. (Current local REAPER CLI runs are blocked by a pre-existing global `Borato NT-1.vst3` copy in `Common Files\VST3`; see [presets.md](presets.md).)
+In the baseline [REAPER 7.86 log](../validation/reaper.txt), NT-1 appeared at index 0 with 11 JUCE parameters, rendering [reaper.wav](../validation/audio/reaper.wav) (480,000 stereo frames at 48 kHz, Mix 1, CPU, 7.5 IPS, PDC 0 on CPU / 1,408 on CUDA) with max difference `5.96 × 10⁻⁸` against Pedalboard and peak `0.4291`. (Current local REAPER CLI runs are blocked by a pre-existing global `Borato NT-1.vst3` copy in `Common Files\VST3`; see [presets.md](presets.md).)
 
 The [test program](../validation/audio/dry.wav) combines sine ramp, logarithmic sweep, pink noise, synth/bass/percussion phrase, and synthesized hits. Reference pairs [source.wav](../validation/audio/source.wav), [teacher.wav](../validation/audio/teacher.wav), and [prediction.wav](../validation/audio/prediction.wav) use the same post-generation scaling.
 
@@ -30,7 +30,7 @@ Raw data in [metrics.json](../validation/audio/metrics.json). THD measures harmo
 
 ## Control & UI Verification
 
-| 0.2.0 Defect | Resolution & Verification |
+| Earlier Defect | Resolution & Verification |
 |---|---|
 | Bias locked in editor, excluded from automation/DSP, always reset to center | [Conditioned regression](training.md#bias-calibration), 20 ms ramp, XML state recall, and [VST3 vs Python check](../Tests/test_controls.py). Center position matches previous audio sample-for-sample across all 6 STD profiles. |
 | GPU click after `prepareToPlay` saved preference with zero GPU jobs | Live worker switching; [two round-trip cycles](../validation/switch.txt) in Standalone (48 kHz, 256 block, 640 PDC) and [GPU capture](../validation/gpu.png). |
