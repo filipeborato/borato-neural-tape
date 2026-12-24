@@ -1,14 +1,20 @@
 cmake_minimum_required(VERSION 3.22)
-project(BoratoNT1 VERSION 0.3.0 LANGUAGES C CXX)
+project(BoratoNT1 VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(CTest)
 set(JUCE_DIR "C:/JUCE" CACHE PATH "JUCE checkout")
 add_subdirectory("${JUCE_DIR}" juce EXCLUDE_FROM_ALL)
 
 get_directory_property(version DIRECTORY "${JUCE_DIR}" DEFINITION PROJECT_VERSION)
 if(NOT version VERSION_EQUAL "9.0.7")
     message(FATAL_ERROR "Use JUCE 9.0.7")
+endif()
+
+set(nt1_formats VST3)
+if(BUILD_TESTING)
+    list(APPEND nt1_formats Standalone)
 endif()
 
 juce_add_plugin(BoratoNT1
@@ -18,7 +24,7 @@ juce_add_plugin(BoratoNT1
     PLUGIN_CODE BNt1
     PRODUCT_NAME "Borato NT-1"
     COPY_PLUGIN_AFTER_BUILD FALSE
-    FORMATS VST3 Standalone)
+    FORMATS ${nt1_formats})
 
 set(assets assets/generated)
 set(master assets/Borato-NT1-Vector-Master.svg)
@@ -95,7 +101,6 @@ if(WIN32)
 endif()
 target_link_libraries(BoratoNT1 PRIVATE TapeWeights PanelData juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)
 
-include(CTest)
 if(BUILD_TESTING)
     add_executable(NeuralCheck Tests/Neural.cpp)
     target_include_directories(NeuralCheck PRIVATE Source)

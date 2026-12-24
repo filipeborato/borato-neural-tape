@@ -1,6 +1,6 @@
 # Borato Neural Tape NT-1 Continuity Prompt
 
-Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 and Standalone tape emulation plugin. Work in English. The baseline for this continuity guide is 0.3.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
+Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 tape emulation plugin. Work in English. The baseline for this continuity guide is v0.1.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
 
 ## Core Principles
 

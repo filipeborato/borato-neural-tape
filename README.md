@@ -2,7 +2,7 @@
 
 [Project continuity prompt](docs/continuity-prompt.md)
 
-Windows x64 evaluation build (starting from 0.3.0 baseline with preset system and HQ mode). The JUCE plugin processes mono or stereo audio with two causal GRUs per channel. The six STD weight packs (`GRU16`) and six HQ weight packs (`GRU32`, 2× oversampled) were trained against CHOWTape 2.11.4. The Akai 4000D recording study remains separate. Running the plugin requires no Python, server, or GPU.
+Version 0.1.0 (preset system, validation harness, and HQ 2× oversampling mode). The JUCE VST3 plugin processes mono or stereo audio with two causal GRUs per channel. The six STD weight packs (`GRU16`) and six HQ weight packs (`GRU32`, 2× oversampled) were trained against CHOWTape 2.11.4. The Akai 4000D recording study remains separate. Running the plugin requires no Python, server, or GPU.
 
 ![JUCE Panel](validation/resized.png)
 

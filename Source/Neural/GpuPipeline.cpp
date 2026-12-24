@@ -1,70 +1,82 @@
 #include "GpuPipeline.h"
 #include <chrono>
+#ifdef NT1_CUDA
+#include <thread>
+#endif
 
 namespace nt1
 {
+struct GpuPipeline::Worker
+{
+#ifdef NT1_CUDA
+    std::jthread thread;
+#endif
+};
+
 GpuPipeline::GpuPipeline(CpuNeuralBackend& backend, Telemetry& telemetry, const Preferences& prefs,
                          int maximumBlock)
     : latency(delay(maximumBlock)), preferences(prefs), cpu(backend), meters(telemetry),
       models{cpu.slow.weights, cpu.fast.weights}, modelsHq{cpu.slowHq.weights, cpu.fastHq.weights}
 {
     meters.gpu = preferences.requestGpu ? Backend::preparing : Backend::cpu;
-    worker = std::jthread([this](std::stop_token stop) { run(stop); });
-}
-
-void GpuPipeline::run(std::stop_token stop)
-{
 #ifdef NT1_CUDA
-    using namespace std::chrono_literals;
-    while (!stop.stop_requested())
-    {
-        if (!preferences.requestGpu)
+    worker = std::make_unique<Worker>();
+    worker->thread = std::jthread(
+        [this](std::stop_token stop)
         {
-            meters.gpu = Backend::cpu;
-            std::this_thread::sleep_for(5ms);
-            continue;
-        }
-        meters.gpu = Backend::preparing;
-        const int device = preferences.device;
-        const auto attempt = preferences.retry.load();
-        const auto selected = [&]
-        { return !stop.stop_requested() && preferences.requestGpu && preferences.device == device; };
-        CudaDevice cuda;
-        bool ok = cuda.open(device, models, cpu.hqReady ? modelsHq : nullptr);
-        meters.devices = cuda.deviceCount;
-        if (ok)
-        {
-            meters.activeDevice = device;
-            meters.gpu = Backend::gpu;
-        }
-        while (ok && selected())
-        {
-            bool found = false;
-            for (auto& slot : slots)
+            using namespace std::chrono_literals;
+            while (!stop.stop_requested())
             {
-                if (slot.owner.load(std::memory_order_acquire) != Owner::worker)
+                if (!preferences.requestGpu)
+                {
+                    meters.gpu = Backend::cpu;
+                    std::this_thread::sleep_for(5ms);
                     continue;
-                if (slot.device == device)
-                    ok = cuda.run(slot.audio);
-                if (!ok || slot.device != device)
-                    slot.owner.store(Owner::idle, std::memory_order_release);
-                else
-                    slot.owner.store(Owner::completed, std::memory_order_release);
-                if (!ok)
-                    break;
-                found = true;
+                }
+                meters.gpu = Backend::preparing;
+                const int device = preferences.device;
+                const auto attempt = preferences.retry.load();
+                const auto selected = [&]
+                { return !stop.stop_requested() && preferences.requestGpu && preferences.device == device; };
+                CudaDevice cuda;
+                bool ok = cuda.open(device, models, cpu.hqReady ? modelsHq : nullptr);
+                meters.devices = cuda.deviceCount;
+                if (ok)
+                {
+                    meters.activeDevice = device;
+                    meters.gpu = Backend::gpu;
+                }
+                while (ok && selected())
+                {
+                    bool found = false;
+                    for (auto& slot : slots)
+                    {
+                        if (slot.owner.load(std::memory_order_acquire) != Owner::worker)
+                            continue;
+                        if (slot.device == device)
+                            ok = cuda.run(slot.audio);
+                        if (!ok || slot.device != device)
+                            slot.owner.store(Owner::idle, std::memory_order_release);
+                        else
+                            slot.owner.store(Owner::completed, std::memory_order_release);
+                        if (!ok)
+                            break;
+                        found = true;
+                    }
+                    if (!found)
+                        std::this_thread::sleep_for(200us);
+                }
+                meters.gpu = Backend::unavailable;
+                meters.activeDevice = -1;
+                // A failed device is retried only after a new selection.
+                while (selected() && preferences.retry == attempt)
+                    std::this_thread::sleep_for(5ms);
             }
-            if (!found)
-                std::this_thread::sleep_for(200us);
-        }
-        meters.gpu = Backend::unavailable;
-        meters.activeDevice = -1;
-        // A failed device is retried only after a new selection.
-        while (selected() && preferences.retry == attempt)
-            std::this_thread::sleep_for(5ms);
-    }
+        });
 #endif
 }
+
+GpuPipeline::~GpuPipeline() = default;
 
 void GpuPipeline::reset() noexcept
 {

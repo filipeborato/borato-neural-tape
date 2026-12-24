@@ -10,7 +10,6 @@ destination = root / "build/Borato-NT1-CPU-Windows-x64.zip"
 files = {
     "VST3/Borato NT-1.vst3/Contents/x86_64-win/Borato NT-1.vst3",
     "VST3/Borato NT-1.vst3/Contents/Resources/moduleinfo.json",
-    "Standalone/Borato NT-1.exe",
 }
 for manifest in (root/"Models/Manifest").glob("*.json"):
     item = json.loads(manifest.read_text())

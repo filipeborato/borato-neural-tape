@@ -2,7 +2,7 @@
 #include "CpuNeuralBackend.h"
 #include "CudaDevice.h"
 #include "../Parameters/Controls.h"
-#include <thread>
+#include <memory>
 
 namespace nt1
 {
@@ -23,6 +23,7 @@ public:
     }
     const int latency;
     GpuPipeline(CpuNeuralBackend&, Telemetry&, const Preferences&, int maximumBlock);
+    ~GpuPipeline();
     void reset() noexcept;
     void begin(bool request, bool hq = false) noexcept;
     void push(int ch, float x) noexcept;
@@ -44,7 +45,7 @@ private:
         Job audio{};
     };
 
-    void run(std::stop_token);
+    struct Worker;
     const Preferences& preferences;
     CpuNeuralBackend& cpu;
     Telemetry& meters;
@@ -56,6 +57,6 @@ private:
     Slot* read = nullptr;
     int position = 0, primed = 0;
     uint64_t sequence = 0;
-    std::jthread worker;
+    std::unique_ptr<Worker> worker;
 };
 } // namespace nt1

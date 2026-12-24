@@ -1,6 +1,9 @@
 #include "PluginProcessor.h"
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <fstream>
+#include <limits>
 #include <numeric>
 
 namespace
