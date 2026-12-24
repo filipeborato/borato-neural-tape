@@ -86,6 +86,10 @@ def excerpts():
                             lag=[int(delays.min()),int(delays.max())], max_jump=int(abs(np.diff(delays)).max()),
                             before=timing(np.column_stack((x[:,0],y[:,0]))), after=timing(pair))
         pairs[split] = pair
+    pinned = json.loads((ROOT/"validation/akai-alignment.json").read_text())
+    for split, record in audit.items():
+        if record["aligned_sha256"] != pinned[split]["aligned_sha256"]:
+            raise ValueError(f"Unexpected aligned data for {split}")
     Path("audit.json").write_text(json.dumps(audit, indent=2))
     return pairs
 
@@ -132,6 +136,8 @@ def run(pairs, rate, width, batch):
     steps = 4000 if rate >= 96000 else 3000
     initial = ROOT / f"build/runs/{rate}-7.5-{width}-mae-{steps}.pt"
     context = 64 if width == 16 else {88200:256,96000:384,192000:512}[rate]
+    initial_hash = digest(initial)
+    hashes = {k:hashlib.sha256(data[k].tobytes()).hexdigest() for k in ("train","val")}
     models = {"chow": initial}
     runs = []
     for seed in (19, 41):
@@ -139,12 +145,17 @@ def run(pairs, rate, width, batch):
             name = f"{profile}-{width}-mae-{steps}-{seed}-{'transfer' if init else 'scratch'}"
             report = Path(f"validation/{name}.json")
             path = train.RUNS / (name+".pt")
+            config = dict(data=hashes, initial_sha256=initial_hash if init else None, context=context,
+                          seed=seed, batch_size=batch, steps=steps, hidden=width, objective="mae")
             if report.exists() and path.exists():
                 r = json.loads(report.read_text())
-                assert r["batch_size"] == batch
+                if r.get("config") != config or r.get("checkpoint_sha256") != digest(path):
+                    raise ValueError(f"Unverified checkpoint or changed settings for {name}")
             else:
                 r = train.train(profile,width,"mae",steps,context,seed=seed,initial=init,
                                 batch_size=batch,final_test=False)
+                r.update(config=config,checkpoint_sha256=digest(path))
+                report.write_text(json.dumps(r,indent=2))
             models[name] = path
             runs.append(r)
     winner = min(runs,key=lambda r:r["validation"]["combined"])["name"]
@@ -165,7 +176,7 @@ if __name__ == "__main__":
     torch.set_num_threads(2)
     (WORK/"build/pairs").mkdir(parents=True,exist_ok=True)
     (WORK/"validation").mkdir(exist_ok=True)
-    if not (WORK/"raw/target_1_.wav").exists():
+    if not all((WORK/f"raw/{role}_{i}_.wav").exists() for role in ("input","target") for i in (1,2,3)):
         extract()
     os.chdir(WORK)
     train.RUNS.mkdir(exist_ok=True)

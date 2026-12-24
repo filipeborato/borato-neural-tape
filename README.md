@@ -43,7 +43,15 @@ cmake --build build/cpu --config Release --parallel 6
 ctest --test-dir build/cpu -C Release --output-on-failure --timeout 120
 ~~~
 
-`python tools/package_cpu.py` builds and verifies the local CPU ZIP archive containing binaries, sources, documentation, weights, and evidence. JUCE is an external dependency for rebuilding.
+Build the local CPU evaluation ZIP from a Git checkout. This separate build excludes test instrumentation. JUCE is required only for rebuilding.
+
+~~~powershell
+cmake -S . -B build/v02/distribution -A x64 -DNT1_CUDA=OFF -DBUILD_TESTING=OFF
+cmake --build build/v02/distribution --config Release --parallel 6
+python tools/package_cpu.py
+~~~
+
+The ZIP at `build/Borato-NT1-0.2.0-CPU-Windows-x64.zip` includes tracked sources, documentation, weights and evidence. Keep it local pending [rights review](docs/licenses.md).
 
 CPU artifacts are placed in `build/cpu/BoratoNT1_artefacts/Release` under `Standalone` and `VST3`. For the local CUDA Toolkit 13.4, MSVC, and RTX 4060 build, use the preset below; artifacts are written to `build/BoratoNT1_artefacts/Release`.
 

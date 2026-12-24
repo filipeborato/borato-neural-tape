@@ -30,13 +30,26 @@ bool recall()
         return false;
     const auto v2 = nt1::param::migrate(
         juce::ValueTree::fromXml("<NT1 version=\"2\"><PARAM id=\"bias\" value=\"0.9\"/></NT1>"));
-    if (float(v2.getChild(0)["value"]) != .5f)
+    if (float(v2.getChild(0)["value"]) != .5f || !v2.getChildWithProperty("id", "quality").isValid())
         return false;
     const auto v3 = nt1::param::migrate(
         juce::ValueTree::fromXml("<NT1 version=\"3\"><PARAM id=\"quality\" value=\"1\"/></NT1>"));
     if (float(v3.getChild(0)["value"]) != 0.f)
         return false;
+    struct Listener final : juce::AudioProcessorListener
+    {
+        bool dirty = false;
+        void audioProcessorParameterChanged(juce::AudioProcessor*, int, float) override {}
+        void audioProcessorChanged(juce::AudioProcessor*, const ChangeDetails& changes) override
+        {
+            dirty |= changes.nonParameterStateChanged;
+        }
+    } listener;
+    source.addListener(&listener);
     source.selectFamily(nt1::Family::akai);
+    source.removeListener(&listener);
+    if (!listener.dirty)
+        return false;
     source.state.getParameter(nt1::param::quality)->setValueNotifyingHost(1.f);
     source.getStateInformation(saved);
     restored.setStateInformation(saved.getData(), int(saved.getSize()));
@@ -277,7 +290,52 @@ bool familySwitch(int rate, bool hq)
     ref.clear();
     ref.setSample(0, 0, .25f);
     a.processBlock(ref, midi);
-    return a.meters.dry && ref.getSample(0, delay) == .25f && a.preferences.family == nt1::Family::akai;
+    if (!a.meters.dry || ref.getSample(0, delay) != .25f || a.preferences.family != nt1::Family::akai)
+        return false;
+    a.selectFamily(nt1::Family::chow);
+    ref.clear();
+    ref.setSample(0, 100, .25f);
+    a.processBlock(ref, midi);
+    if (ref.getSample(0, delay + 100) != .25f)
+        return false;
+    a.state.getParameter("bypass")->setValueNotifyingHost(1);
+    ref.clear();
+    a.processBlock(ref, midi);
+    a.selectFamily(nt1::Family::akai);
+    a.state.getParameter("bypass")->setValueNotifyingHost(0);
+    ref.clear();
+    ref.setSample(0, rate / 100, .25f);
+    a.processBlock(ref, midi);
+    if (ref.getSample(0, delay + rate / 100) != .25f)
+        return false;
+
+    // Selecting a missing Akai profile must fade like Bypass without leaking the 7.5 IPS pack.
+    Tape bypassed, missing;
+    Block x(2, 4096), y(2, 4096);
+    for (auto* t : {&bypassed, &missing})
+    {
+        t->state.getParameter("mix")->setValueNotifyingHost(1);
+        t->state.getParameter("quality")->setValueNotifyingHost(hq ? 1.f : 0.f);
+        t->state.getParameter(nt1::param::speed)->setValueNotifyingHost(0);
+        t->prepareToPlay(rate, 256);
+    }
+    // Two passes after the request cover hold, ramp and PDC at 96 kHz.
+    for (int pass = 0; pass < 3; ++pass)
+    {
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < 4096; ++i)
+                x.setSample(ch, i, .12f * std::sin((pass * 4096 + i) * .15f));
+        y.makeCopyOf(x);
+        bypassed.processBlock(x, midi);
+        missing.processBlock(y, midi);
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < 4096; ++i)
+                if (std::abs(x.getSample(ch, i) - y.getSample(ch, i)) > 1e-6f)
+                    return false;
+        bypassed.state.getParameter("bypass")->setValueNotifyingHost(1);
+        missing.selectFamily(nt1::Family::akai);
+    }
+    return missing.meters.dry && missing.meters.akaiMix == 1.f;
 }
 
 void measure(std::ostream& out, int rate, int frames, int channels, int instances, int mode = -1)

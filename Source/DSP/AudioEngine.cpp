@@ -43,7 +43,6 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     meters.hq = activeHq;
     coefficient = rate > 0 ? float(1 - std::exp(-10. / rate)) : 1.f;
     familyMix.reset(std::max(1, rate), .02);
-    unavailable.reset(std::max(1, rate), .02);
     select(initial, true);
     update(initial, true);
     reset();
@@ -89,22 +88,29 @@ Controls AudioEngine::next() noexcept
 {
     Controls result;
     for (size_t i = 0; i < std::size(bindings); ++i)
-        result.*bindings[i].field = smoothing[i].getNextValue();
+    {
+        const auto field = bindings[i].field;
+        result.*field =
+            holdDry && warmup > 0 && field == &Controls::bypass ? 1.f : smoothing[i].getNextValue();
+    }
     return result;
 }
 
-void AudioEngine::select(Controls c, bool initialise) noexcept
+void AudioEngine::select(Controls& c, bool initialise) noexcept
 {
     const bool akai = preferences.family == Family::akai;
-    const bool missing =
-        !cpu.getCapabilities().validRate || (akai && (c.speed < .5f || !cpu.supportsAkai(activeHq)));
+    const bool wasDry = drySettled;
+    missing = !cpu.getCapabilities().validRate || (akai && (c.speed < .5f || !cpu.supportsAkai(activeHq)));
+    if (missing)
+        c.bypass = 1.f;
     if (initialise)
     {
         warmup = 0;
+        holdDry = false;
         wantAkai = akai;
         familyMix.setCurrentAndTargetValue(akai ? 1.f : 0.f);
-        unavailable.setCurrentAndTargetValue(missing ? 1.f : 0.f);
         meters.akaiMix = familyMix.getCurrentValue();
+        drySettled = missing;
         meters.dry = missing;
     }
     else
@@ -114,11 +120,15 @@ void AudioEngine::select(Controls c, bool initialise) noexcept
             wantAkai = akai;
             const float target = akai ? 1.f : 0.f;
             // Prime only the incoming family on live input. Reversals keep both histories.
-            warmup = !familyMix.isSmoothing() && familyMix.getCurrentValue() != target ? 256 : 0;
-            if (!warmup)
+            // A missing profile keeps the old family until the 20 ms dry fade has finished.
+            const int hold = missing ? std::max(256, int(rate * .02) + 1) : 256;
+            warmup = !familyMix.isSmoothing() && familyMix.getCurrentValue() != target ? hold : 0;
+            holdDry = wasDry && !missing;
+            if (holdDry)
+                familyMix.setCurrentAndTargetValue(target);
+            else if (!warmup)
                 familyMix.setTargetValue(target);
         }
-        unavailable.setTargetValue(missing ? 1.f : 0.f);
     }
 }
 
@@ -137,8 +147,8 @@ void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, boo
         if (dryOversampler)
             dryOversampler->reset();
     }
-    update(target, false);
     select(target, firstBlock);
+    update(target, firstBlock);
     firstBlock = false;
     render(buffer, offline);
 
@@ -172,7 +182,8 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
             f.akai = familyMix.getNextValue();
             if (f.priming && --warmup == 0)
                 familyMix.setTargetValue(wantAkai ? 1.f : 0.f);
-            f.unavailable = unavailable.getNextValue();
+            drySettled = missing && f.settings.bypass == 1.f;
+            f.unavailable = drySettled;
             for (int ch = 0; ch < channels; ++ch)
             {
                 const float raw = data[ch][offset + i];
@@ -274,14 +285,14 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
                     f.hq ? osInputBuffer.getSample(ch, i) : f.neural[ch] + f.correction[ch];
                 const float wet = transport.process(ch, prediction) / c.drive + c.hiss * noise.next(ch);
                 const float mixed = std::lerp(f.dryAligned[ch], wet, c.mix) * c.output;
-                const float result = std::lerp(mixed, f.dry[ch], std::max(c.bypass, f.unavailable));
+                const float result = std::lerp(mixed, f.dry[ch], c.bypass);
                 data[ch][offset + i] = std::isfinite(result) ? result : f.dry[ch];
                 output[ch] += coefficient * (std::abs(data[ch][offset + i]) - output[ch]);
             }
         }
         const auto& last = frameRing[size_t(chunk - 1)];
         meters.akaiMix = last.akai;
-        meters.dry = last.unavailable == 1.f;
+        meters.dry = last.unavailable;
         offset += chunk;
     }
 }

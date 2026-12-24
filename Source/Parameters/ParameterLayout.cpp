@@ -101,6 +101,15 @@ ValueTree migrate(ValueTree tree)
         if (sourceVersion < 3 && node["id"].toString() == "bias")
             node.setProperty("value", .5f, nullptr);
     }
+    auto addMissing = [&](const char* id, float value)
+    {
+        if (!tree.getChildWithProperty("id", id).isValid())
+            tree.appendChild(ValueTree("PARAM", {{"id", id}, {"value", value}}), nullptr);
+    };
+    if (sourceVersion < 4)
+        addMissing(quality, 0.f);
+    if (sourceVersion < 3)
+        addMissing("bias", .5f);
     const bool hq = float(tree.getChildWithProperty("id", quality)["value"]) > .5f;
     if (sourceVersion == 5 && tree["model"].toString() != modelId(family, hq))
         return {};
