@@ -20,7 +20,7 @@ bool recall()
     juce::MemoryBlock saved;
     source.getStateInformation(saved);
     auto xml = juce::AudioProcessor::getXmlFromBinary(saved.getData(), int(saved.getSize()));
-    if (!xml || xml->getIntAttribute("version") != 5 ||
+    if (!xml || xml->getIntAttribute("version") != 6 ||
         xml->getStringAttribute("modelFamily") != "virtual-tape")
         return false;
     restored.setStateInformation(saved.getData(), int(saved.getSize()));
@@ -35,6 +35,23 @@ bool recall()
     const auto v3 = nt1::param::migrate(
         juce::ValueTree::fromXml("<NT1 version=\"3\"><PARAM id=\"quality\" value=\"1\"/></NT1>"));
     if (float(v3.getChild(0)["value"]) != 0.f)
+        return false;
+    // Version 6 reversed Bias on CHOWTape only. Older sessions and presets must keep their sound.
+    for (const auto* family : {"virtual-tape", "akai-4000d"})
+    {
+        auto old = *xml;
+        const bool akai = juce::String(family) == "akai-4000d";
+        old.setAttribute("version", 5);
+        old.setAttribute("modelFamily", family);
+        old.setAttribute("model", nt1::modelId(akai ? nt1::Family::akai : nt1::Family::chow, false));
+        const auto moved = nt1::param::migrate(juce::ValueTree::fromXml(old));
+        if (!moved.isValid() || int(moved["version"]) != 6 ||
+            float(moved.getChildWithProperty("id", "bias")["value"]) != (akai ? .875f : .125f))
+            return false;
+    }
+    const auto preset = nt1::PresetManager::fromXmlString(
+        "<NT1Preset version=\"1\" name=\"old\"><PARAM id=\"bias\" value=\"0.25\"/></NT1Preset>");
+    if (!preset || preset->values.bias != .75f)
         return false;
     struct Listener final : juce::AudioProcessorListener
     {
@@ -65,7 +82,7 @@ bool recall()
         return restored.preferences.family == nt1::Family::akai &&
                restored.state.getRawParameterValue("quality")->load() == 1.f;
     };
-    if (!invalid("version", "6") || !invalid("version", "bad") || !invalid("modelFamily", "other") ||
+    if (!invalid("version", "7") || !invalid("version", "bad") || !invalid("modelFamily", "other") ||
         !invalid("model", "nt1-akai-gru16-v1") || !invalid("device", "-1"))
         return false;
     xml->setAttribute("version", 4);

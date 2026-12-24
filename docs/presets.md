@@ -14,7 +14,7 @@ Preset management lives in [Presets.h](../Source/Parameters/Presets.h) and [Pres
 - **User presets:** saved in `<userApplicationDataDirectory>/Borato Company/Borato NT-1/Presets/*.xml` as `<NT1Preset version="1" name="...">`. The constructor accepts an override directory for isolated testing. Empty names and factory name collisions are rejected.
 - **Hardware and session isolation:** sound presets store and restore exclusively the 9 musical parameters (`inputDb`, `driveDb`, `bias`, `mix`, `outputDb`, `wow`, `flutter`, `hiss`, `tapeSpeed`). They never serialize or alter `backend` (`requestGpu`), `device`, `model`, `modelFamily`, `quality` (`STD`/`HQ`), or `bypass`.
 - **HQ mode (`2× Oversampling + GRU32`):** alongside the 6 STD models (`nt1-chow-gru16-v1`, GRU16 at 1×), the plugin bundles 6 HQ models (`nt1-chow-gru32-hq-v1`, GRU32 trained at 88.2, 96, and 192 kHz with `Models/BiasHQ.inc`) run inside 2× `filterHalfBandPolyphaseIIR` oversampling (CPU and 32-thread CUDA warp kernel), with a phase-matched dry branch for `mix < 1.0` so `STD ↔ HQ` toggles cleanly without comb filtering or PDC jumps.
-- **REAPER and legacy compatibility:** `Tape::getNumPrograms()` remains `1` to keep the 11-parameter VST3 contract intact. `Tape::getStateInformation()` writes `<NT1 version="5" ...>` (migrating v1–v3 states to `STD` automatically) with an optional `preset` attribute when a preset is active. Legacy XML states (v1–v3) without `preset` restore identically via `param::migrate()` and `presets.syncFromState()`.
+- **REAPER and legacy compatibility:** `Tape::getNumPrograms()` remains `1` to keep the 11-parameter VST3 contract intact. `Tape::getStateInformation()` writes `<NT1 version="6" ...>` (migrating v1–v3 states to `STD` and mirroring CHOWTape Bias from before v6) with an optional `preset` attribute when a preset is active. Legacy XML states (v1–v3) without `preset` restore identically via `param::migrate()` and `presets.syncFromState()`.
 - **Real-time continuity:** `applyPreset()` updates parameters via `setValueNotifyingHost()` on the message thread. `AudioEngine` ramps targets over 20 ms and `CpuNeuralBackend` maintains both 3.75 and 7.5 IPS histories continuously to avoid clicks or state resets.
 
 ### UI Integration and Asset Pipeline
@@ -27,7 +27,7 @@ The selector is built into [Borato-NT1-Vector-Master.svg](../assets/Borato-NT1-V
 - `preset-save`: `SAVE` keycap (`Key`) glowing amber when `PresetManager::isModified()` is true and opening an async `AlertWindow` to save user presets.
 - Modified indicator: displays `<Name> *` in amber (`#ffb429`) whenever any of the 9 sound parameters diverges from the active preset snapshot.
 
-The 0.2.0 MODEL display stores its choice separately. [Family comparisons](../validation/family-presets.json) use the existing dry mix at 48 kHz. On Akai, 3.75 IPS presets use the Scotch tape. Factory levels were matched on CHOWTape. On Akai they stay within 1.7 dB of the dry reference. The following original sound design and measurements describe CHOWTape.
+The 0.2.0 MODEL display stores its choice separately. [Family comparisons](../validation/family-presets.json) use the existing dry mix at 48 kHz. On Akai, 3.75 IPS presets use the Scotch tape. Factory levels were matched on CHOWTape. On Akai they stay within 2.5 dB of the dry reference. The following original sound design and measurements describe CHOWTape.
 
 ## 2. Model Characterization (3.75 vs 7.5 IPS and DSP)
 
@@ -49,15 +49,15 @@ Measurements on the compiled VST3 guided all parameter choices:
 
 | Preset | inputDb | driveDb | bias | mix | outputDb | wow | flutter | hiss | IPS | Sonic intent |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **Studio Master** | +0.5 | +1.5 | 0.68 | 1.00 | +1.45 | 0.00 | 0.00 | 0.00 | 7.5 | Clean mastering polish, open top air (bias 0.68), subtle THD (~1.37%), zero modulation or hiss. |
-| **Analog Glue** | +2.8 | +6.2 | 0.52 | 0.88 | -0.03 | 0.00 | 0.00 | 0.02 | 7.5 | Mix/drum bus cohesion with moderate crest reduction (-1.20 dB) and phase-clean parallel blend. |
-| **Warm Reel** | +2.0 | +4.8 | 0.40 | 1.00 | -0.22 | 0.14 | 0.06 | 0.08 | 3.75 | Classic 3.75 IPS warmth exploiting the ~150 Hz head bump, softened highs, and gentle transport drift. |
-| **Driven Tape** | +4.5 | +9.5 | 0.55 | 1.00 | -0.73 | 0.08 | 0.06 | 0.05 | 7.5 | Assertive saturation and heavy transient rounding (-3.84 dB drum crest, 8.30% THD, H3 -21.8 dBc). |
-| **Vintage Console** | +1.5 | +3.2 | 0.74 | 1.00 | +0.70 | 0.00 | 0.00 | 0.03 | 7.5 | Console-to-tape punch with preserved brightness (bias 0.74), balanced harmonics (2.43% THD), locked transport. |
-| **Worn Tape** | +1.5 | +7.0 | 0.30 | 1.00 | +0.42 | 0.46 | 0.34 | 0.42 | 3.75 | Aged reel-to-reel: dark under-biased tone (air -3.07 dB), clear pitch wobble, audible noise floor. |
-| **Dream Reel** | +0.8 | +3.2 | 0.44 | 1.00 | +0.80 | 0.48 | 0.22 | 0.14 | 3.75 | Slow 0.4 Hz pitch drift (3.75 IPS) with warm tone at 100% wet for pads, synths, and piano without comb notches. |
-| **Lo-Fi Archive** | +3.2 | +9.0 | 0.22 | 1.00 | -0.70 | 0.72 | 0.62 | 0.85 | 3.75 | Heavy archival/cassette degradation: steep HF rolloff (-3.44 dB), strong wobble, prominent hiss. |
-| **Parallel Tape** | +5.5 | +10.5 | 0.58 | 0.42 | +0.18 | 0.00 | 0.00 | 0.00 | 7.5 | Heavy wet saturation blended at 42% beneath dry transients while keeping presence/air crisp (+0.31/+0.17 dB). |
+| **Studio Master** | +0.5 | +1.5 | 0.32 | 1.00 | +1.45 | 0.00 | 0.00 | 0.00 | 7.5 | Clean mastering polish, open top air (bias 0.68), subtle THD (~1.37%), zero modulation or hiss. |
+| **Analog Glue** | +2.8 | +6.2 | 0.48 | 0.88 | -0.03 | 0.00 | 0.00 | 0.02 | 7.5 | Mix/drum bus cohesion with moderate crest reduction (-1.20 dB) and phase-clean parallel blend. |
+| **Warm Reel** | +2.0 | +4.8 | 0.60 | 1.00 | -0.22 | 0.14 | 0.06 | 0.08 | 3.75 | Classic 3.75 IPS warmth exploiting the ~150 Hz head bump, softened highs, and gentle transport drift. |
+| **Driven Tape** | +4.5 | +9.5 | 0.45 | 1.00 | -0.73 | 0.08 | 0.06 | 0.05 | 7.5 | Assertive saturation and heavy transient rounding (-3.84 dB drum crest, 8.30% THD, H3 -21.8 dBc). |
+| **Vintage Console** | +1.5 | +3.2 | 0.26 | 1.00 | +0.70 | 0.00 | 0.00 | 0.03 | 7.5 | Console-to-tape punch with preserved brightness (bias 0.74), balanced harmonics (2.43% THD), locked transport. |
+| **Worn Tape** | +1.5 | +7.0 | 0.70 | 1.00 | +0.42 | 0.46 | 0.34 | 0.42 | 3.75 | Aged reel-to-reel: dark tone (air -3.07 dB), clear pitch wobble, audible noise floor. |
+| **Dream Reel** | +0.8 | +3.2 | 0.56 | 1.00 | +0.80 | 0.48 | 0.22 | 0.14 | 3.75 | Slow 0.4 Hz pitch drift (3.75 IPS) with warm tone at 100% wet for pads, synths, and piano without comb notches. |
+| **Lo-Fi Archive** | +3.2 | +9.0 | 0.78 | 1.00 | -0.70 | 0.72 | 0.62 | 0.85 | 3.75 | Heavy archival/cassette degradation: steep HF rolloff (-3.44 dB), strong wobble, prominent hiss. |
+| **Parallel Tape** | +5.5 | +10.5 | 0.42 | 0.42 | +0.18 | 0.00 | 0.00 | 0.00 | 7.5 | Heavy wet saturation blended at 42% beneath dry transients while keeping presence/air crisp (+0.31/+0.17 dB). |
 | **Neutral Reference** | 0.0 | 0.0 | 0.50 | 1.00 | +1.80 | 0.00 | 0.00 | 0.00 | 7.5 | Pure 7.5 IPS neural baseline (bias 0.50, 100% wet) loudness-matched for fair A/B against bypass. |
 
 ## 4. Analysis Methodology

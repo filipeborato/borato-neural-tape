@@ -17,7 +17,7 @@ def component(project):
     chunk = text.split('<VST "VST3: Borato NT-1',1)[1].split("\n",2)[2].split("\n      >",1)[0]
     lines = chunk.splitlines()[:-1]
     data = base64.b64decode("".join(lines))
-    assert b'<NT1 version="5"' in data
+    assert b'<NT1 version="6"' in data
     return text, "\n".join(lines), data
 
 

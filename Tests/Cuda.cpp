@@ -2,12 +2,14 @@
 #include <chrono>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <numeric>
 
 int main()
 {
-    nt1::Weights<16> w[2];
-    nt1::Weights<32> wHq[2];
+    auto bank = std::make_unique<nt1::Bank>();
+    auto& w = bank->std;
+    auto& wHq = bank->hq;
     int i = 0;
     for (auto path : {"Models/Weights/nt1-48000-3.75.bin", "Models/Weights/nt1-48000-7.5.bin"})
         if (!std::ifstream(path, std::ios::binary).read((char*)&w[i++], sizeof(w[0])))
@@ -17,9 +19,11 @@ int main()
         if (!std::ifstream(path, std::ios::binary).read((char*)&wHq[i++], sizeof(wHq[0])))
             return 1;
     nt1::CudaDevice gpu;
-    if (!gpu.open(0, w, wHq))
+    if (!gpu.open(0) || !gpu.load(0, *bank))
         return 2;
+    // Batches continue from the state the GPU returned, as in the plugin.
     nt1::Job job{};
+    nt1::Job* const jobs[]{&job};
     std::array<double, 500> times;
     float worst = 0;
     nt1::Gru<16> refs[2][2];
@@ -29,11 +33,9 @@ int main()
         {
             for (int t = 0; t < nt1::frames; ++t)
                 job.input[ch][t] = std::sin(.11f * (1 + ch) * (n * nt1::frames + t));
-            for (int p = 0; p < 2; ++p)
-                std::copy_n(refs[p][ch].state.begin(), 16, job.state[p][ch]);
         }
         auto start = std::chrono::steady_clock::now();
-        if (!gpu.run(job))
+        if (!gpu.run(jobs, 1))
             return 3;
         times[n] =
             std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count();
@@ -50,17 +52,16 @@ int main()
     }
     float worstHq = 0;
     nt1::Gru<32> refsHq[2][2];
+    job = {};
+    job.hq = true;
     for (int n = 0; n < 50; ++n)
     {
-        job.hq = true;
         for (int ch = 0; ch < 2; ++ch)
         {
             for (int t = 0; t < nt1::hqFrames; ++t)
                 job.input[ch][t] = std::sin(.07f * (1 + ch) * (n * nt1::hqFrames + t));
-            for (int p = 0; p < 2; ++p)
-                std::copy_n(refsHq[p][ch].state.begin(), 32, job.stateHq[p][ch]);
         }
-        if (!gpu.run(job))
+        if (!gpu.run(jobs, 1))
             return 3;
         for (int p = 0; p < 2; ++p)
             for (int ch = 0; ch < 2; ++ch)

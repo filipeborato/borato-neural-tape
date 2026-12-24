@@ -87,6 +87,7 @@ The dataset has no bias sweep, so Akai Bias comes from the manufacturer's graph 
 - **Tone and level:** a one-pole split at 2 kHz applies the published 400 Hz and 10 kHz sensitivity changes. At 3.75 IPS the split moves to 1 kHz, because recording loss follows wavelength. That scaling is a model, not a reading.
 - **Distortion:** under-bias adds third harmonic. At 400 Hz and 0.4 amplitude the left end adds the published -26.2 dB to the distortion each Maxell pack already captured, within 4 dB. The total ranges from -28.0 to -21.4 dB. The packs learned different harmonic phases, so the added harmonic can partly cancel at other tones. One case was seen at 1 kHz on the 48 kHz STD pack.
 - **Level reference:** the captures have no flux reference. Output amplitude 0.4 stands for the published test level because the 48 kHz STD pack reaches the nominal -34.9 dB distortion there.
+- **Direction:** left is under-bias. The CHOWTape knob was reversed in XML v6 so that left is brighter on both models. Its distortion still rises most at its dark end, now the right, while Akai distortion rises at the left.
 - **Limit:** over-bias changes tone and level but does not remove distortion already captured by the model.
 
 `Tests/test_controls.py` compares the VST3 with the readings within 1 dB at four knob positions, for Maxell at each tested rate and quality. Bias on Scotch is not compared with any reading. Listening is pending.

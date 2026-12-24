@@ -35,7 +35,7 @@ PDC does not change. No training or new data is needed.
 
 ### Limit to accept or change
 
-GPU mode does **not** reduce CPU load today, for either family. The CPU still runs every model to supply the recurrent state and the fallback. In the 48 kHz stereo 256-frame serial test, median block time was 450 us for CHOWTape and 235 us for Akai. The proposal gives Akai the same GPU behaviour as CHOWTape, not a speedup.
+Superseded by the [offload work](gpu-offload-spec.md), also in 0.2.0. When this spec was written, GPU mode did **not** reduce CPU load for either family. The CPU still runs every model to supply the recurrent state and the fallback. In the 48 kHz stereo 256-frame serial test, median block time was 450 us for CHOWTape and 235 us for Akai. The proposal gives Akai the same GPU behaviour as CHOWTape, not a speedup.
 
 Real offload would remove the continuous CPU path, so a late batch would have no ready replacement. That needs its own design for state ownership and recovery, and should cover both families.
 

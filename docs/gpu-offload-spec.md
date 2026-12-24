@@ -1,10 +1,16 @@
 # GPU Offload Spec
 
-Status: proposal, not scheduled. Applies to CHOWTape and Akai 4000D.
+Status: implemented in 0.2.0. The speed and parity gates passed. The gate of no late batches was not met, see Result. Applies to CHOWTape and Akai 4000D.
+
+## Result
+
+Eight stereo instances at 48 kHz and 256 frames need 92% less audio-thread time in STD and 97% less in HQ. In a 600-second run with four Akai STD and four CHOWTape HQ instances, 106 of 1,799,782 batches were late after the first second, and the largest difference from the offline CPU render was 3.8e-07. The gate asked for no late batches. The rate is accepted because the CPU fills each one with the same samples. See [measurements](gpu-backends.md#cpu-against-gpu).
+
+The build differs from the proposal in one point. Inference runs after the delay line instead of before it, so a late batch costs the CPU one normal block. The state also passes through host memory with each batch. A failed kernel launch is handled but was not tested, because no fault could be injected. Running after the delay line removes the catch-up, the crossfade and the main risk below. The remaining sections keep the original proposal.
 
 ## Problem
 
-The GPU button suggests that CUDA takes work away from the CPU. It does not. The plugin plays CUDA output when a batch arrives on time, but the CPU still runs every model continuously. In the 48 kHz stereo 256-frame serial test, median block time was about 450 us for CHOWTape with or without CUDA. GPU mode also adds 512 to 1,408 samples of latency. Today it proves numerical parity and has no performance benefit.
+The GPU button suggested that CUDA takes work away from the CPU. It did not. The plugin plays CUDA output when a batch arrives on time, but the CPU still runs every model continuously. In the 48 kHz stereo 256-frame serial test, median block time was about 450 us for CHOWTape with or without CUDA. GPU mode also adds 512 to 1,408 samples of latency. Today it proves numerical parity and has no performance benefit.
 
 Goal: with GPU active, the CPU stops running the neural models. If that cannot be shown by measurement, remove the button instead of keeping it as decoration.
 
@@ -49,4 +55,4 @@ Build the persistent-state kernel and shared worker first, without the plugin UI
 | Minimum useful gain | 50 percent less audio-thread time at 8 instances |
 | If the gate fails | Remove the GPU button and the CUDA variant |
 | Hardware | NVIDIA only. Other vendors need a separate backend. |
-| Release | After 0.2.0 |
+| Release | 0.2.0 |

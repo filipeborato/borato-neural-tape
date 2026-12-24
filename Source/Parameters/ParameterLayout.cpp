@@ -28,11 +28,11 @@ State::ParameterLayout layout()
 ValueTree migrate(ValueTree tree)
 {
     const int sourceVersion = int(tree["version"]);
-    if (!tree.hasType("NT1") || sourceVersion < 0 || sourceVersion > 5 ||
+    if (!tree.hasType("NT1") || sourceVersion < 0 || sourceVersion > 6 ||
         (tree.hasProperty("version") && tree["version"].toString() != String(sourceVersion)))
         return {};
     auto family = Family::chow;
-    if (sourceVersion == 5)
+    if (sourceVersion >= 5)
     {
         if (tree["modelFamily"].toString() == familyId(Family::akai))
             family = Family::akai;
@@ -55,7 +55,7 @@ ValueTree migrate(ValueTree tree)
             parsed.ec != std::errc{} || !std::isfinite(value))
             return {};
         seen.add(id);
-        if (sourceVersion == 5)
+        if (sourceVersion >= 5)
         {
             bool valid = (id == speed || id == quality || id == bypass) && (value == 0 || value == 1);
             for (auto k : knobs)
@@ -100,6 +100,9 @@ ValueTree migrate(ValueTree tree)
             node.setProperty("value", 0.f, nullptr);
         if (sourceVersion < 3 && node["id"].toString() == "bias")
             node.setProperty("value", .5f, nullptr);
+        // Version 6 reversed the CHOWTape Bias knob. Akai kept its direction.
+        if (sourceVersion < 6 && family == Family::chow && node["id"].toString() == "bias")
+            node.setProperty("value", 1 - float(node["value"]), nullptr);
     }
     auto addMissing = [&](const char* id, float value)
     {
@@ -111,9 +114,9 @@ ValueTree migrate(ValueTree tree)
     if (sourceVersion < 3)
         addMissing("bias", .5f);
     const bool hq = float(tree.getChildWithProperty("id", quality)["value"]) > .5f;
-    if (sourceVersion == 5 && tree["model"].toString() != modelId(family, hq))
+    if (sourceVersion >= 5 && tree["model"].toString() != modelId(family, hq))
         return {};
-    tree.setProperty("version", 5, nullptr);
+    tree.setProperty("version", 6, nullptr);
     tree.setProperty("modelFamily", familyId(family), nullptr);
     tree.setProperty("model", modelId(family, hq), nullptr);
     return tree;

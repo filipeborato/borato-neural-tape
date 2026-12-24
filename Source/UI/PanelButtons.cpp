@@ -86,6 +86,7 @@ void PanelButtons::diagnostics()
     else if (status.effective != Backend::gpu)
         gpu.setTooltip("CUDA ready. CPU until live CUDA audio arrives. Offline uses CPU.");
     else
-        gpu.setTooltip("CUDA " + String(status.activeDevice.load()) + " + CPU safety path");
+        gpu.setTooltip("CUDA " + String(status.activeDevice.load()) +
+                       " active. CPU takes over late batches.");
 }
 } // namespace nt1

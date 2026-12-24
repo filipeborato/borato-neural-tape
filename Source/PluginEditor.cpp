@@ -95,9 +95,11 @@ void Editor::timerCallback()
     for (auto* slider : sliders)
         if (slider->getComponentID() == "bias")
         {
-            slider->setTooltip(akai ? "Modelled Bias from published Maxell UD curves. Left is brighter and "
-                                      "dirtier, right is darker. Centre is the captured sound."
-                                    : "Tape Bias, calibrated against CHOWTape.");
+            slider->setTooltip(
+                akai ? "Modelled Bias from published Maxell UD curves. Left is brighter and "
+                       "dirtier, right is darker. Centre is the captured sound."
+                     : "Tape Bias, calibrated against CHOWTape. Left is slightly brighter, right "
+                       "is darker.");
         }
     String status;
     if (!pending && !dry && processor.preferences.requestGpu && processor.meters.gpuCompiled &&

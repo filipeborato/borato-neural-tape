@@ -206,7 +206,13 @@ void validateStandalone()
 {
     extern bool checkProcessing();
     extern bool checkPipeline();
-    const bool passed = nt1::capture() && checkProcessing() && checkPipeline();
+    const bool soak = std::getenv("NT1_SOAK") || std::getenv("NT1_BURST");
+    bool passed = soak || nt1::capture();
+    // The other checks block this thread for minutes. Windows lets people close such a window, which ends the
+    // test early and can even report success.
+    for (int i = 0; i < juce::TopLevelWindow::getNumTopLevelWindows(); ++i)
+        juce::TopLevelWindow::getTopLevelWindow(i)->setVisible(false);
+    passed = passed && (soak || checkProcessing()) && checkPipeline();
     juce::JUCEApplication::getInstance()->setApplicationReturnValue(passed ? 0 : 1);
     juce::JUCEApplication::quit();
 }

@@ -53,7 +53,7 @@ def parse_params(lines):
 p_save = parse_params(save_log)
 p_rest = parse_params(rest_log)
 assert p_save == p_rest, (p_save, p_rest)
-assert abs(p_rest['BIAS'] - 0.40) < 1e-4
+assert abs(p_rest['BIAS'] - 0.60) < 1e-4
 assert abs(p_rest['Tape Speed'] - 0.0) < 1e-4
 
 w_saved, r1 = sf.read('build/host/warm_saved.wav', dtype='float32')
@@ -64,7 +64,7 @@ assert restore_diff < 1e-6, restore_diff
 
 vst = next(p for p in Path('$build/BoratoNT1_artefacts/Release/VST3').rglob('Borato NT-1.vst3') if p.is_file())
 fx = pedalboard.load_plugin(str(vst.resolve()))
-fx.input_db = 2.0; fx.drive_db = 4.8; fx.bias = 0.40; fx.mix = 1.0; fx.parameters['output_db'].raw_value = (12.0 - 0.22) / 24.0
+fx.input_db = 2.0; fx.drive_db = 4.8; fx.bias = 0.60; fx.mix = 1.0; fx.parameters['output_db'].raw_value = (12.0 - 0.22) / 24.0
 fx.wow = 0.14; fx.flutter = 0.06; fx.hiss = 0.08; fx.tape_speed = '3.75 IPS'; fx.bypass = False
 dry, _ = sf.read('validation/audio/dry.wav', dtype='float32')
 pb = fx(dry, 48000, buffer_size=1024, reset=True)

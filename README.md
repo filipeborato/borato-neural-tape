@@ -8,7 +8,7 @@ Version 0.2.0 is a local evaluation build. Click the amber display above IPS or 
 | Akai 4000D | Maxell | 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
 | Akai 4000D | Scotch | 3.75 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
 
-For a comparison in REAPER, load the local VST3, choose Neutral Reference at 7.5 IPS, loop a region and switch the display. Save and reopen the project. The selection belongs to each instance. Switching preserves your output setting. Perceived loudness can differ. On Akai, Bias is modelled from published Maxell UD curves, not measured on the recorder: left is brighter and dirtier, right is darker, and center is the captured sound. Its treble direction is opposite to CHOWTape at low settings. On Akai, the IPS switch changes tape and speed together, as in the captures: Scotch at 3.75 IPS and Maxell at 7.5 IPS. The Scotch capture is naturally brighter, about 6 dB up between 6 and 10 kHz.
+For a comparison in REAPER, load the local VST3, choose Neutral Reference at 7.5 IPS, loop a region and switch the display. Save and reopen the project. The selection belongs to each instance. Switching preserves your output setting. Perceived loudness can differ. On Akai, Bias is modelled from published Maxell UD curves, not measured on the recorder: left is brighter and dirtier, right is darker, and center is the captured sound. Left is the brighter side on both models. The CHOWTape knob ran the other way in 0.1.0. Old sessions are converted, but Bias automation is not. On Akai, the IPS switch changes tape and speed together, as in the captures: Scotch at 3.75 IPS and Maxell at 7.5 IPS. The Scotch capture is naturally brighter, about 6 dB up between 6 and 10 kHz.
 
 ![JUCE Panel](validation/resized.png)
 
@@ -18,7 +18,7 @@ Listen to [the dry input](validation/audio/dry.wav) and [the REAPER render](vali
 
 Use 44.1, 48, or 96 kHz; other sample rates pass dry audio. Start at low output volume and set Mix to 1 when auditioning the processed path. On CHOWTape, Bias responds to knob drag and host automation, preserving the original GRU signal at 0.50. **STD** runs `GRU16` at the native rate, and **HQ** enables 2× oversampling (polyphase IIR) with dedicated `GRU32` models (88.2, 96, and 192 kHz) for anti-aliasing.
 
-Use the CUDA build variant to switch between CPU and GPU while audio is running. The display shows three dots until valid GPU audio arrives and falls back to `CPU` if initialization fails. The lit button follows the active processing path. Both models can play CUDA audio, but the CPU still runs every model as a safety path, so GPU mode does not lower CPU load. The [offload spec](docs/gpu-offload-spec.md) covers that work. The CUDA variant reserves 512 to 1,408 samples of PDC even when running on CPU. For zero latency, use the CPU-only build. Both variants share the same VST3 plugin identifier.
+Use the CUDA build variant to switch between CPU and GPU while audio is running. The display shows three dots until valid GPU audio arrives and falls back to `CPU` if initialization fails. The lit button follows the active processing path. In GPU mode the CPU stops running the neural models and only fills in for late batches. Eight stereo instances at 48 kHz need 92% less audio-thread time in STD and 97% less in HQ on the test PC. See [measurements](docs/gpu-backends.md#cpu-against-gpu). The CUDA variant reserves 512 to 1,408 samples of PDC even when running on CPU. For zero latency, use the CPU-only build. Both variants share the same VST3 plugin identifier.
 
 ## Automated Review
 

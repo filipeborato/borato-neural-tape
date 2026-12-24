@@ -30,7 +30,7 @@ def select_akai(fx):
     size, encoded = entry.split(b".", 1)
     value = sum(alphabet.index(c) << (6*i) for i,c in enumerate(encoded))
     component = value.to_bytes(int(size), "little")
-    assert b'version="5"' in component and b'modelFamily="virtual-tape"' in component
+    assert b'version="6"' in component and b'modelFamily="virtual-tape"' in component
     def resize(data, delta):
         return data[:4] + (int.from_bytes(data[4:8],"little")+delta).to_bytes(4,"little") + data[8:]
     component = resize(component.replace(b"virtual-tape",b"akai-4000d").replace(b"nt1-chow-",b"nt1-akai-"),-2)
@@ -77,6 +77,13 @@ def check_akai_tone(fx, rate, tape):
             assert abs(gain-expected) < 2, (rate, hz, gain, expected)
 
 
+def check_bias_direction(fx, rate):
+    """Turning Bias left must never leave the current model darker than turning it right."""
+    for level in (.05, .25):
+        assert tone(fx, rate, 8000, level, 0.)[0] > tone(fx, rate, 8000, level, 1.)[0], (rate, level)
+    fx.bias = .5
+
+
 def check_family(fx, rate):
     x = np.random.default_rng(18).normal(0,.08,8192).astype("f")
     for quality in ("STD","HQ"):
@@ -90,6 +97,7 @@ def check_family(fx, rate):
         fx.tape_speed = "7.5 IPS"
         check_akai_tone(fx, rate, "maxell")
         check_akai_bias(fx, rate)
+        check_bias_direction(fx, rate)
         if quality == "STD":
             for ips in ("3.75", "7.5"):
                 path = Path(f"Tests/Vectors/nt1-akai-{rate}-{ips}.test")
@@ -124,12 +132,14 @@ def check_bias(fx, x, rate, speed, weights, baseline):
     z = features(x)
     deltas = []
     for b in (0., .125, .25, .75, .875, 1.):
-        y = render(fx, x, rate, bias=b)
+        # The knob runs against the teacher's bias control.
+        y = render(fx, x, rate, bias=1-b)
         left = min(int(b*4), 3)
         f = b*4-left
         expected = z @ ((1-f)*weights[left] + f*weights[left+1])
         np.testing.assert_allclose(y-mid, expected, rtol=0, atol=2e-6)
         deltas.append(float(np.std(y-mid)))
+    check_bias_direction(fx, rate)
     print(rate, speed, "bias RMS delta", deltas)
     assert min(deltas) > 1e-4
     np.testing.assert_allclose(render(fx, x, rate, mix=0.), x, atol=1e-6)

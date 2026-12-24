@@ -18,7 +18,7 @@ struct Telemetry
     std::atomic<float> input[2]{}, output[2]{};
     std::atomic<Backend> effective{Backend::cpu};
     std::atomic<Backend> gpu{Backend::unavailable};
-    std::atomic<int> devices{0}, activeDevice{-1}, gpuJobs{0}, mismatches{0};
+    std::atomic<int> devices{0}, activeDevice{-1}, gpuJobs{0};
     std::atomic<bool> gpuCompiled{false};
     std::atomic<int> rate{0}, latency{0}, underruns{0};
     std::atomic<bool> fast{true}, hq{false};

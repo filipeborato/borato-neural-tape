@@ -23,6 +23,7 @@ private:
     void update(Controls, bool initialise) noexcept;
     Controls next() noexcept;
     void render(juce::AudioBuffer<float>&, bool offline) noexcept;
+    void predict(Frame&, int channels) noexcept;
     void select(bool initialise) noexcept;
 
     Telemetry& meters;

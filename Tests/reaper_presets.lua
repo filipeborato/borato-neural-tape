@@ -19,11 +19,11 @@ if fx >= 0 then
     end
     local count = reaper.TrackFX_GetNumParams(track, fx)
     write("num_params " .. count)
-    -- Apply Warm Reel: inputDb=+2.0, driveDb=+4.8, bias=0.40, mix=1.0, outputDb=-0.22, wow=0.14, flutter=0.06, hiss=0.08, tapeSpeed=0 (3.75 IPS)
+    -- Apply Warm Reel: inputDb=+2.0, driveDb=+4.8, bias=0.60, mix=1.0, outputDb=-0.22, wow=0.14, flutter=0.06, hiss=0.08, tapeSpeed=0 (3.75 IPS)
     local normTargets = {
         ["INPUT"] = (2.0 + 12.0) / 24.0,
         ["DRIVE"] = (4.8 + 12.0) / 24.0,
-        ["BIAS"] = 0.40,
+        ["BIAS"] = 0.60,
         ["MIX"] = 1.0,
         ["OUTPUT"] = (-0.22 + 12.0) / 24.0,
         ["WOW"] = 0.14,

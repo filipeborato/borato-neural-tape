@@ -46,7 +46,7 @@ void Tape::getStateInformation(MemoryBlock& bytes)
     auto tree = state.copyState();
     const auto family = preferences.family.load();
     const bool hq = float(tree.getChildWithProperty("id", nt1::param::quality)["value"]) > .5f;
-    tree.setProperty("version", 5, nullptr);
+    tree.setProperty("version", 6, nullptr);
     tree.setProperty("modelFamily", nt1::familyId(family), nullptr);
     tree.setProperty("backend", preferences.requestGpu.load() ? "gpu" : "cpu", nullptr);
     tree.setProperty("device", preferences.device.load(), nullptr);
