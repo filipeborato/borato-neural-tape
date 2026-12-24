@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "id": "nt1-akai-96000-3.75",
+  "family": "akai-4000d",
+  "tape": "Scotch",
+  "ips": 3.75,
+  "rate": 96000,
+  "quality": "STD",
+  "hidden": 16,
+  "source": "https://doi.org/10.5281/zenodo.8085482",
+  "source_rate": 44100,
+  "archive_md5": "71d03a5339f3276223ec293effe0e161",
+  "profile": "Akai 4000D Scotch 3.75 IPS",
+  "normalization": "none",
+  "checkpoint_sha256": "e416e76e7e023567604cf9446990dd3cb134cdd94aabba09c54fd58a7ee2b951",
+  "training": {
+    "context": 64,
+    "name": "scotch-96000-16-mae-4000-41-scratch",
+    "hidden": 16,
+    "objective": "mae",
+    "steps": 4000,
+    "params": 929,
+    "validation": {
+      "mse": 5.510153641807847e-05,
+      "mae": 0.004965506959706545,
+      "esr": 0.10189825296401978,
+      "stft": 0.9074346423149109,
+      "sc": 0.12664660811424255,
+      "combined": 0.1200469434261322
+    },
+    "step": 2000,
+    "seed": 41,
+    "batch_size": 48,
+    "initial": null,
+    "device": "cuda",
+    "elapsed": 11.628467000000455,
+    "config": {
+      "data": {
+        "train": "2938d646ce3647705c7250eff2cb26ce27be6e9b3e8f24b54071b6d2db712049",
+        "val": "62cfe6e0facadaed605c2e4972653a60cb8e62bab6fa206cde65a1e0a53cb530"
+      },
+      "initial_sha256": null,
+      "context": 64,
+      "seed": 41,
+      "batch_size": 48,
+      "steps": 4000,
+      "hidden": 16,
+      "objective": "mae"
+    },
+    "checkpoint_sha256": "e416e76e7e023567604cf9446990dd3cb134cdd94aabba09c54fd58a7ee2b951"
+  },
+  "test": {
+    "mse": 4.92855288030114e-05,
+    "mae": 0.004482171032577753,
+    "esr": 0.01727132499217987,
+    "stft": 1.2630234956741333,
+    "sc": 0.1285083144903183,
+    "combined": 0.04253179579973221,
+    "gain_db": -0.5789474248886108,
+    "peak_mae": 0.010630964301526546,
+    "transient_mae": 0.009908214211463928,
+    "level_gain_db": [
+      -1.137472152709961,
+      -0.9600914120674133,
+      -0.5125944018363953
+    ]
+  },
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "8e83679e9f910dba0900ed8af6f8d5eb60f5639fc12b1e1d5c15b20dfc310965",
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "run": "scotch-96000-16-mae-4000-41-scratch",
+  "license": "Local evaluation - rights review pending",
+  "vector_sha256": "da99cf8b7899d6507438ced626c0da7712864df98f4b4f051df33cc5710c8e62"
+}

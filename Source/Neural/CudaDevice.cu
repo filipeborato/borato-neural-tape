@@ -1,135 +1,137 @@
 #include "CudaDevice.h"
 #include <cuda_runtime.h>
-#include <chrono>
+#include <cmath>
 #include <cstring>
-#include <thread>
 
 namespace nt1
 {
-// One half warp per mono profile. Each lane owns one recurrent unit.
-__global__ void infer(Job* job, const Weights<16>* weights)
+// One block per mono profile and one lane per recurrent unit. z selects the job.
+template <int N, int Length>
+__device__ void inferBlock(Job* job, const Weights<N>* weights)
 {
-    int ch = blockIdx.x, profile = blockIdx.y, i = threadIdx.x;
+    const int ch = blockIdx.x, profile = blockIdx.y, i = threadIdx.x;
     auto& w = weights[profile];
     float h = job->state[profile][ch][i];
-    constexpr unsigned mask = 0xffff;
-    for (int t = 0; t < frames; ++t)
+    constexpr unsigned mask = N == 32 ? 0xffffffff : 0xffff;
+    for (int t = 0; t < Length; ++t)
     {
-        float r = w.recurrentBias[i], z = w.recurrentBias[i + 16], n = w.recurrentBias[i + 32];
+        float r = w.recurrentBias[i], z = w.recurrentBias[i + N], n = w.recurrentBias[i + 2 * N];
 #pragma unroll
-        for (int k = 0; k < 16; ++k)
+        for (int k = 0; k < N; ++k)
         {
-            float v = __shfl_sync(mask, h, k, 16);
+            float v = __shfl_sync(mask, h, k, N);
             r += v * w.recurrent[k][i];
-            z += v * w.recurrent[k][16 + i];
-            n += v * w.recurrent[k][32 + i];
+            z += v * w.recurrent[k][N + i];
+            n += v * w.recurrent[k][2 * N + i];
         }
         float x = job->input[ch][t];
         r = 1.f / (1.f + expf(-(r + w.inputBias[i] + x * w.input[i])));
-        z = 1.f / (1.f + expf(-(z + w.inputBias[i + 16] + x * w.input[i + 16])));
-        n = tanhf(r * n + w.inputBias[i + 32] + x * w.input[i + 32]);
+        z = 1.f / (1.f + expf(-(z + w.inputBias[i + N] + x * w.input[i + N])));
+        n = tanhf(r * n + w.inputBias[i + 2 * N] + x * w.input[i + 2 * N]);
         h = n + z * (h - n);
         float sum = h * w.output[i];
-        for (int j = 8; j > 0; j /= 2)
-            sum += __shfl_down_sync(mask, sum, j, 16);
+        for (int j = N / 2; j > 0; j /= 2)
+            sum += __shfl_down_sync(mask, sum, j, N);
         if (i == 0)
             job->output[profile][ch][t] = sum + w.bias;
     }
+    job->state[profile][ch][i] = h;
 }
 
-// One full warp per mono profile for GRU32 HQ (2x oversampled). Each lane owns one recurrent unit.
-__global__ void inferHq(Job* job, const Weights<32>* weights)
+__global__ void infer(Job* jobs, const Bank* banks)
 {
-    int ch = blockIdx.x, profile = blockIdx.y, i = threadIdx.x;
-    auto& w = weights[profile];
-    float h = job->stateHq[profile][ch][i];
-    constexpr unsigned mask = 0xffffffff;
-    for (int t = 0; t < hqFrames; ++t)
-    {
-        float r = w.recurrentBias[i], z = w.recurrentBias[i + 32], n = w.recurrentBias[i + 64];
-#pragma unroll
-        for (int k = 0; k < 32; ++k)
-        {
-            float v = __shfl_sync(mask, h, k, 32);
-            r += v * w.recurrent[k][i];
-            z += v * w.recurrent[k][32 + i];
-            n += v * w.recurrent[k][64 + i];
-        }
-        float x = job->input[ch][t];
-        r = 1.f / (1.f + expf(-(r + w.inputBias[i] + x * w.input[i])));
-        z = 1.f / (1.f + expf(-(z + w.inputBias[i + 32] + x * w.input[i + 32])));
-        n = tanhf(r * n + w.inputBias[i + 64] + x * w.input[i + 64]);
-        h = n + z * (h - n);
-        float sum = h * w.output[i];
-        for (int j = 16; j > 0; j /= 2)
-            sum += __shfl_down_sync(mask, sum, j, 32);
-        if (i == 0)
-            job->output[profile][ch][t] = sum + w.bias;
-    }
+    Job* job = jobs + blockIdx.z;
+    inferBlock<16, frames>(job, banks[job->bank].std + (job->akai ? 2 : 0));
 }
 
-bool CudaDevice::open(int device, const Weights<16>* weights, const Weights<32>* weightsHq)
+__global__ void inferHq(Job* jobs, const Bank* banks)
+{
+    Job* job = jobs + blockIdx.z;
+    inferBlock<32, hqFrames>(job, banks[job->bank].hq + (job->akai ? 2 : 0));
+}
+
+bool CudaDevice::open(int device)
 {
     cudaDeviceProp props{};
     if (cudaGetDeviceCount(&deviceCount) != cudaSuccess || device < 0 || device >= deviceCount ||
         cudaGetDeviceProperties(&props, device) != cudaSuccess || props.major < 8 ||
         cudaSetDevice(device) != cudaSuccess)
         return false;
+    index = device;
     std::memcpy(name, props.name, sizeof name);
-    if (cudaMalloc(&memory, sizeof(Job)) != cudaSuccess ||
-        cudaMalloc(&models, 2 * sizeof(*models)) != cudaSuccess ||
-        cudaMemcpy(models, weights, 2 * sizeof(*models), cudaMemcpyHostToDevice) != cudaSuccess)
+    return cudaMalloc(&memory, maxJobs * sizeof(Job)) == cudaSuccess &&
+           cudaMalloc(&models, banks * sizeof(Bank)) == cudaSuccess &&
+           cudaMallocHost(&staging, maxJobs * sizeof(Job)) == cudaSuccess &&
+           cudaEventCreateWithFlags(&done, cudaEventBlockingSync) == cudaSuccess;
+}
+
+bool CudaDevice::load(int bank, const Bank& weights)
+{
+    if (loaded[bank])
+        return true;
+    if (cudaSetDevice(index) != cudaSuccess ||
+        cudaMemcpy(models + bank, &weights, sizeof(Bank), cudaMemcpyHostToDevice) != cudaSuccess)
         return false;
-    if (weightsHq != nullptr)
+    loaded[bank] = true;
+    // Compile and warm both kernels before the first live batch.
+    Job warm[2]{};
+    warm[0].bank = warm[1].bank = bank;
+    warm[1].hq = true;
+    Job* jobs[]{warm, warm + 1};
+    return run(jobs, 2);
+}
+
+bool CudaDevice::run(Job* const* jobs, int count)
+{
+    if (count < 1 || count > maxJobs || cudaSetDevice(index) != cudaSuccess)
+        return false;
+    // STD jobs first, so each kernel sees a contiguous range.
+    int place[maxJobs], standard = 0, next = 0;
+    for (int hq = 0; hq < 2; ++hq)
     {
-        if (cudaMalloc(&modelsHq, 2 * sizeof(*modelsHq)) != cudaSuccess ||
-            cudaMemcpy(modelsHq, weightsHq, 2 * sizeof(*modelsHq), cudaMemcpyHostToDevice) != cudaSuccess)
-            return false;
+        for (int n = 0; n < count; ++n)
+            if (jobs[n]->hq == bool(hq))
+                staging[place[n] = next++] = *jobs[n];
+        if (hq == 0)
+            standard = next;
     }
-    Job warmup{};
-    if (!run(warmup))
+    const auto bytes = size_t(count) * sizeof(Job);
+    if (cudaMemcpyAsync(memory, staging, bytes, cudaMemcpyHostToDevice, nullptr) != cudaSuccess)
         return false;
-    if (modelsHq != nullptr)
+    if (standard > 0)
+        infer<<<dim3(2, 2, standard), 16>>>(memory, models);
+    if (standard < count)
+        inferHq<<<dim3(2, 2, count - standard), 32>>>(memory + standard, models);
+    if (cudaGetLastError() != cudaSuccess ||
+        cudaMemcpyAsync(staging, memory, bytes, cudaMemcpyDeviceToHost, nullptr) != cudaSuccess ||
+        cudaEventRecord(done, nullptr) != cudaSuccess || cudaEventSynchronize(done) != cudaSuccess)
+        return false;
+    // A bad value would stay in the recurrent state, also after a return to CPU.
+    for (int n = 0; n < count; ++n)
+        for (auto& profile : staging[n].state)
+            for (auto& channel : profile)
+                for (float h : channel)
+                    if (!std::isfinite(h))
+                        return false;
+    for (int n = 0; n < count; ++n)
     {
-        warmup.hq = true;
-        if (!run(warmup))
-            return false;
+        std::memcpy(jobs[n]->state, staging[place[n]].state, sizeof(Job::state));
+        std::memcpy(jobs[n]->output, staging[place[n]].output, sizeof(Job::output));
     }
     return true;
 }
 
-bool CudaDevice::run(Job& job)
-{
-    if (job.hq && modelsHq == nullptr)
-        return false;
-    if (cudaMemcpy(memory, &job, sizeof(Job), cudaMemcpyHostToDevice) != cudaSuccess)
-        return false;
-    if (job.hq)
-        inferHq<<<dim3(2, 2), 32>>>(memory, modelsHq);
-    else
-        infer<<<dim3(2, 2), 16>>>(memory, models);
-    if (cudaGetLastError() != cudaSuccess)
-        return false;
-    auto limit = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-    while (true)
-    {
-        auto status = cudaStreamQuery(nullptr);
-        if (status == cudaSuccess)
-            break;
-        if (status != cudaErrorNotReady || std::chrono::steady_clock::now() >= limit)
-            return false;
-        std::this_thread::yield();
-    }
-    return cudaMemcpy(&job, memory, sizeof(Job), cudaMemcpyDeviceToHost) == cudaSuccess;
-}
-
 CudaDevice::~CudaDevice()
 {
+    if (index < 0 || cudaSetDevice(index) != cudaSuccess)
+        return;
     if (memory)
         cudaFree(memory);
     if (models)
         cudaFree(models);
-    if (modelsHq)
-        cudaFree(modelsHq);
+    if (staging)
+        cudaFreeHost(staging);
+    if (done)
+        cudaEventDestroy(done);
 }
 } // namespace nt1

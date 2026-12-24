@@ -8,8 +8,9 @@ Editor::Editor(Tape& tape) : AudioProcessorEditor(tape), processor(tape)
     addAndMakeVisible(panel);
     panel.setSize(1659, 948);
     panel.addAndMakeVisible(display);
+    display.onClick = [this] { openModelMenu(); };
     bindKnobs();
-    display.powered = buttons.refresh();
+    timerCallback();
     setResizable(true, false);
     setResizeLimits(840, 480, 3318, 1896);
     getConstrainer()->setFixedAspectRatio(1659.0 / 948);
@@ -57,16 +58,56 @@ void Editor::bindKnobs()
     }
 }
 
+void Editor::openModelMenu()
+{
+    PopupMenu menu;
+    const bool akai = processor.preferences.family == Family::akai;
+    menu.addSectionHeader("MODEL");
+    menu.addItem(1, "CHOWTape", true, !akai);
+    menu.addItem(2, buttons.isFast() ? "Akai 4000D  /  Maxell 7.5 IPS" : "Akai 4000D  /  Scotch 3.75 IPS",
+                 true, akai);
+    menu.showMenuAsync(PopupMenu::Options().withTargetComponent(&display),
+                       [safe = Component::SafePointer<Editor>(this)](int item)
+                       {
+                           if (safe && item != 0)
+                               safe->processor.selectFamily(item == 1 ? Family::chow : Family::akai);
+                       });
+}
+
 void Editor::timerCallback()
 {
     const auto powered = buttons.refresh();
     presetBar.refresh();
+    const auto& m = processor.meters;
+    const bool akai = processor.preferences.family == Family::akai;
+    const bool pending = m.akaiMix.load() != (akai ? 1.f : 0.f);
+    const bool dry = m.effective == Backend::unavailable;
+    const String label = dry ? "DRY" : pending ? "..." : akai ? "AKAI 4000D" : "CHOWTAPE";
+    String tip = "MODEL - Select tape model";
+    if (dry)
+        tip += ". Unsupported sample rate. Dry audio.";
+    else if (pending)
+        tip += akai ? ". Switching to Akai 4000D." : ". Switching to CHOWTape.";
+    else if (akai)
+        tip += buttons.isFast() ? ". Akai 4000D, Maxell 7.5 IPS." : ". Akai 4000D, Scotch 3.75 IPS.";
+    display.setTooltip(tip);
+    display.setTitle(tip);
+    for (auto* slider : sliders)
+        if (slider->getComponentID() == "bias")
+        {
+            slider->setTooltip(
+                akai ? "Modelled Bias from published Maxell UD curves. Left is brighter and "
+                       "dirtier, right is darker. Centre is the captured sound."
+                     : "Tape Bias, calibrated against CHOWTape. Left is slightly brighter, right "
+                       "is darker.");
+        }
     String status;
-    if (processor.preferences.requestGpu && processor.meters.gpuCompiled &&
+    if (!pending && !dry && processor.preferences.requestGpu && processor.meters.gpuCompiled &&
         processor.meters.effective == Backend::cpu)
         status = processor.meters.gpu == Backend::unavailable ? "CPU" : "...";
-    if (display.powered != powered || display.status != status)
+    if (display.powered != powered || display.status != status || display.model != label)
     {
+        display.model = label;
         display.powered = powered;
         display.status = status;
         display.repaint();

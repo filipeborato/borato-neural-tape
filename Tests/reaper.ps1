@@ -3,10 +3,13 @@ $ErrorActionPreference = 'Stop'
 $env:NT1_TEST_ROOT = (Resolve-Path "$PSScriptRoot/..").Path
 Set-Location $env:NT1_TEST_ROOT
 $dir = New-Item -ItemType Directory -Force build/host
-$ini = Join-Path $dir.FullName 'reaper.ini'
+$config = New-Item -ItemType Directory -Force build/host/nt1-config
+$ini = Join-Path $config.FullName 'reaper.ini'
 $build = if ($CpuOnly) { 'build/cpu' } else { 'build' }
 $vst = (Resolve-Path "$build/BoratoNT1_artefacts/Release/VST3").Path
 "[REAPER]`nvstpath64=%COMMONPROGRAMFILES%\VST3;%LOCALAPPDATA%\Programs\Common\VST3;$vst`n[audioconfig]`nmode=4`n" | Set-Content -LiteralPath $ini -Encoding ASCII
+$info = Join-Path $vst 'Borato NT-1.vst3/Contents/Resources/moduleinfo.json'
+if (!(Select-String -LiteralPath $info -SimpleMatch '"Version": "0.2.0"')) { throw 'Wrong NT-1 version' }
 foreach ($file in @('build/host/nt1.wav','build/host/automated.wav','validation/reaper.txt')) {
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
 }

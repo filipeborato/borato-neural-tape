@@ -30,7 +30,8 @@ public:
             v[i] += poles[i / 3 - 1] * (v[i % 3] - v[i]);
         if (bias == .5f)
             return 0;
-        const float position = std::clamp(bias, 0.f, 1.f) * 4;
+        // The knob runs against the teacher's control, so turning left brightens the sound as on Akai.
+        const float position = (1 - std::clamp(bias, 0.f, 1.f)) * 4;
         const auto left = std::min(int(position), 3);
         const auto& table = hq ? coefficientsHq : coefficients;
         auto predict = [&](int profile)

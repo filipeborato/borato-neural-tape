@@ -17,6 +17,7 @@ public:
 
 private:
     void bindKnobs();
+    void openModelMenu();
     void timerCallback() override;
     friend bool capture();
     TooltipWindow tooltips{this, 700};

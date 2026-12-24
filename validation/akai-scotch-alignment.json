@@ -1,0 +1,101 @@
+{
+  "train": {
+    "start": 0,
+    "frames": 1984059,
+    "input_sha256": "dcaf21667f47bd8a4b020aa45bc74c47c167e043faf9e4a7ab9e260c72509b66",
+    "aligned_sha256": "3656799122ee96d029985940549fb2f78ed93a972236c6584dafee98f6f33a28",
+    "peak": [
+      0.2897632122039795,
+      0.4565572738647461
+    ],
+    "dc": [
+      4.1095344727182237e-07,
+      4.929658530272718e-07
+    ],
+    "lag": [
+      14094,
+      14140
+    ],
+    "max_jump": 3,
+    "before": {
+      "lag_range": [
+        -15,
+        74
+      ],
+      "median_correlation": 0.6429178292176316
+    },
+    "after": {
+      "lag_range": [
+        -11,
+        -1
+      ],
+      "median_correlation": 0.7359738400723213
+    }
+  },
+  "val": {
+    "start": 480,
+    "frames": 1984059,
+    "input_sha256": "0cf9fdaf86325fb5991af5214945b16cea997164e222d85b68455ac9f8b6147f",
+    "aligned_sha256": "b922acd02fec04f1b144b61950e0254f8e4f45f331b94d9cdc75e3c1308b92e8",
+    "peak": [
+      0.29039740562438965,
+      0.30647504329681396
+    ],
+    "dc": [
+      -1.0032034936102718e-07,
+      -3.394688405933266e-07
+    ],
+    "lag": [
+      14079,
+      14109
+    ],
+    "max_jump": 3,
+    "before": {
+      "lag_range": [
+        -34,
+        -12
+      ],
+      "median_correlation": 0.03677027586198752
+    },
+    "after": {
+      "lag_range": [
+        -15,
+        -2
+      ],
+      "median_correlation": 0.8600152208821186
+    }
+  },
+  "test": {
+    "start": 120,
+    "frames": 1984059,
+    "input_sha256": "cec02f4b0736d04ba7b3e9392976e8ed28c76a2ab5c1df83aa73f321a768a6a8",
+    "aligned_sha256": "2c534c6030f01f1dec9562bad696ea22be6463d78fcac4e3254a9e8acacd217f",
+    "peak": [
+      0.2971329689025879,
+      0.32663607597351074
+    ],
+    "dc": [
+      -1.4716482610310777e-06,
+      -2.085638925564126e-06
+    ],
+    "lag": [
+      14071,
+      14103
+    ],
+    "max_jump": 3,
+    "before": {
+      "lag_range": [
+        -41,
+        -21
+      ],
+      "median_correlation": -0.38366413550090817
+    },
+    "after": {
+      "lag_range": [
+        -20,
+        -4
+      ],
+      "median_correlation": 0.8358177006377627
+    }
+  }
+}

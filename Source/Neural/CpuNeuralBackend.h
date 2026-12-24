@@ -16,6 +16,7 @@ public:
     void reset() noexcept override;
     float process(int channel, float input, float speed) noexcept override;
     float processHq(int channel, float input, float speed) noexcept;
+    float processAkai(int channel, float input, float speed, bool hq) noexcept;
     int getLatencySamples() const noexcept override { return 0; }
     Capabilities getCapabilities() const noexcept override { return {ready, ready, ready, hqReady}; }
     Backend getStatus() const noexcept override { return ready ? Backend::cpu : Backend::unavailable; }
@@ -29,8 +30,12 @@ private:
         float offset = 0;
         float run(int ch, float x) noexcept { return channel[ch].process(weights, x) - offset; }
     };
-    Profile<width> slow, fast;
-    Profile<hqWidth> slowHq, fastHq;
+    template <int N> struct Pair
+    {
+        Profile<N> slow, fast;
+    };
+    Pair<width> chow, akai;
+    Pair<hqWidth> chowHq, akaiHq;
     bool ready = false, hqReady = false;
 };
 } // namespace nt1

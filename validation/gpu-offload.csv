@@ -1,0 +1,5 @@
+quality,instances,backend,seconds,mean_us,p50_us,p99_us,worst_us,missed_deadlines,cuda_batches,late_batches,process_cpu_percent
+STD,8,cpu,2,3432.94,3408.9,4062.9,4589.9,0,0,0,72.6562
+STD,8,gpu,2,292.455,290.5,342.9,389.1,0,6000,0,25
+HQ,8,cpu,2,17736.2,17644.7,19732.5,23593.7,375,0,0,364.844
+HQ,8,gpu,2,446.837,442.5,507.9,585.1,0,6000,0,23.4375

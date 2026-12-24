@@ -23,3 +23,9 @@ Prototype 0.1 combined DSP processing, smoothing, metering, and parameter handli
 CPU inference implements the causal per-sample contract. The GPU path processes 128-host-frame batches (256 oversampled frames in HQ) via an asynchronous `GpuPipeline` adapter, which owns delay and recovery policies. Synchronous driver calls per sample would violate the audio callback budget. There is no dynamic plugin/JSON model loader; shipped weights are validated by SHA-256 at configure time and by byte size in `prepare`.
 
 The visual layout preserves the four knob layers. `Artwork` and `Panel` centralize asset access, `PanelButtons` binds buttons without numeric indices, and `PresetBar` manages header preset navigation and user preset saving. Tests compile into separate test units and can be excluded with `-DBUILD_TESTING=OFF`.
+
+## 0.2.0 model selection
+
+The upper LED is a focusable JUCE Button. The editor reads atomic telemetry and submits a Family preference through Tape. The processor owns XML v6 and host dirty notifications. CpuNeuralBackend resolves the family, quality, internal rate and speed against embedded filenames during prepare. CMake checks the metadata, weight hashes and parity vector hashes. CPU preparation also rejects non-finite weights and computes a resting state per profile.
+
+The audio thread keeps independent model and channel histories. The first block takes the restored preference directly. During playback the incoming family follows 256 live frames before a 20 ms linear interpolation. A reversal during a fade changes the target from the current value. CHOW runs both speeds and its own Bias response. Akai has its own modelled Bias correction (`AkaiBias`), applied after its prediction. Shared oversampling, transport, drive compensation, hiss, output, bypass and dry mixing each run once. The delay ring carries the fade, dry fallback and quality with its audio. No dynamic model loader is needed.

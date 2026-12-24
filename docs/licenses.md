@@ -1,6 +1,6 @@
 # Licenses and Distribution
 
-The license for new source code and locally trained weights is [AGPL-3.0-only](../LICENSE), aligned with [JUCE's open-source option](https://juce.com/get-juce/) and the 9.0.7 license file. Compiled binaries may not be treated as closed-source software. When distributing binaries, provide corresponding source code and build scripts, preserve notices, review AGPL Section 13 for network interaction, and verify each component's terms. No external release has been published yet. Ownership and redistribution rights for the supplied visual artwork must be confirmed by the maintainer before publishing. No Segoe UI font file is bundled.
+The license for new source code and the original CHOWTape-derived weights is [AGPL-3.0-only](../LICENSE), aligned with [JUCE's open-source option](https://juce.com/get-juce/) and the 9.0.7 license file. Compiled binaries may not be treated as closed-source software. When distributing binaries, provide corresponding source code and build scripts, preserve notices, review AGPL Section 13 for network interaction, and verify each component's terms. No external release has been published yet. Ownership and redistribution rights for the supplied visual artwork must be confirmed by the maintainer before publishing. No Segoe UI font file is bundled.
 
 | Component | Usage and License |
 |---|---|
@@ -20,3 +20,7 @@ The license for new source code and locally trained weights is [AGPL-3.0-only](.
 | CUDA Toolkit | [EULA and supplement](https://docs.nvidia.com/cuda/eula/index.html). Experimental build links static `cudart`. Review redistributables and license compatibility before any distribution; do not bundle SDK or driver |
 
 Research and rendering dependencies remain outside the CPU VST3 binary. The local evaluation ZIP does not replace a full corresponding source archive. This technical inventory is not legal advice.
+
+## Akai local evaluation
+
+Mikkonen, Wright, Moliner and Valimaki released the [Magnetic Tape Recorder Dataset v1.1.0](https://zenodo.org/records/8085482) under CC BY 4.0. The underlying [SignalTrain LA2A v1.1](https://zenodo.org/records/3824876) record by Colburn and Hawley also lists CC BY 4.0 and describes generated, licensed and author-owned sources. The Maxell and Scotch experiments use excerpts from the official archive, kept in the maintainer's local cache. Clip-level attribution and original recording identities are unresolved. Do not distribute the new Akai packs or evaluation ZIP pending that review. No archive, physical recording, pilot channel, third-party checkpoint or training environment is bundled. The MIT notice covers reference code. It does not establish a license for external checkpoints.

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "id": "nt1-hq-akai-192000-7.5",
+  "family": "akai-4000d",
+  "tape": "Maxell",
+  "ips": 7.5,
+  "rate": 192000,
+  "quality": "HQ",
+  "hidden": 32,
+  "source": "https://doi.org/10.5281/zenodo.8085482",
+  "source_rate": 44100,
+  "prefix_sha256": "484ce9165c88ea80256caae26fcec8612b7b85e0520f3ff4451049f97511b096",
+  "profile": "Akai 4000D Maxell 7.5 IPS",
+  "normalization": "none",
+  "checkpoint_sha256": "61fad618670e1760b0c3a13db680631c5062bd4f6ebc51ee9dbb147f91bd7561",
+  "training": {
+    "context": 512,
+    "name": "maxell-192000-32-mae-4000-41-transfer",
+    "hidden": 32,
+    "objective": "mae",
+    "steps": 4000,
+    "params": 3393,
+    "validation": {
+      "mse": 1.5199012523225974e-05,
+      "mae": 0.002696443349123001,
+      "esr": 0.031167078763246536,
+      "stft": 0.5496156215667725,
+      "sc": 0.13939975202083588,
+      "combined": 0.042159389704465866
+    },
+    "step": 4000,
+    "seed": 41,
+    "batch_size": 48,
+    "initial": "192000-7.5-32-mae-4000.pt",
+    "device": "cuda",
+    "elapsed": 12.91656359999979,
+    "config": {
+      "data": {
+        "train": "ba8a94ce11254c404cd5fff9eaedbbd9c5d24198aa441f854f37bf63f0ba9e3f",
+        "val": "e63c49952c988cd9de1ef2e80e330ac7c2c80ee04460543f160d4b1c269de1da"
+      },
+      "initial_sha256": "a552c37f57874c1fdae7ef671bf693f08866f26bf7528acf3d3ff92a6e25301a",
+      "context": 512,
+      "seed": 41,
+      "batch_size": 48,
+      "steps": 4000,
+      "hidden": 32,
+      "objective": "mae"
+    },
+    "checkpoint_sha256": "61fad618670e1760b0c3a13db680631c5062bd4f6ebc51ee9dbb147f91bd7561"
+  },
+  "test": {
+    "mse": 6.228831625776365e-05,
+    "mae": 0.004998521879315376,
+    "esr": 0.020174665376544,
+    "stft": 0.7209491729736328,
+    "sc": 0.13865573704242706,
+    "combined": 0.034593649208545685,
+    "gain_db": -0.9590362310409546,
+    "peak_mae": 0.019872048869729042,
+    "transient_mae": 0.011525049805641174,
+    "level_gain_db": [
+      -1.8199992179870605,
+      -0.7871806621551514,
+      -0.9642301797866821
+    ]
+  },
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "49aee595af9ce42291d4f791adb3937c7f79ab73a30481782cfff2d556e6ee9c",
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "run": "maxell-192000-32-mae-4000-41-transfer",
+  "license": "Local evaluation - rights review pending",
+  "vector_sha256": "03dd6a1c8958802cbec35905d2938c736794cf154944bcf40734bae64c2702ca"
+}

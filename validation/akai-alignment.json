@@ -1,0 +1,101 @@
+{
+  "train": {
+    "start": 0,
+    "frames": 1984059,
+    "input_sha256": "e7d93f1766ae8a9d4b756884e1a913e3b229c42a21546d6f60b44871a756c2fe",
+    "aligned_sha256": "fdc032ff9b6aff4a81d5b6d7241f79f215b3eff125f61b4be328f31ba1ebc85a",
+    "peak": [
+      0.2897723913192749,
+      0.4293249547481537
+    ],
+    "dc": [
+      4.1780543824643246e-07,
+      5.513534233614337e-07
+    ],
+    "lag": [
+      7062,
+      7077
+    ],
+    "max_jump": 2,
+    "before": {
+      "lag_range": [
+        0,
+        15
+      ],
+      "median_correlation": -0.04766314598032521
+    },
+    "after": {
+      "lag_range": [
+        -10,
+        0
+      ],
+      "median_correlation": 0.8874645135727672
+    }
+  },
+  "val": {
+    "start": 480,
+    "frames": 1984059,
+    "input_sha256": "b34e73ab71b2219fb30a066a03f396ec9c548db082189e0ad3ce67ad5597504b",
+    "aligned_sha256": "6fe87fec1d80134752e9fa8cc8faa15eef7252bc6ab24897443ff4deb729a247",
+    "peak": [
+      0.29040324687957764,
+      0.31605398654937744
+    ],
+    "dc": [
+      -1.1284475931461202e-07,
+      -3.6327423913462553e-07
+    ],
+    "lag": [
+      7066,
+      7082
+    ],
+    "max_jump": 3,
+    "before": {
+      "lag_range": [
+        5,
+        19
+      ],
+      "median_correlation": 0.6804648008112626
+    },
+    "after": {
+      "lag_range": [
+        -14,
+        -1
+      ],
+      "median_correlation": 0.9082047536878457
+    }
+  },
+  "test": {
+    "start": 120,
+    "frames": 1984059,
+    "input_sha256": "a8d045f937b949ca15c04740748e10bb95ba34a5c835a2f24f9eb89e65f5183a",
+    "aligned_sha256": "cebb787d986e386443fe893c4bcd228c561406107f4c3b356286d1e46bc3291a",
+    "peak": [
+      0.29714035987854004,
+      0.3318089246749878
+    ],
+    "dc": [
+      -1.4661339946542284e-06,
+      -1.8596081190480618e-06
+    ],
+    "lag": [
+      7053,
+      7074
+    ],
+    "max_jump": 2,
+    "before": {
+      "lag_range": [
+        -11,
+        9
+      ],
+      "median_correlation": 0.8765400198805566
+    },
+    "after": {
+      "lag_range": [
+        -19,
+        -2
+      ],
+      "median_correlation": 0.9188950610367661
+    }
+  }
+}

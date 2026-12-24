@@ -1,6 +1,6 @@
-Borato NT-1 0.1.0
+Borato NT-1 0.2.0
 
-Original C++ and Python code and the six locally trained NT-1 weight packs
+Original C++ and Python code and the twelve CHOWTape-derived NT-1 weight packs
 are offered under AGPL-3.0-only. See LICENSE. This notice does not grant
 rights in third-party recordings, trademarks, fonts, drivers or SDKs.
 
@@ -21,6 +21,11 @@ Upstream code MIT notice in docs/neural-tape-MIT.txt.
 Magnetic Tape Recorder Dataset, https://doi.org/10.5281/zenodo.8085482
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Local research uses time-aligned excerpts, subset selection and segmentation.
+New Maxell and Scotch packs use 44.1 kHz pilot alignment, segmentation, resampling
+and local training from scratch or fine-tuning. Underlying SignalTrain LA2A
+data by Benjamin Colburn and Scott Hawley, CC BY 4.0.
+https://doi.org/10.5281/zenodo.3824876
+Akai packs are for local evaluation pending source-level rights review.
 No downloaded WAV or upstream trained checkpoint is bundled in the plugin.
 
 Synthetic teaching system

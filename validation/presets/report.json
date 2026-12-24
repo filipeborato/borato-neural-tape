@@ -7,7 +7,7 @@
       "parameters": {
         "input_db": 0.5,
         "drive_db": 1.5,
-        "bias": 0.68,
+        "bias": 0.32,
         "mix": 1.0,
         "output_db": 1.45,
         "wow": 0.0,
@@ -153,7 +153,7 @@
       "parameters": {
         "input_db": 2.8,
         "drive_db": 6.2,
-        "bias": 0.52,
+        "bias": 0.48,
         "mix": 0.88,
         "output_db": -0.03,
         "wow": 0.0,
@@ -301,7 +301,7 @@
       "parameters": {
         "input_db": 2.0,
         "drive_db": 4.8,
-        "bias": 0.4,
+        "bias": 0.6,
         "mix": 1.0,
         "output_db": -0.22,
         "wow": 0.14,
@@ -450,7 +450,7 @@
       "parameters": {
         "input_db": 4.5,
         "drive_db": 9.5,
-        "bias": 0.55,
+        "bias": 0.45,
         "mix": 1.0,
         "output_db": -0.73,
         "wow": 0.08,
@@ -599,7 +599,7 @@
       "parameters": {
         "input_db": 1.5,
         "drive_db": 3.2,
-        "bias": 0.74,
+        "bias": 0.26,
         "mix": 1.0,
         "output_db": 0.7,
         "wow": 0.0,
@@ -746,7 +746,7 @@
       "parameters": {
         "input_db": 1.5,
         "drive_db": 7.0,
-        "bias": 0.3,
+        "bias": 0.7,
         "mix": 1.0,
         "output_db": 0.42,
         "wow": 0.46,
@@ -895,7 +895,7 @@
       "parameters": {
         "input_db": 0.8,
         "drive_db": 3.2,
-        "bias": 0.44,
+        "bias": 0.56,
         "mix": 1.0,
         "output_db": 0.8,
         "wow": 0.48,
@@ -1044,7 +1044,7 @@
       "parameters": {
         "input_db": 3.2,
         "drive_db": 9.0,
-        "bias": 0.22,
+        "bias": 0.78,
         "mix": 1.0,
         "output_db": -0.7,
         "wow": 0.72,
@@ -1193,7 +1193,7 @@
       "parameters": {
         "input_db": 5.5,
         "drive_db": 10.5,
-        "bias": 0.58,
+        "bias": 0.42,
         "mix": 0.42,
         "output_db": 0.18,
         "wow": 0.0,

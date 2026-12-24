@@ -45,6 +45,7 @@ void PanelButtons::select(const char* id, float value)
 bool PanelButtons::refresh()
 {
     const auto backend = status.effective.load();
+    const bool akai = preferences.family == Family::akai;
     gpu.setEnabled(status.gpuCompiled && backend != Backend::unavailable);
     const bool on = params.getRawParameterValue(param::bypass)->load() < .5f;
     const bool ips = params.getRawParameterValue(param::speed)->load() > .5f;
@@ -52,6 +53,8 @@ bool PanelButtons::refresh()
     cpu.setToggleState(backend == Backend::cpu, dontSendNotification);
     gpu.setToggleState(backend == Backend::gpu, dontSendNotification);
     power.setToggleState(on, dontSendNotification);
+    slow.setTooltip(akai ? "Scotch 3.75 IPS" : "3.75 IPS");
+    fast.setTooltip(akai ? "Maxell 7.5 IPS" : "7.5 IPS");
     slow.setToggleState(!ips, dontSendNotification);
     fast.setToggleState(ips, dontSendNotification);
     standard.setToggleState(!hq, dontSendNotification);
@@ -65,9 +68,9 @@ void PanelButtons::diagnostics()
     cpu.setTooltip(status.effective == Backend::unavailable
                        ? String("Unsupported sample rate. Dry audio.")
                        : String(status.hq ? "NT-1 HQ GRU32 2x / " : "NT-1 STD GRU16 / ") +
-                             String(status.rate.load()) + " Hz / PDC " +
-                             String(status.latency.load()) + " / CUDA jobs " + String(status.gpuJobs.load()) +
-                             " / late " + String(status.underruns.load()));
+                             String(status.rate.load()) + " Hz / PDC " + String(status.latency.load()) +
+                             " / CUDA jobs " + String(status.gpuJobs.load()) + " / late " +
+                             String(status.underruns.load()));
     if (!status.gpuCompiled)
         gpu.setTooltip("CPU build");
     else if (status.effective == Backend::unavailable)
@@ -83,6 +86,7 @@ void PanelButtons::diagnostics()
     else if (status.effective != Backend::gpu)
         gpu.setTooltip("CUDA ready. CPU until live CUDA audio arrives. Offline uses CPU.");
     else
-        gpu.setTooltip("CUDA " + String(status.activeDevice.load()) + " + CPU safety path");
+        gpu.setTooltip("CUDA " + String(status.activeDevice.load()) +
+                       " active. CPU takes over late batches.");
 }
 } // namespace nt1

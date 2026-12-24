@@ -1,10 +1,18 @@
 # NT-1 Local Validation Results
 
+## 0.2.0 local evaluation
+
+The [matrix](../validation/model-matrix.csv) records all 24 packs. The [physical comparison](neural-models.md) and [switching benchmark](realtime-safety.md) use different tests. All 24 pack vectors passed the 5e-5 threshold with maximum error 7.90e-6. The CPU VST3 matched the saved 0.1.0 binary sample-for-sample at center Bias, both speeds, both quality tiers and all three host rates. The 48 kHz REAPER 7.86 CPU Akai project was loaded from a v5 fixture, saved, reopened and rendered. Its output differed from the separate Pedalboard instance by at most 5.96e-8. A separate scripted session clicked the LED menu while an isolated REAPER instance looped audio with its master send off. The project saved before the click held `virtual-tape` and the one saved after held `akai-4000d`, with playback uninterrupted. This is automated state and render verification. Human audition remains open.
+
+Click the LED above IPS. Compare [CHOWTape](../validation/standalone@1x.png) and [Akai](../validation/akai@1x.png). Local loudness-matched WAVs are under build/v02/listening. [Preset results](../validation/family-presets.json) list the level match for each preset on both models. Evaluate fidelity to aligned captures, blind discrimination and preference separately. No perceptual results have been collected.
+
+## 0.1.0 historical baseline
+
 CMake tests passed on both Windows x64 builds (`build/cpu` 2/2, `build` CUDA 4/4) on Windows 11 Pro, Ryzen 7 5700X, RTX 4060 8 GB, driver 621.14. Linux and macOS remain untested. See [presets.md](presets.md) for the preset validation harness and HQ anti-aliasing / loudness metrics.
 
 ## Audio
 
-In the baseline [REAPER 7.86 log](../validation/reaper.txt), NT-1 appeared at index 0 with 11 JUCE parameters, rendering [reaper.wav](../validation/audio/reaper.wav) (480,000 stereo frames at 48 kHz, Mix 1, CPU, 7.5 IPS, PDC 0 on CPU / 1,408 on CUDA) with max difference `5.96 × 10⁻⁸` against Pedalboard and peak `0.4291`. (Current local REAPER CLI runs are blocked by a pre-existing global `Borato NT-1.vst3` copy in `Common Files\VST3`; see [presets.md](presets.md).)
+In the baseline [REAPER 7.86 log](../validation/reaper.txt), NT-1 appeared at index 0 with 11 JUCE parameters, rendering [reaper.wav](../validation/audio/reaper.wav) (480,000 stereo frames at 48 kHz, Mix 1, CPU, 7.5 IPS, PDC 0 on CPU / 1,408 on CUDA) with max difference `5.96 × 10⁻⁸` against Pedalboard and peak `0.4291`. The 0.2.0 runs use an isolated configuration and check the loaded VST3 path.
 
 The [test program](../validation/audio/dry.wav) combines sine ramp, logarithmic sweep, pink noise, synth/bass/percussion phrase, and synthesized hits. Reference pairs [source.wav](../validation/audio/source.wav), [teacher.wav](../validation/audio/teacher.wav), and [prediction.wav](../validation/audio/prediction.wav) use the same post-generation scaling.
 
@@ -24,7 +32,7 @@ Raw data in [metrics.json](../validation/audio/metrics.json). THD measures harmo
 ## Performance
 
 - [CPU-only](../validation/cpu-only.csv), [CPU inside CUDA build](../validation/cpu.csv), and [real-time callback review](realtime-safety.md).
-- [Parity of all 12 shipped models](../validation/shipped.csv) within `5 × 10⁻⁵` of PyTorch (`GRU16` STD and `GRU32` HQ). [Candidates](../validation/neural.csv) and [loss probes](../validation/loss-probes.csv).
+- [Parity of all 24 shipped models](../validation/shipped.csv) within `5 × 10⁻⁵` of PyTorch (`GRU16` STD and `GRU32` HQ). [Candidates](../validation/neural.csv) and [loss probes](../validation/loss-probes.csv).
 - `/arch:AVX2` ([avx2.csv](../validation/avx2.csv)) showed no consistent advantage over standard x64 SSE2 on 256 stereo samples.
 - [GPU execution and limits](gpu-backends.md). Measured impulse delay matches reported PDC.
 

@@ -1,7 +1,10 @@
 -- Verify restored Warm Reel parameters inside a freshly launched REAPER instance.
 local root = os.getenv("NT1_TEST_ROOT")
 if not root or reaper.CountTracks(0) == 0 then return end
-local log = assert(io.open(root .. "/validation/reaper_presets_restore.txt", "w"))
+local _, path = reaper.EnumProjects(-1, "")
+local akai = path:match("akai_input.RPP$") ~= nil
+local output = akai and "akai_restored" or "warm_restored"
+local log = assert(io.open(root .. (akai and "/build/host/akai.txt" or "/validation/reaper_presets_restore.txt"), "w"))
 local function write(line) log:write(line .. "\n") log:flush() end
 
 local track = reaper.GetTrack(0, 0)
@@ -17,7 +20,7 @@ for i = 0, count - 1 do
     local val = reaper.TrackFX_GetParamNormalized(track, fx, i)
     write(string.format("%d %s %.6f", i, label, val))
 end
-reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", "warm_restored", true)
-reaper.Main_SaveProjectEx(0, root .. "/build/host/preset_warm_restored.RPP", 8)
+reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", output, true)
+reaper.Main_SaveProjectEx(0, root .. "/build/host/preset_" .. output .. ".RPP", 8)
 log:close()
 reaper.Main_OnCommand(40004, 0)

@@ -1,6 +1,7 @@
 #pragma once
 #include "../Parameters/Controls.h"
 #include "../Neural/GpuPipeline.h"
+#include "../Neural/AkaiBias.h"
 #include "../Neural/BiasResponse.h"
 #include "TapeNoise.h"
 #include "TapeTransport.h"
@@ -21,22 +22,26 @@ public:
 private:
     void update(Controls, bool initialise) noexcept;
     Controls next() noexcept;
-    void processStd(juce::AudioBuffer<float>&, bool offline) noexcept;
-    void processHq(juce::AudioBuffer<float>&, bool offline) noexcept;
+    void render(juce::AudioBuffer<float>&, bool offline) noexcept;
+    void predict(Frame&, int channels) noexcept;
+    void select(bool initialise) noexcept;
 
     Telemetry& meters;
     Preferences& preferences;
     CpuNeuralBackend cpu;
     std::unique_ptr<GpuPipeline> gpu;
     BiasResponse bias, biasHq;
+    AkaiBias akaiBias, akaiBiasHq;
     TapeTransport transport;
     TapeNoise noise;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler, dryOversampler;
     juce::AudioBuffer<float> osInputBuffer, osDryBuffer;
     std::vector<Frame> frameRing;
+    juce::LinearSmoothedValue<float> familyMix;
     juce::LinearSmoothedValue<float> smoothing[std::size(bindings)];
     float input[2]{}, output[2]{}, coefficient = 0;
     int rate = 0, maxBlockSize = 0;
-    bool activeHq = false;
+    int warmup = 0;
+    bool activeHq = false, wantAkai = false, firstBlock = true;
 };
 } // namespace nt1

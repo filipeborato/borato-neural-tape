@@ -1,0 +1,2 @@
+seconds,instances,cuda_batches,late_batches,max_error
+600,8,1799782,106,3.78117e-07

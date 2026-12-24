@@ -19,5 +19,11 @@
   "license": "AGPL-3.0-only",
   "source": "ML/teacher.py",
   "teacher_sha256": "74a566d37e38665dcc5a6d8c7d7ad35a2f297cf13793aecd69e8e656d23720f2",
-  "run": "44100-3.75-16-mae-3000"
+  "run": "44100-3.75-16-mae-3000",
+  "family": "virtual-tape",
+  "tape": "CHOWTape",
+  "ips": 3.75,
+  "quality": "STD",
+  "source_rate": 44100,
+  "vector_sha256": "824776a1b6bf4f0dd158e9ec6bbd8eda1e902a3ae959fc1ac511f2cac521f34d"
 }
