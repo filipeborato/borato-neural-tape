@@ -18,4 +18,5 @@ jobs:
       - run: python -m pip install numpy==2.2.6 scipy==1.15.3 soundfile==0.13.1 Pillow==12.2.0 pedalboard==0.9.17
       - run: python Tests/test_alignment.py
       - run: python Tests/test_controls.py --build build/ci
+      - run: python Tests/preset_harness.py --cpu-build build/ci --no-audio
       - run: python tools/validate_ui_assets.py --standalone

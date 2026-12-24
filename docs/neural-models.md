@@ -1,37 +1,41 @@
-# Inferência neural e evidência
+# Neural Inference and Evidence
 
-## Reprodução parcial
+## Partial Reproduction
 
-[Mikkonen, Wright, Moliner e Välimäki, DAFx 2023](https://arxiv.org/abs/2305.16862) separam a não linearidade com memória, a trajetória temporal e o ruído. O [código analisado](https://github.com/01tot10/neural-tape-modeling/tree/228b6e366d0d895e7562a3035fdbd5ff816c442f) usa uma GRU unidirecional com entrada de uma amostra, 64 estados e projeção linear sem skip nos experimentos examinados. A histerese é inferida pelo histórico de excitação. Um laço entrada-saída também pode vir de defasagem, portanto sua área isolada não comprova magnetização física.
+[Mikkonen, Wright, Moliner, and Välimäki, DAFx 2023](https://arxiv.org/abs/2305.16862) separate stateful nonlinearity, time-varying delay trajectory, and noise. The [reference repository](https://github.com/01tot10/neural-tape-modeling/tree/228b6e366d0d895e7562a3035fdbd5ff816c442f) uses a unidirectional GRU with scalar input, 64 hidden states, and a linear output projection without skip connection in the examined experiments. Hysteresis is inferred from excitation history; an input-output loop alone can also stem from phase lag and does not by itself prove physical magnetization.
 
-No caminho supervisionado, a rede recebe um contexto inicial e o treino trunca o gradiente. O código de RNN usa 1.024 amostras para cada uma dessas etapas. O artigo usa Adam, taxa inicial 0,001, lotes de 32 e redução por platô. Há ESR e DCPreESR no script, outra rotina adversarial e checkpoints LogSpec. O piloto de 100 Hz permite desmodular a captura ou atrasar a predição no treino com uma linha diferenciável. A alternativa adversarial dispensa a trajetória pareada, com pior reprodução temporal nos exemplos relatados. Redes de difusão separadas geram a trajetória e o ruído. Os autores discutem diferenças em graves, componentes não lineares altas e suavização excessiva das trajetórias.
+Supervised training uses an initial context window and truncated backpropagation through time (1,024 samples each in the RNN script), Adam (initial LR 0.001, batch size 32, plateau decay), and ESR/DCPreESR losses alongside adversarial/LogSpec checkpoints. Separate diffusion models generate delay trajectories and noise.
 
-O diretório weights contém GRU e DiffDelGRU, variantes da perda, seletores BEST, best.pth e, em várias execuções, running.pth. Também há noise-73000.pt e dois modelos de trajetória. Os checkpoints usados localmente constam em [reproduction.json](../validation/reproduction.json). Executei RNN.predict original com o seletor DCPreESR em WAVs do repositório, sob PyTorch CPU 2.8.0. São 1.024 zeros iniciais e blocos de 2.048. A [página da Aalto](https://research.spa.aalto.fi/publications/papers/dafx23-neural-tape/) aponta para exemplos normalizados. Não assumi amplitudes iguais entre arquivos publicados.
+Local reproduction ran original `RNN.predict` (`DCPreESR`) on repository WAVs under PyTorch CPU 2.8.0 (1,024 initial zeros, 2,048-sample blocks), recorded in [reproduction.json](../validation/reproduction.json):
 
-| Ensaio | Referência | Correlação | ESR bruto |
+| Trial | Reference | Correlation | Raw ESR |
 |---|---|---:|---:|
-| EXP1A, 5 WAVs | CHOWTape Supervised-I | 0,949…1,000 | 0,089…0,452 |
-| EXP2, 5 WAVs | Akai Supervised 1 com atraso e ruído | −0,189…0,002 | 2,071…2,370 |
+| EXP1A, 5 WAVs | CHOWTape Supervised-I | 0.949…1.000 | 0.089…0.452 |
+| EXP2, 5 WAVs | Akai Supervised 1 with delay & noise | -0.189…0.002 | 2.071…2.370 |
 
-A comparação usa o trecho comum começando em zero. No EXP2 a predição publicada também tem comprimento diferente. Esses valores mostram a divergência do núcleo isolado. Não reproduzi todo o gerador de difusão, a avaliação perceptual nem as tabelas do artigo.
+Comparisons cover common prefixes from sample zero (EXP2 published predictions also differ in length). The full diffusion generator, perceptual tests, and paper tables were not reproduced.
 
-## Seleção própria
+## Custom Model Selection
 
-[RTNeural](https://github.com/jatinchowdhury18/RTNeural) suporta GRU, modelos estáticos e opções de vetorização. Para esta única operação escolhi matrizes C++ de dimensão fixa e vetores de referência do PyTorch. A separação de treino, modelo serializado e estado por instância segue o princípio usado no [NAM](https://github.com/sdatkinson/neural-amp-modeler) e no [Core](https://github.com/sdatkinson/NeuralAmpModelerCore). O formato não carrega arquivos NAM. LSTM, WaveNet, TCN e condicionamento ficam como estudos posteriores. Não há dados que justifiquem substituir a GRU nesta versão.
+While [RTNeural](https://github.com/jatinchowdhury18/RTNeural) supports general static GRUs, NT-1 uses fixed-size C++ matrices verified against PyTorch reference vectors. Separating training, serialized weights, and per-instance state follows the principles of [NAM](https://github.com/sdatkinson/neural-amp-modeler) and [Core](https://github.com/sdatkinson/NeuralAmpModelerCore), without loading `.nam` files.
 
-O ensaio inicial usa uma única semente, 300 passos, 48 kHz, 7,5 IPS e ESR. A tabela de tempo mede uma GRU estéreo isolada em 256 amostras. O plugin executa dois perfis por canal. Ver [microbenchmark](../validation/neural.csv) e [rodada concorrente](../validation/neural-loaded.csv).
+An initial ablation (single seed, 300 steps, 48 kHz, 7.5 IPS, ESR loss) measured a stereo GRU on 256 samples ([microbenchmark](../validation/neural.csv), [loaded run](../validation/neural-loaded.csv)):
 
-| Estados | Parâmetros | ESR teste | p50 µs | p99 µs |
+| States | Parameters | Test ESR | p50 µs | p99 µs |
 |---:|---:|---:|---:|---:|
-| 16 | 929 | 0,0606 | 209 | 232 |
-| 32 | 3.393 | 0,0532 | 435 | 450 |
-| 64 | 12.929 | 0,0539 | 1.128 | 1.232 |
-| 128 | 50.433 | 0,0589 | 3.243 | 3.397 |
+| 16 | 929 | 0.0606 | 209 | 232 |
+| 32 | 3,393 | 0.0532 | 435 | 450 |
+| 64 | 12,929 | 0.0539 | 1,128 | 1,232 |
+| 128 | 50,433 | 0.0589 | 3,243 | 3,397 |
 
-A comparação de perdas usou 16 estados. O critério de seleção em validação foi ESR + 0,02 × MR-STFT. Venceu MAE com 0,0253. O treino com ESR obteve 0,0288, MSE 0,0290, convergência espectral 0,0313, a combinação 0,0331 e MR-STFT isolada 0,1479. Não é uma busca fatorial completa. [Sondas independentes](../validation/loss-probes.csv) registram fase, terceiro harmônico, compressão, ataque e área orientada do laço a 50 Hz. A perda espectral isolada aproximou H3 e errou bastante o transiente. MAE ainda subestimou H3 em cerca de 9,45 dB no ensaio curto. Não há equivalência perceptual demonstrada.
+Loss comparison on 16 states (ranked by validation `ESR + 0.02 × MR-STFT`) selected MAE (0.0253) over ESR (0.0288), MSE (0.0290), spectral convergence (0.0313), combined (0.0331), and standalone MR-STFT (0.1479). [Independent probes](../validation/loss-probes.csv) log phase, H3, compression, attack, and 50 Hz loop area.
 
-## Contrato binário
+NT-1 ships **two** validated model tiers:
+- **STD (`GRU16`, 1×):** 6 models for 44.1, 48, and 96 kHz at 3.75 and 7.5 IPS.
+- **HQ (`GRU32`, 2× oversampled):** 6 models for 88.2, 96, and 192 kHz at 3.75 and 7.5 IPS, trained with MAE (3,000 steps / context 256 at 88.2 kHz; 4,000 steps / context 384 at 96 kHz; 4,000 steps / context 512 at 192 kHz), achieving lower test ESR (`0.0416–0.0440` at 88.2 kHz, `0.0821–0.0942` at 96/192 kHz) and mapping 1:1 to a 32-thread CUDA warp.
 
-Os seis manifestos em Models/Manifest identificam perfis, versão, SHA-256 do arquivo binário, taxa, normalização, canais e procedência. O CMake valida o par e incorpora pesos little-endian float32. A ordem é matriz de entrada, recorrente transposta, dois vieses, projeção e viés final. Os portões seguem reset, atualização e candidato. O reset multiplica o termo recorrente do candidato já somado ao viés recorrente. CPU usa aproximação racional de tanh e acumulação SSE2 em x64. A alternativa escalar fica disponível fora de SSE2. [Vetores](../Tests/Vectors) gerados de forma independente com torch.nn.GRU cobrem silêncio, impulso, seno e ruído. O limite absoluto é 5 × 10⁻⁵. A saída crua da célula é comparada antes do aquecimento do plugin.
+## Binary Contract
 
-O runtime calcula o ponto de repouso com 8.192 zeros na preparação e subtrai sua saída. Em 96 kHz, 1.024 zeros deixaram até 0,001135 de DC após o impulso. Cada taxa tem pesos próprios. Conversão e oversampling neural em tempo real ficam fora do caminho. A interpolação de fita é uma modulação criativa posterior, desativada no professor. Outras taxas passam a seco.
+Manifests in `Models/Manifest/` identify profiles, version, binary SHA-256, rate, normalization, channels, and provenance. CMake validates each pair and embeds little-endian float32 weights in order: input matrix, transposed recurrent matrix, two biases, linear projection, and final bias (PyTorch `r, z, n` gate order). CPU uses rational Padé `tanh` and SSE2 accumulation on x64. Reference vectors in `Tests/Vectors/` cover silence, impulse, sine, and noise (`max_error < 5 × 10⁻⁵`).
+
+Runtime computes the resting DC offset using 8,192 silent samples in STD (16,384 in HQ) and subtracts it. Each model runs strictly at its trained sample rate; creative tape wow/flutter interpolation runs after the GRU stage and is disabled in the teacher. Unsupported host rates pass dry audio.

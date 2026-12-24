@@ -7,14 +7,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from teacher import RATES, SPEEDS, HASH
+from teacher import RATES, HQ_RATES, SPEEDS, HASH
 from train import TapeGRU, RUNS
 
 CHECK = Path("build/vectors")
 
 
 @torch.no_grad()
-def export(name, publish=False):
+def export(name, publish=False, hq=False):
     profile, width, loss, steps = name.rsplit("-",3)
     rate, ips = profile.split("-")
     hidden = int(width)
@@ -25,7 +25,7 @@ def export(name, publish=False):
             state["gru.bias_ih_l0"],state["gru.bias_hh_l0"],state["linear.weight"],state["linear.bias"]]
     flat = torch.cat([p.reshape(-1) for p in data]).numpy().astype("<f4")
     assert np.isfinite(flat).all() and len(flat) == 3*hidden**2 + 10*hidden + 1
-    ident = f"nt1-{rate}-{ips}"
+    ident = f"nt1-hq-{rate}-{ips}" if hq else f"nt1-{rate}-{ips}"
     raw = flat.tobytes()
     (CHECK / (name+".bin")).write_bytes(raw)
     x = torch.randn(4,2048,generator=torch.Generator().manual_seed(123))*.4
@@ -41,7 +41,8 @@ def export(name, publish=False):
                     layout="f32le ih hh.T bias_ih bias_hh linear bias / rzn",
                     sha256=hashlib.sha256(raw).hexdigest(),rate=int(rate),input_channels=1,
                     output_channels=1,recurrent_state="per-channel",conditioned=[],
-                    profile=f"CHOWTape 2.11.4 {ips} IPS",capabilities=["causal","dual-mono"],
+                    profile=f"CHOWTape 2.11.4 {ips} IPS" + (" (HQ 2x)" if hq else ""),
+                    capabilities=["causal","dual-mono"],
                     normalization="none",license="AGPL-3.0-only",source="ML/teacher.py",
                     teacher_sha256=HASH,run=name)
         Path(f"Models/Weights/{ident}.bin").write_bytes(raw)
@@ -50,7 +51,8 @@ def export(name, publish=False):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("--publish",action="store_true",help="package the selected six NT-1 models")
+    cli.add_argument("--publish",action="store_true",help="package the selected six NT-1 STD models")
+    cli.add_argument("--publish-hq",action="store_true",help="package the selected six NT-1 HQ GRU32 models")
     args = cli.parse_args()
     torch.set_num_threads(1)
     CHECK.mkdir(exist_ok=True)
@@ -61,3 +63,8 @@ if __name__ == "__main__":
             for ips in SPEEDS:
                 steps = 4000 if rate == 96000 else 3000
                 export(f"{rate}-{ips}-16-mae-{steps}",True)
+    if args.publish_hq:
+        for rate in HQ_RATES:
+            for ips in SPEEDS:
+                steps = 4000 if rate >= 96000 else 3000
+                export(f"{rate}-{ips}-32-mae-{steps}",True,hq=True)

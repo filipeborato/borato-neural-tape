@@ -5,8 +5,7 @@ namespace nt1
 {
 struct Capabilities
 {
-    bool validRate, tapeSpeed, bias;
-    static constexpr bool hq = false;
+    bool validRate, tapeSpeed, bias, hq;
 };
 
 struct INeuralBackend

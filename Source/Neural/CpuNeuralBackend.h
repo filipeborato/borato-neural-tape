@@ -5,7 +5,9 @@
 namespace nt1
 {
 inline constexpr int width = 16;
+inline constexpr int hqWidth = 32;
 using Model = Weights<width>;
+using HqModel = Weights<hqWidth>;
 
 class CpuNeuralBackend final : public INeuralBackend
 {
@@ -13,20 +15,22 @@ public:
     void prepare(int sampleRate) override;
     void reset() noexcept override;
     float process(int channel, float input, float speed) noexcept override;
+    float processHq(int channel, float input, float speed) noexcept;
     int getLatencySamples() const noexcept override { return 0; }
-    Capabilities getCapabilities() const noexcept override { return {ready, ready, ready}; }
+    Capabilities getCapabilities() const noexcept override { return {ready, ready, ready, hqReady}; }
     Backend getStatus() const noexcept override { return ready ? Backend::cpu : Backend::unavailable; }
 
 private:
     friend class GpuPipeline;
-    struct Profile
+    template <int N> struct Profile
     {
-        Model weights{};
-        Gru<width> channel[2], silent;
+        Weights<N> weights{};
+        Gru<N> channel[2], silent;
         float offset = 0;
         float run(int ch, float x) noexcept { return channel[ch].process(weights, x) - offset; }
     };
-    Profile slow, fast;
-    bool ready = false;
+    Profile<width> slow, fast;
+    Profile<hqWidth> slowHq, fastHq;
+    bool ready = false, hqReady = false;
 };
 } // namespace nt1

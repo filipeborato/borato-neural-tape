@@ -72,10 +72,10 @@ int main(int argc, char** argv)
             continue;
         name.replace_extension();
         const auto s = name.filename().string();
-        const bool ok = s.find("-128-") != s.npos  ? check<128>(name, out)
-                        : s.find("-64-") != s.npos ? check<64>(name, out)
-                        : s.find("-32-") != s.npos ? check<32>(name, out)
-                                                   : check<16>(name, out);
+        const bool ok = s.find("-128-") != s.npos                                  ? check<128>(name, out)
+                        : s.find("-64-") != s.npos                                 ? check<64>(name, out)
+                        : (s.find("-32-") != s.npos || s.find("nt1-hq-") != s.npos) ? check<32>(name, out)
+                                                                                   : check<16>(name, out);
         if (!ok)
             return 1;
         ++count;

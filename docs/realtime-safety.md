@@ -1,31 +1,31 @@
-# Revisão de tempo real
+# Real-Time Safety Review
 
-## 1. Veredito geral
+## 1. Overall Verdict
 
-Aceitável para avaliação controlada na CPU. A GPU permanece experimental. A evidência é de execuções curtas no Windows 11 Pro, Ryzen 7 5700X e RTX 4060. Não há certificação para produção ao vivo.
+Acceptable for controlled evaluation on CPU. GPU execution remains experimental. Evidence comes from short runs on Windows 11 Pro, Ryzen 7 5700X, and RTX 4060. Not certified for live production use.
 
-## 2. Problemas críticos
+## 2. Critical Issues
 
-O atraso fixo original do protótipo CUDA foi insuficiente para blocos de 1.024. A correção dimensiona a fila na preparação, mantém margem de três tarefas e escolhe CPU alinhada em resultados tardios. Nenhuma espera do driver acontece em processBlock. A consulta de kernel tem prazo de 500 ms no worker. Não há garantia de limite rígido para cópias síncronas, liberação de recursos ou destruição do worker se o driver travar. A preparação e a destruição pertencem ao ciclo de vida externo ao callback.
+The original fixed delay in the CUDA prototype was insufficient for 1,024-sample blocks. The fix sizes the queue in `prepare`, reserves a 3-job margin, and falls back to aligned CPU predictions for late batches. No driver waits occur inside `processBlock`. Kernel queries have a 500 ms worker timeout. There is no hard real-time bound on synchronous copies, resource teardown, or worker destruction if the driver stalls; preparation and destruction belong to the non-audio lifecycle.
 
-## 3. Problemas importantes
+## 3. Important Issues
 
-O aquecimento foi aumentado de 1.024 para 8.192 amostras após identificar offset residual em 96 kHz. Com entrada extrema, a excitação é limitada a ±2 na via neural. A mistura e o ganho de saída podem ultrapassar 0 dBFS. Não há limiter de saída. Monitorar com margem. O teste de folds de terceiro harmônico ainda mostra aliasing. A GRU não recebe oversampling adicional.
+Warm-up silence was increased from 1,024 to 8,192 samples (16,384 in HQ) after observing residual DC offset at 96 kHz. With extreme inputs, neural excitation is clamped to ±2. Wet/dry mixing and output gain can exceed 0 dBFS; there is no output limiter, so monitor with headroom. STD mode (`1×`) shows folded third-harmonic aliasing on high-frequency tones; HQ mode (`2×` polyphase IIR oversampling + `GRU32`) reduces audible-band folded H3 by ~79–81 dB at the expense of higher CPU load (especially at 96 kHz host rate with small buffers).
 
-## 4. Hipóteses a validar
+## 4. Hypotheses to Validate
 
-A medição não cobre pausas longas do agendador, DPCs, carga de uma sessão de mixagem, interrupções do driver, todos os hosts ou escuta cega. A ausência de locks e alocações explícitas no loop foi revista no código. Não foi usado rastreador de heap, ASan ou TSan. A estabilidade acústica além da faixa treinada requer audição. Uma automação de host muda os alvos no início de cada callback, por isso a comparação de partições usa parâmetros fixos.
+Benchmarks do not cover prolonged scheduler stalls, DPC spikes, full mixing session loads, audio driver interrupts, all DAWs, or blind listening. Lock-free and allocation-free behavior in `processBlock` was verified by code inspection; no heap tracker, ASan, or TSan was run. Acoustic stability outside trained amplitude bounds requires listening. Host automation updates targets per callback, so partition-invariance checks use fixed parameters.
 
-## 5. Ajustes aplicados
+## 5. Applied Safeguards
 
-Valores dos controles são lidos por ponteiros atômicos. As rampas usam 20 ms. A correção de Bias tem 12 características por canal em memória fixa. O histórico continua ativo na posição central. O atraso da variante CUDA abrange sinal seco, previsão de segurança, correção de Bias e os parâmetros da mesma amostra. A troca de dispositivo acontece no worker. A verificação de erro valida os dois canais antes de aplicar a saída da GPU ao quadro. Não há carregamento de modelos, strings, consulta de arquivo, logging, criação de dispositivo, mutex ou espera explícita no loop de processamento. As camadas gráficas e a descompactação pertencem à GUI. Reset restaura estado de repouso por canal, fase, atraso e sementes. Ruído zero não adiciona energia. As superfícies do modelo e os buffers do worker permanecem privados.
+Control values are read via atomic pointers with 20 ms smoothing ramps. Bias correction uses 12 causal features per channel in fixed memory, and history keeps tracking at the center position. CUDA latency covers dry signal, aligned dry (HQ), safety prediction, Bias correction, and per-sample parameters. Device switching runs on the worker thread. Error checks validate both channels before committing GPU output. No model loading, string allocation, file I/O, logging, device creation, mutexes, or explicit waits occur in the audio loop. GUI assets and decompression live exclusively in the editor. `reset` restores resting GRU state, transport phase, delay lines, and noise seeds. Zero hiss adds no energy.
 
-## 6. Testes
+## 6. Tests
 
-[CPU sem CUDA](../validation/cpu-only.csv) cobre mono e estéreo, uma e duas instâncias em série, três taxas e cinco tamanhos de buffer. São dez blocos de aquecimento e cem medidos por condição. Entre 6.000 chamadas de cadeia medidas houve zero prazos excedidos. O pior bloco ocupou 43,85% da sua janela. A 48 kHz, 256 amostras, estéreo, uma instância, a média foi 411 µs e p99 foi 448 µs para prazo de 5.333 µs. A ocupação é tempo decorrido dividido pelo prazo, não percentual do processador inteiro. Não foi medido dropout da interface de áudio.
+[CPU-only benchmarks](../validation/cpu-only.csv) cover mono and stereo, 1 and 2 serial instances, three sample rates, and five buffer sizes (10 warm-up + 100 measured blocks per condition), with 0 deadline misses across 6,000 callbacks (worst block 43.85% of deadline; 48 kHz, 256 samples, stereo, 1 instance: 411 µs mean, 448 µs p99 for a 5,333 µs deadline).
 
-O executável de teste confere partições variáveis, entrada não finita, canal silencioso, memória entre buffers, reset, impulso, controles nos limites, estado, migração e captura gráfica. O build adicional mede CUDA contra CPU, solicita dispositivo inválido e testa PDC. As saídas de avaliação estão no [relatório](results.md). Repita testes prolongados em máquina com a sessão da DAW antes de definir o orçamento por faixa.
+Test executables verify variable partitioning, non-finite input handling, silent channels, inter-buffer state continuity, reset, impulses, control bounds, XML state migration, preset switching, HQ oversampling, and GUI captures. The CUDA suite verifies GPU-vs-CPU parity, invalid device fallback, and PDC stability. Prolonged tests under real DAW sessions are recommended before fixing track budgets.
 
-## 7. Código revisado
+## 7. Reviewed Code
 
-[Adaptador JUCE](../Source/PluginProcessor.cpp), [cadeia](../Source/DSP/AudioEngine.cpp), [GRU](../Source/Neural/Gru.h), [fila](../Source/Neural/GpuPipeline.cpp), [worker e kernel](../Source/Neural/CudaDevice.cu). A renderização offline usa o indicador isNonRealtime fornecido pelo host. A saída da CPU permanece válida mesmo se o host não o marcar, mas só o caminho offline explícito exclui a variação de arredondamento CUDA.
+[PluginProcessor.cpp](../Source/PluginProcessor.cpp), [AudioEngine.cpp](../Source/DSP/AudioEngine.cpp), [Gru.h](../Source/Neural/Gru.h), [GpuPipeline.cpp](../Source/Neural/GpuPipeline.cpp), and [CudaDevice.cu](../Source/Neural/CudaDevice.cu). Offline rendering uses host `isNonRealtime()`. CPU outputs remain valid even if the host does not flag offline mode, though only explicit offline mode excludes minor CUDA rounding differences.

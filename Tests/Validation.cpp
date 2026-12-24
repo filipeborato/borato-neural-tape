@@ -68,8 +68,12 @@ bool capture()
     if (!click(keys.standard) || !keys.standard.getToggleState() ||
         editor.getComponentAt(keys.high.hit.getCentre()) != &keys.high)
         return false;
-    if (!click(keys.slow) || keys.isFast() || !click(keys.fast) || !keys.isFast() || keys.high.isEnabled() ||
-        !keys.standard.getToggleState() || tape.state.getParameter(param::quality)->isAutomatable())
+    if (!click(keys.slow) || keys.isFast() || !click(keys.fast) || !keys.isFast() || !keys.high.isEnabled() ||
+        !click(keys.high) || !keys.high.getToggleState() || keys.standard.getToggleState() ||
+        tape.state.getRawParameterValue(param::quality)->load() != 1.f ||
+        !click(keys.standard) || !keys.standard.getToggleState() || keys.high.getToggleState() ||
+        tape.state.getRawParameterValue(param::quality)->load() != 0.f ||
+        tape.state.getParameter(param::quality)->isAutomatable())
         return false;
     tape.state.getParameter(param::speed)->setValueNotifyingHost(0.f);
     tape.state.getParameter(param::bypass)->setValueNotifyingHost(1.f);
@@ -105,6 +109,32 @@ bool capture()
     editor.timerCallback();
     if (!save("bypass"))
         return false;
+
+    auto& bar = editor.presetBar;
+    if (editor.getComponentAt(bar.prev.hit.getCentre()) != &bar.prev ||
+        editor.getComponentAt(bar.next.hit.getCentre()) != &bar.next ||
+        editor.getComponentAt(bar.save.hit.getCentre()) != &bar.save ||
+        editor.getComponentAt(bar.nameButton.getBounds().getCentre()) != &bar.nameButton)
+        return false;
+    if (!gesture(editor, bar.next, bar.next.hit.getCentre()))
+        return false;
+    editor.timerCallback();
+    if (bar.nameButton.label != "Studio Master" || bar.nameButton.modified || bar.save.getToggleState())
+        return false;
+    if (!gesture(editor, bar.next, bar.next.hit.getCentre()) ||
+        tape.presets.currentName() != "Analog Glue")
+        return false;
+    if (!gesture(editor, bar.prev, bar.prev.hit.getCentre()) ||
+        tape.presets.currentName() != "Studio Master")
+        return false;
+    editor.sliders[0]->setValue(4.5, sendNotificationSync);
+    editor.timerCallback();
+    if (bar.nameButton.label != "Studio Master *" || !bar.nameButton.modified || !bar.save.getToggleState())
+        return false;
+    // Restore clean bypass/default params for state persistence check below.
+    tape.state.getParameter(param::bypass)->setValueNotifyingHost(1.f);
+    tape.state.getParameter(param::quality)->setValueNotifyingHost(0.f);
+    editor.timerCallback();
     MemoryBlock state;
     tape.getStateInformation(state);
     for (auto rate : {44100., 48000., 96000., 192000.})

@@ -6,7 +6,7 @@ namespace nt1
 struct Controls
 {
     float input = 1, drive = 1, bias = .5f, mix = 0, output = 1;
-    float wow = 0, flutter = 0, hiss = 0, speed = 1, bypass = 1;
+    float wow = 0, flutter = 0, hiss = 0, speed = 1, quality = 0, bypass = 1;
 };
 
 struct Binding
@@ -25,6 +25,7 @@ inline constexpr Binding bindings[]{{"inputDb", &Controls::input, true},
                                     {"flutter", &Controls::flutter},
                                     {"hiss", &Controls::hiss},
                                     {param::speed, &Controls::speed},
+                                    {param::quality, &Controls::quality},
                                     {param::bypass, &Controls::bypass}};
 
 class Parameters

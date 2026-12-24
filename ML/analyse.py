@@ -93,11 +93,11 @@ if __name__ == "__main__":
         sf.write(OUT/f"{k}.wav",data*.45,rate,subtype="PCM_24")
     fig, axes = plt.subplots(2,2,figsize=(11,7),layout="constrained")
     axes[0,0].plot(x[90000:90210],wet[90000:90210])
-    axes[0,0].set(title="Laço dinâmico a 230 Hz",xlabel="Entrada",ylabel="Saída")
+    axes[0,0].set(title="Dynamic loop at 230 Hz",xlabel="Input",ylabel="Output")
     for label,data in [("CHOWTape",paired[:,1]),("NT-1",render(paired[:,0],rate))]:
         f,p = signal.welch(data,rate,nperseg=4096)
         axes[0,1].semilogx(f[2:],db(np.sqrt(p[2:])),label=label)
-    axes[0,1].set(title="Fonte reservada",xlabel="Hz",ylabel="dB/√Hz")
+    axes[0,1].set(title="Held-out source",xlabel="Hz",ylabel="dB/√Hz")
     axes[0,1].legend()
     impulse = np.zeros(4096)
     impulse[0] = .1
@@ -106,7 +106,7 @@ if __name__ == "__main__":
         response = render(impulse,rate)
         axes[1,0].plot(response[:45],label=f"{speed} IPS")
         axes[1,1].semilogx(np.fft.rfftfreq(len(response),1/rate)[2:],db(abs(np.fft.rfft(response)[2:])/.1))
-    axes[1,0].set(title="Impulso",xlabel="Amostras")
+    axes[1,0].set(title="Impulse",xlabel="Samples")
     axes[1,0].legend()
-    axes[1,1].set(title="Resposta a impulso de −20 dBFS",xlabel="Hz",ylabel="dB")
+    axes[1,1].set(title="Impulse response at -20 dBFS",xlabel="Hz",ylabel="dB")
     fig.savefig(OUT/"analysis.png",dpi=140)

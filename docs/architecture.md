@@ -1,26 +1,25 @@
-# Decisões e critérios de entrega
+# Architecture and Delivery Criteria
 
-O protótipo 0.1 reunia processamento, suavização, medição e parâmetros em Tape. Editor acumulava descompactação, desenho e ligação à automação. Os testes entravam por um include no fim da implementação. O desenho e o SVG foram conservados.
+Prototype 0.1 combined DSP processing, smoothing, metering, and parameter handling inside `Tape`, while `Editor` mixed decompression, drawing, and automation bindings, and tests were included at the end of implementation. The visual design and SVG were preserved and refactored into focused modules.
 
-1. Tape adapta o ciclo de vida JUCE, os buses e o estado. O contrato APVTS tem IDs estáveis versionados e migração dos valores antigos. Não há garantia de religação automática de automações da DAW quando muda o ID.
-2. A GUI recebe parâmetros, preferências e telemetria atômica. Artwork carrega as imagens compartilhadas. Editor organiza os controles, o transporte e a leitura no timer. Os testes vivem fora da GUI.
-3. AudioEngine combina ganho, excitação compensada, GRU causal mono por canal, correção de Bias calibrada por perfil, transporte, ruído, mistura e saída. A tabela de vínculos em Controls.h associa cada alvo ao mesmo campo usado pela suavização. Um modelo só opera na taxa para a qual foi treinado. Preparação e reset têm contratos distintos.
-4. Primeiro reproduzir RNN.predict em WAV e comparar com a publicação. Separar os checkpoints de pesquisa dos pesos distribuídos. Gerar dados independentes com CHOWTape, sem modulação ou ruído. Avaliar generalização fora do treino e o custo da recorrência antes de escolher a largura. Não alegar equivalência ao Akai.
-5. INeuralBackend encapsula preparação, reset, inferência, latência, capacidades e estado. Aceitar o CPU após testar paridade PyTorch, partições, isolamento estéreo, silêncio, PDC, automação e custo por bloco. Medir CUDA separadamente antes de conectar uma fila ao plugin. Preferência não prova execução.
-6. Aceitar o plugin só após build, capturas 1x/2x, render em host real e medições verificáveis. Auditar falhas de prazo e fazer escuta humana antes de recomendar produção.
+1. `Tape` (`PluginProcessor`) adapts the JUCE lifecycle, buses, and XML state. The APVTS contract uses versioned stable IDs with legacy migration. Automatic DAW automation re-linking is not guaranteed when legacy IDs change.
+2. `Editor` receives parameters, session preferences, and atomic telemetry. `Artwork` loads shared image resources. `Editor` manages layout, attachments, and 30 Hz UI updates. Tests live outside production UI paths.
+3. `AudioEngine` combines input gain, compensated drive, per-channel causal GRU (16-unit 1× in STD, 32-unit 2× oversampled in HQ), calibrated Bias correction per profile, fractional-delay transport, noise, dry/wet mix, and output gain. `Controls.h` maps each target directly to the smoothed fields. Each model operates only at its trained sample rate. `prepare` and `reset` follow separate contracts.
+4. Research started by reproducing `RNN.predict` on WAVs and comparing against published outputs, keeping research checkpoints separate from shipped weights. Independent training pairs were generated from CHOWTape without modulation or noise. Width and loss ablations preceded production export. No Akai equivalence is claimed.
+5. `INeuralBackend` encapsulates preparation, reset, inference, latency, capabilities, and status. CPU inference is accepted only after PyTorch parity, partition invariance, stereo isolation, silence stability, PDC, automation, and per-block timing checks. CUDA is benchmarked independently before attaching the async queue. User preference never proves GPU execution.
+6. Builds are accepted only after compilation, 1×/2× visual captures, host rendering, and verifiable metrics. Real-time deadline misses and human listening are audited before production recommendation.
 
+## Current Responsibilities
 
-## Responsabilidades atuais
-
-| Camada | Responsabilidade | Prova |
+| Layer | Responsibility | Verification |
 |---|---|---|
-| PluginProcessor | Adaptar buses, estado XML, bypass do host e PDC | Tests/Processing.cpp e Tests/reaper.lua |
-| Parameters | Criar o layout, migrar a versão 1, capturar valores para áudio | Tests/Processing.cpp |
-| DSP | Suavizar alvos e processar o transporte, ruído, mix e níveis | Tests/Processing.cpp e ML/analyse.py |
-| Neural | Carregar recursos validados, manter estado por canal e perfil, coordenar CPU e lotes opcionais | Tests/Neural.cpp, Tests/Cuda.cpp e Tests/Pipeline.cpp |
-| PluginEditor e UI | Compor painel, desenho por camadas, medidores e controles nomeados | Tests/Validation.cpp, Tests/Interaction.h e tools/validate_ui_assets.py |
-| ML | Gerar pares, validar pilotos, treinar e exportar tensores e vetores | Tests/test_alignment.py e resultados em validation |
+| `PluginProcessor` | Adapt buses, XML state, host bypass, and PDC | `Tests/Processing.cpp`, `Tests/reaper.lua` |
+| `Parameters` | Define layout, migrate legacy versions, snapshot values, manage factory/user presets | `Tests/Processing.cpp`, `Tests/preset_harness.py` |
+| `DSP` | Smooth targets, oversample in HQ, run transport, noise, mix, and levels | `Tests/Processing.cpp`, `ML/analyse.py`, `Tests/preset_harness.py` |
+| `Neural` | Load validated weights, maintain per-channel/per-profile state, coordinate CPU and optional GPU batches | `Tests/Neural.cpp`, `Tests/Cuda.cpp`, `Tests/Pipeline.cpp` |
+| `PluginEditor` & `UI` | Compose layered panel, meters, preset selector, and named controls | `Tests/Validation.cpp`, `Tests/Interaction.h`, `tools/validate_ui_assets.py` |
+| `ML` | Generate pairs, validate alignments, train models, export weights and test vectors | `Tests/test_alignment.py`, `validation/` |
 
-A inferência CPU implementa o contrato causal por amostra. A GPU recebe tarefas de 128 amostras por um adaptador assíncrono separado. A política de atraso e recuperação pertence ao GpuPipeline. Uma interface síncrona de chamada ao driver por amostra violaria o orçamento de áudio. Não há fábrica extensível ou carregador JSON dinâmico. A biblioteca de pesos é determinada no build, com verificações de integridade no CMake e de tamanho em prepare.
+CPU inference implements the causal per-sample contract. The GPU path processes 128-host-frame batches (256 oversampled frames in HQ) via an asynchronous `GpuPipeline` adapter, which owns delay and recovery policies. Synchronous driver calls per sample would violate the audio callback budget. There is no dynamic plugin/JSON model loader; shipped weights are validated by SHA-256 at configure time and by byte size in `prepare`.
 
-A referência original conserva os quatro planos dos knobs. Artwork e Panel concentram o acesso aos assets. PanelButtons faz o vínculo dos botões sem índices numéricos no editor. A janela do plugin cuida do dimensionamento, dos attachments e da atualização a 30 Hz. Os testes ficam em unidades de compilação próprias. O alvo de produção pode ser compilado sem a entrada de validação.
+The visual layout preserves the four knob layers. `Artwork` and `Panel` centralize asset access, `PanelButtons` binds buttons without numeric indices, and `PresetBar` manages header preset navigation and user preset saving. Tests compile into separate test units and can be excluded with `-DBUILD_TESTING=OFF`.

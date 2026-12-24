@@ -6,7 +6,7 @@ namespace nt1
 GpuPipeline::GpuPipeline(CpuNeuralBackend& backend, Telemetry& telemetry, const Preferences& prefs,
                          int maximumBlock)
     : latency(delay(maximumBlock)), preferences(prefs), cpu(backend), meters(telemetry),
-      models{cpu.slow.weights, cpu.fast.weights}
+      models{cpu.slow.weights, cpu.fast.weights}, modelsHq{cpu.slowHq.weights, cpu.fastHq.weights}
 {
     meters.gpu = preferences.requestGpu ? Backend::preparing : Backend::cpu;
     worker = std::jthread([this](std::stop_token stop) { run(stop); });
@@ -30,7 +30,7 @@ void GpuPipeline::run(std::stop_token stop)
         const auto selected = [&]
         { return !stop.stop_requested() && preferences.requestGpu && preferences.device == device; };
         CudaDevice cuda;
-        bool ok = cuda.open(device, models);
+        bool ok = cuda.open(device, models, cpu.hqReady ? modelsHq : nullptr);
         meters.devices = cuda.deviceCount;
         if (ok)
         {
@@ -76,15 +76,20 @@ void GpuPipeline::reset() noexcept
     std::fill_n(line, latency, Frame{});
 }
 
-void GpuPipeline::begin(bool request) noexcept
+void GpuPipeline::begin(bool request, bool hq) noexcept
 {
     if (position % frames != 0)
+    {
+        if (write && write->audio.hq != hq)
+            write = nullptr;
         return;
+    }
     write = read = nullptr;
     const int depth = latency / frames;
     auto& output = slots[(sequence + 16 - depth) % 16];
     const int device = preferences.device;
-    const bool ready = request && meters.gpu == Backend::gpu && meters.activeDevice == device;
+    const bool ready = request && meters.gpu == Backend::gpu && meters.activeDevice == device &&
+                       (!hq || cpu.hqReady);
     if (!ready)
         primed = 0;
     if (ready && primed == depth)
@@ -108,10 +113,19 @@ void GpuPipeline::begin(bool request) noexcept
     write = &input;
     write->sequence = sequence;
     write->device = device;
+    write->audio.hq = hq;
     for (int ch = 0; ch < 2; ++ch)
     {
-        std::copy_n(cpu.slow.channel[ch].state.begin(), width, write->audio.state[0][ch]);
-        std::copy_n(cpu.fast.channel[ch].state.begin(), width, write->audio.state[1][ch]);
+        if (hq)
+        {
+            std::copy_n(cpu.slowHq.channel[ch].state.begin(), hqWidth, write->audio.stateHq[0][ch]);
+            std::copy_n(cpu.fastHq.channel[ch].state.begin(), hqWidth, write->audio.stateHq[1][ch]);
+        }
+        else
+        {
+            std::copy_n(cpu.slow.channel[ch].state.begin(), width, write->audio.state[0][ch]);
+            std::copy_n(cpu.fast.channel[ch].state.begin(), width, write->audio.state[1][ch]);
+        }
     }
 }
 
@@ -119,6 +133,16 @@ void GpuPipeline::push(int ch, float x) noexcept
 {
     if (write)
         write->audio.input[ch][position % frames] = x;
+}
+
+void GpuPipeline::pushHq(int ch, float x0, float x1) noexcept
+{
+    if (write)
+    {
+        const int idx = 2 * (position % frames);
+        write->audio.input[ch][idx] = x0;
+        write->audio.input[ch][idx + 1] = x1;
+    }
 }
 
 Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
@@ -132,26 +156,62 @@ Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
         if (meters.effective != Backend::cpu)
             meters.effective = Backend::cpu;
     }
+    if (read && read->audio.hq != output.hq)
+    {
+        read = nullptr;
+        meters.effective = Backend::cpu;
+    }
     if (read)
     {
-        float processed[2]{};
-        for (int ch = 0; ch < channels; ++ch)
+        if (output.hq)
         {
-            const float slow = read->audio.output[0][ch][position % frames] - cpu.slow.offset;
-            const float fast = read->audio.output[1][ch][position % frames] - cpu.fast.offset;
-            const float y = slow + output.settings.speed * (fast - slow);
-            if (std::abs(y - output.neural[ch]) < 5.e-5f)
-                processed[ch] = y;
-            else
+            float processed[2][2]{};
+            for (int ch = 0; ch < channels; ++ch)
             {
-                ++meters.mismatches;
-                meters.effective = Backend::cpu;
-                read = nullptr;
-                break;
+                for (int sub = 0; sub < 2; ++sub)
+                {
+                    const int idx = 2 * (position % frames) + sub;
+                    const float slow = read->audio.output[0][ch][idx] - cpu.slowHq.offset;
+                    const float fast = read->audio.output[1][ch][idx] - cpu.fastHq.offset;
+                    const float y = slow + output.settings.speed * (fast - slow);
+                    if (std::abs(y - output.neuralHq[ch][sub]) < 5.e-5f)
+                        processed[ch][sub] = y;
+                    else
+                    {
+                        ++meters.mismatches;
+                        meters.effective = Backend::cpu;
+                        read = nullptr;
+                        break;
+                    }
+                }
+                if (!read)
+                    break;
             }
+            if (read)
+                for (int ch = 0; ch < channels; ++ch)
+                    std::copy_n(processed[ch], 2, output.neuralHq[ch]);
         }
-        if (read)
-            std::copy_n(processed, channels, output.neural);
+        else
+        {
+            float processed[2]{};
+            for (int ch = 0; ch < channels; ++ch)
+            {
+                const float slow = read->audio.output[0][ch][position % frames] - cpu.slow.offset;
+                const float fast = read->audio.output[1][ch][position % frames] - cpu.fast.offset;
+                const float y = slow + output.settings.speed * (fast - slow);
+                if (std::abs(y - output.neural[ch]) < 5.e-5f)
+                    processed[ch] = y;
+                else
+                {
+                    ++meters.mismatches;
+                    meters.effective = Backend::cpu;
+                    read = nullptr;
+                    break;
+                }
+            }
+            if (read)
+                std::copy_n(processed, channels, output.neural);
+        }
     }
     position = (position + 1) % latency;
     if (position % frames == 0)

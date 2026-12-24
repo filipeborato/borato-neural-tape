@@ -1,0 +1,23 @@
+{
+  "id": "nt1-hq-88200-7.5",
+  "version": 1,
+  "architecture": "GRU+Linear",
+  "hidden": 32,
+  "layout": "f32le ih hh.T bias_ih bias_hh linear bias / rzn",
+  "sha256": "ce164cf77315bc5aecbc9bd8b608726af0a00ca74d8d398d280218a313bc6cf6",
+  "rate": 88200,
+  "input_channels": 1,
+  "output_channels": 1,
+  "recurrent_state": "per-channel",
+  "conditioned": [],
+  "profile": "CHOWTape 2.11.4 7.5 IPS (HQ 2x)",
+  "capabilities": [
+    "causal",
+    "dual-mono"
+  ],
+  "normalization": "none",
+  "license": "AGPL-3.0-only",
+  "source": "ML/teacher.py",
+  "teacher_sha256": "74a566d37e38665dcc5a6d8c7d7ad35a2f297cf13793aecd69e8e656d23720f2",
+  "run": "88200-7.5-32-mae-3000"
+}

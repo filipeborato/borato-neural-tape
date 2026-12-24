@@ -572,6 +572,51 @@
   <line x1="1513.5" y1="20" x2="1513.5" y2="65" stroke="#1d1a17" stroke-width="2.7" stroke-linecap="round"/>
 </g>
 
+<!-- Header Preset Selector Housing & Controls -->
+<g id="preset-bezel">
+  <rect x="647.5" y="21.5" width="474" height="43" rx="8.5" fill="none" stroke="#5b544c" stroke-width="1.2" opacity="0.6"/>
+  <path d="M 655 65.2 H 1114" stroke="#faf5ee" stroke-width="1.35" opacity="0.82" stroke-linecap="round"/>
+  <rect x="648.5" y="22.5" width="472" height="41" rx="7.5" fill="#0d0c0b" stroke="#060504" stroke-width="1.2"/>
+  <rect x="693.5" y="25.5" width="298" height="34.2" rx="4.5" fill="url(#led-cavity-bg)" stroke="#1b1815" stroke-width="1.0"/>
+  <rect x="694.5" y="26.5" width="296" height="32.2" rx="3.8" fill="url(#led-glass-sheen)" opacity="0.45"/>
+</g>
+
+<g id="preset-prev" transform="translate(651.50 22.50)">
+  <rect x="1.50" y="5.50" width="38" height="34.20" rx="5" fill="#050404" opacity="0.82"/>
+  <rect x="1" y="3" width="38" height="34.20" rx="5" fill="url(#keycap-silver-rim)" stroke="#0b0907" stroke-width="1.15"/>
+  <path d="M 3 33 L 37 33 L 38 36.20 Q 20 37.60 2 36.20 Z" fill="#585046" opacity="0.72"/>
+  <line x1="2.40" y1="7" x2="2.40" y2="33.20" stroke="#cec4b6" stroke-width="1.4" opacity="0.58"/>
+  <line x1="37.60" y1="7" x2="37.60" y2="33.20" stroke="#857b70" stroke-width="1.4" opacity="0.62"/>
+  <rect x="3.80" y="5.20" width="32.40" height="27.60" rx="3.2" fill="url(#keycap-silver-face)"/>
+  <rect x="3.80" y="5.20" width="32.40" height="27.60" rx="3.2" fill="#808080" opacity="0.055" filter="url(#tex-matte-fine)"/>
+  <line x1="6" y1="4.60" x2="34" y2="4.60" stroke="#f4eee5" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>
+  <text x="20" y="25.8" font-family='"Segoe UI", "Helvetica Neue", Arial, sans-serif' font-size="21" font-weight="700" text-anchor="middle" fill="#131211">&lt;</text>
+</g>
+
+<g id="preset-next" transform="translate(994.50 22.50)">
+  <rect x="1.50" y="5.50" width="38" height="34.20" rx="5" fill="#050404" opacity="0.82"/>
+  <rect x="1" y="3" width="38" height="34.20" rx="5" fill="url(#keycap-silver-rim)" stroke="#0b0907" stroke-width="1.15"/>
+  <path d="M 3 33 L 37 33 L 38 36.20 Q 20 37.60 2 36.20 Z" fill="#585046" opacity="0.72"/>
+  <line x1="2.40" y1="7" x2="2.40" y2="33.20" stroke="#cec4b6" stroke-width="1.4" opacity="0.58"/>
+  <line x1="37.60" y1="7" x2="37.60" y2="33.20" stroke="#857b70" stroke-width="1.4" opacity="0.62"/>
+  <rect x="3.80" y="5.20" width="32.40" height="27.60" rx="3.2" fill="url(#keycap-silver-face)"/>
+  <rect x="3.80" y="5.20" width="32.40" height="27.60" rx="3.2" fill="#808080" opacity="0.055" filter="url(#tex-matte-fine)"/>
+  <line x1="6" y1="4.60" x2="34" y2="4.60" stroke="#f4eee5" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>
+  <text x="20" y="25.8" font-family='"Segoe UI", "Helvetica Neue", Arial, sans-serif' font-size="21" font-weight="700" text-anchor="middle" fill="#131211">&gt;</text>
+</g>
+
+<g id="preset-save" transform="translate(1038.50 22.50)">
+  <rect x="1.50" y="5.50" width="77.30" height="34.20" rx="5" fill="#050404" opacity="0.82"/>
+  <rect x="1" y="3" width="77.30" height="34.20" rx="5" fill="url(#keycap-silver-rim)" stroke="#0b0907" stroke-width="1.15"/>
+  <path d="M 3 33 L 76.30 33 L 77.30 36.20 Q 39.65 37.60 2 36.20 Z" fill="#585046" opacity="0.72"/>
+  <line x1="2.40" y1="7" x2="2.40" y2="33.20" stroke="#cec4b6" stroke-width="1.4" opacity="0.58"/>
+  <line x1="76.90" y1="7" x2="76.90" y2="33.20" stroke="#857b70" stroke-width="1.4" opacity="0.62"/>
+  <rect x="3.80" y="5.20" width="71.70" height="27.60" rx="3.2" fill="url(#keycap-silver-face)"/>
+  <rect x="3.80" y="5.20" width="71.70" height="27.60" rx="3.2" fill="#808080" opacity="0.055" filter="url(#tex-matte-fine)"/>
+  <line x1="6" y1="4.60" x2="73.30" y2="4.60" stroke="#f4eee5" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/>
+  <text x="39.65" y="25.5" font-family='"Segoe UI", "Helvetica Neue", Arial, sans-serif' font-size="19.5" font-weight="700" letter-spacing="0.4" text-anchor="middle" fill="#131211">SAVE</text>
+</g>
+
 <!-- Unified CPU / GPU Dual Pushbutton Housing -->
 <g id="cpu-gpu-bezel">
   <rect x="1319.5" y="21.5" width="166" height="43" rx="8.5" fill="none" stroke="#5b544c" stroke-width="1.2" opacity="0.6"/>

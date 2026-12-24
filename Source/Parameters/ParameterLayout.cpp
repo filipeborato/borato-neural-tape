@@ -25,9 +25,10 @@ State::ParameterLayout layout()
 
 ValueTree migrate(ValueTree tree)
 {
-    if (!tree.hasType("NT1") || int(tree["version"]) > 3)
+    if (!tree.hasType("NT1") || int(tree["version"]) > 4)
         return {};
-    if (int(tree["version"]) < 2)
+    const int sourceVersion = int(tree["version"]);
+    if (sourceVersion < 2)
     {
         for (auto node : tree)
         {
@@ -58,12 +59,12 @@ ValueTree migrate(ValueTree tree)
     {
         if (!std::isfinite(float(node["value"])))
             return {};
-        if (node["id"].toString() == quality)
+        if (sourceVersion < 4 && node["id"].toString() == quality)
             node.setProperty("value", 0.f, nullptr);
-        if (int(tree["version"]) < 3 && node["id"].toString() == "bias")
+        if (sourceVersion < 3 && node["id"].toString() == "bias")
             node.setProperty("value", .5f, nullptr);
     }
-    tree.setProperty("version", 3, nullptr);
+    tree.setProperty("version", 4, nullptr);
     return tree;
 }
 } // namespace nt1::param

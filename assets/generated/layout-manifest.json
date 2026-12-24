@@ -5,7 +5,7 @@
     1659,
     948
   ],
-  "sha256": "ffee7d9df987f70d06ef58bfbaae4a2de1e08976a7f911a46d4727d1e0cc0d32",
+  "sha256": "9860de6ce5924982f228b303b95d7fddb6a4f11951ae9201007274f7b12ab8b9",
   "layers": {
     "transport-static": {
       "file": "reels/transport-static",
@@ -1118,6 +1118,138 @@
       ],
       "pivot": null,
       "angle": 0
+    },
+    "preset-prev-active": {
+      "file": "buttons/preset-prev-active",
+      "bounds": [
+        651,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-prev-inactive": {
+      "file": "buttons/preset-prev-inactive",
+      "bounds": [
+        651,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-prev-pressed": {
+      "file": "buttons/preset-prev-pressed",
+      "bounds": [
+        651,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-prev-disabled": {
+      "file": "buttons/preset-prev-disabled",
+      "bounds": [
+        651,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-next-active": {
+      "file": "buttons/preset-next-active",
+      "bounds": [
+        994,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-next-inactive": {
+      "file": "buttons/preset-next-inactive",
+      "bounds": [
+        994,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-next-pressed": {
+      "file": "buttons/preset-next-pressed",
+      "bounds": [
+        994,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-next-disabled": {
+      "file": "buttons/preset-next-disabled",
+      "bounds": [
+        994,
+        24,
+        41,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-save-active": {
+      "file": "buttons/preset-save-active",
+      "bounds": [
+        1038,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-save-inactive": {
+      "file": "buttons/preset-save-inactive",
+      "bounds": [
+        1038,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-save-pressed": {
+      "file": "buttons/preset-save-pressed",
+      "bounds": [
+        1038,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
+    },
+    "preset-save-disabled": {
+      "file": "buttons/preset-save-disabled",
+      "bounds": [
+        1038,
+        24,
+        80,
+        39
+      ],
+      "pivot": null,
+      "angle": 0
     }
   },
   "clips": {
@@ -1216,6 +1348,24 @@
       371.0,
       102,
       47
+    ],
+    "preset-prev": [
+      652.5,
+      25.5,
+      38,
+      35
+    ],
+    "preset-next": [
+      995.5,
+      25.5,
+      38,
+      35
+    ],
+    "preset-save": [
+      1039.5,
+      25.5,
+      77,
+      35
     ]
   },
   "densities": [

@@ -2,6 +2,7 @@
 #include "PluginProcessor.h"
 #include "UI/Display.h"
 #include "UI/PanelButtons.h"
+#include "UI/PresetBar.h"
 #include "UI/KnobLook.h"
 
 namespace nt1
@@ -26,6 +27,7 @@ private:
     Display display{art};
     OwnedArray<Slider> sliders;
     PanelButtons buttons{panel, art, processor.state, processor.preferences, processor.meters};
+    PresetBar presetBar{panel, art, processor.presets};
     OwnedArray<AudioProcessorValueTreeState::SliderAttachment> attachments;
     float meters[2]{}, rotation = 0;
     double lastTime = Time::getMillisecondCounterHiRes(), readoutUntil = 0;

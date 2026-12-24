@@ -1,33 +1,33 @@
 # Borato Neural Tape NT-1
 
-[Prompt de continuidade do projeto](docs/prompt-de-continuidade.md)
+[Project continuity prompt](docs/continuity-prompt.md)
 
-Versão 0.3.0 para avaliação no Windows x64. O plugin JUCE processa áudio mono ou estéreo com duas GRUs causais por canal. Os seis conjuntos de pesos foram treinados com o CHOWTape 2.11.4. O estudo com gravações do Akai 4000D permanece separado. A execução do plugin dispensa Python, servidor e GPU.
+Windows x64 evaluation build (starting from 0.3.0 baseline with preset system and HQ mode). The JUCE plugin processes mono or stereo audio with two causal GRUs per channel. The six STD weight packs (`GRU16`) and six HQ weight packs (`GRU32`, 2× oversampled) were trained against CHOWTape 2.11.4. The Akai 4000D recording study remains separate. Running the plugin requires no Python, server, or GPU.
 
-![Painel JUCE](validation/resized.png)
+![JUCE Panel](validation/resized.png)
 
-## Avaliar
+## Evaluation
 
-Ouça [a entrada](validation/audio/dry.wav) e [o render do REAPER](validation/audio/reaper.wav). Para comparar com o professor na mesma escala, use [excitação](validation/audio/source.wav), [CHOWTape](validation/audio/teacher.wav) e [NT-1](validation/audio/prediction.wav). Os dois grupos usam sinais diferentes. Veja [resultados e limites](docs/results.md).
+Listen to [the dry input](validation/audio/dry.wav) and [the REAPER render](validation/audio/reaper.wav). To compare against the teacher at the same scale, use [excitation](validation/audio/source.wav), [CHOWTape](validation/audio/teacher.wav), and [NT-1](validation/audio/prediction.wav). The two groups use different test signals. See [results and limits](docs/results.md) and [presets and validation harness](docs/presets.md).
 
-Use 44,1, 48 ou 96 kHz. As demais taxas passam a seco. Comece com volume baixo e ajuste Mix para 1 ao ouvir a via processada. O Bias reage ao arrasto e à automação. Em 0,50 preserva o sinal original da GRU. HQ continua indisponível porque só há um nível de qualidade validado.
+Use 44.1, 48, or 96 kHz; other sample rates pass dry audio. Start at low output volume and set Mix to 1 when auditioning the processed path. Bias responds to knob drag and host automation, preserving the original GRU signal at 0.50. **STD** runs `GRU16` at the native rate, and **HQ** enables 2× oversampling (polyphase IIR) with dedicated `GRU32` models (88.2, 96, and 192 kHz) for anti-aliasing.
 
-Use a variante CUDA para trocar entre CPU e GPU durante o áudio. O display mostra três pontos até receber áudio válido da placa e indica CPU em falha de inicialização. O botão aceso segue o processamento efetivo. A versão CUDA mantém inferência de segurança na CPU e reserva de 512 a 1.408 amostras de PDC mesmo em CPU. Para latência zero, use o build exclusivo de CPU. As duas variantes mantêm a mesma identificação VST3.
+Use the CUDA build variant to switch between CPU and GPU while audio is running. The display shows three dots until valid GPU audio arrives and falls back to `CPU` if initialization fails. The lit button follows the active processing path. The CUDA variant retains CPU safety inference and reserves 512 to 1,408 samples of PDC even when running on CPU. For zero latency, use the CPU-only build. Both variants share the same VST3 plugin identifier.
 
-## Revisão automatizada
+## Automated Review
 
-Após compilar, execute a partir da raiz. A opção `-Reaper` usa instâncias de teste com configuração em build/host e valida o caminho carregado antes de renderizar. Omitir essa opção limita o ensaio ao Standalone e ao VST3 em Pedalboard. Execute as variantes em sequência porque compartilham a pasta de capturas. Ajuste `-Python` e `-VisualPython` para apontar respectivamente ao Python com as dependências de ML e ao Python com Pillow.
+After building, run from the repository root. The `-Reaper` switch uses isolated test instances configured in `build/host` and verifies the loaded plugin path before rendering. Omitting `-Reaper` runs the Standalone and Pedalboard VST3 checks. Execute the CPU and CUDA variants sequentially since they share the capture folder. Set `-Python` and `-VisualPython` to point to the Python environments with ML dependencies and Pillow, respectively.
 
 ~~~powershell
-.\Tests\review.ps1 -Reaper
-.\Tests\review.ps1 -Cuda -Reaper
+.\Tests\review.ps1
+.\Tests\review.ps1 -Cuda
 ~~~
 
-Veja os [gestos testados](validation/gestures.csv), as [trocas de backend](validation/switch.txt), o [painel em GPU](validation/gpu.png), a [automação](validation/automation.png) e o [render com envelope de Bias](validation/audio/automated.wav).
+See [tested gestures](validation/gestures.csv), [backend switches](validation/switch.txt), [GPU panel](validation/gpu.png), [automation](validation/automation.png), and [Bias-automated render](validation/audio/automated.wav).
 
-## Compilar e testar
+## Build and Test
 
-Ambiente local Windows 11, CMake 4.3.2, Visual Studio 2026, C++20, JUCE 9.0.7 em C:/JUCE. Os comandos partem da raiz. Use -DJUCE_DIR para apontar para outro checkout 9.0.7. Não há instalação automática. Copie o diretório .vst3 inteiro se for instalar. CPU e CUDA têm o mesmo identificador de plugin. Instale apenas uma variante.
+Local environment: Windows 11, CMake 4.3.2, Visual Studio 2026, C++20, JUCE 9.0.7 at `C:/JUCE`. Run commands from the repository root. Use `-DJUCE_DIR` to point to another JUCE 9.0.7 checkout. There is no automatic system install; copy the full `.vst3` directory if installing manually. CPU and CUDA share the same plugin identifier — install only one variant.
 
 ~~~powershell
 cmake -S . -B build/cpu -A x64 -DNT1_CUDA=OFF
@@ -35,9 +35,9 @@ cmake --build build/cpu --config Release --parallel 6
 ctest --test-dir build/cpu -C Release --output-on-failure --timeout 120
 ~~~
 
-O comando `python tools/package_cpu.py` cria e verifica o ZIP local com binários CPU, fontes, documentação, pesos e evidências. O JUCE é uma dependência externa para recompilar.
+`python tools/package_cpu.py` builds and verifies the local CPU ZIP archive containing binaries, sources, documentation, weights, and evidence. JUCE is an external dependency for rebuilding.
 
-Os produtos CPU ficam em build/cpu/BoratoNT1_artefacts/Release, nas pastas Standalone e VST3. Para o experimento local com o CUDA Toolkit 13.4, MSVC e RTX 4060 use o preset abaixo. Os produtos ficam em build/BoratoNT1_artefacts/Release.
+CPU artifacts are placed in `build/cpu/BoratoNT1_artefacts/Release` under `Standalone` and `VST3`. For the local CUDA Toolkit 13.4, MSVC, and RTX 4060 build, use the preset below; artifacts are written to `build/BoratoNT1_artefacts/Release`.
 
 ~~~powershell
 cmake --preset windows -DNT1_CUDA=ON
@@ -45,18 +45,19 @@ cmake --build --preset release
 ctest --preset release --timeout 120
 ~~~
 
-O CTest ShippedModels compara os pesos distribuídos com os vetores gerados no PyTorch. NeuralEquivalence aparece quando build/vectors existe na configuração. NT1Standalone cria uma instância isolada, verifica áudio, captura a GUI e grava os benchmarks. CudaCheck exige hardware disponível. Para retirar a instrumentação interna use -DBUILD_TESTING=OFF. A CI de CPU em [.github/workflows](.github/workflows/windows.yml) ainda não foi executada remotamente.
+The `ShippedModels` CTest compares the bundled weights against PyTorch reference vectors. `NeuralEquivalence` appears when `build/vectors` exists at configure time. `NT1Standalone` launches an isolated instance, validates audio, captures screenshots, and records benchmarks. `CudaCheck` requires compatible NVIDIA hardware. Pass `-DBUILD_TESTING=OFF` to strip test instrumentation. The CPU CI workflow in [.github/workflows](.github/workflows/windows.yml) has not been executed remotely yet.
 
-## Documentação
+## Documentation
 
-- [Arquitetura](docs/architecture.md) e [contrato APVTS e migração](docs/parameter-contract.md)
-- [Pesquisa e seleção do modelo](docs/neural-models.md) e [como treinar](docs/training.md)
-- [GPU e PDC](docs/gpu-backends.md), [revisão de tempo real](docs/realtime-safety.md) e [validação](docs/results.md)
-- [Licenças](docs/licenses.md), [AGPLv3](LICENSE) e [avisos de terceiros](THIRD_PARTY_NOTICES)
+- [Architecture](docs/architecture.md) and [APVTS contract & migration](docs/parameter-contract.md)
+- [Presets and validation harness](docs/presets.md)
+- [Neural models and evidence](docs/neural-models.md) and [training guide](docs/training.md)
+- [GPU and PDC](docs/gpu-backends.md), [real-time safety review](docs/realtime-safety.md), and [validation results](docs/results.md)
+- [Licenses](docs/licenses.md), [AGPLv3](LICENSE), and [third-party notices](THIRD_PARTY_NOTICES)
 
-## Interface
+## User Interface
 
-O [SVG mestre](assets/Borato-NT1-Vector-Master.svg) permanece como fonte de verdade. Para regenerar os recursos, use Segoe UI no Windows. É uma etapa de desenvolvimento. Recompile depois de gerar.
+The [master SVG](assets/Borato-NT1-Vector-Master.svg) remains the visual source of truth. Regenerating assets requires Segoe UI on Windows as a development step; rebuild afterward.
 
 ~~~powershell
 python -m venv build/venv
@@ -64,19 +65,18 @@ build/venv/Scripts/python -m pip install resvg-py==0.5.0 Pillow==12.2.0
 build/venv/Scripts/python tools/generate_ui_assets.py
 ~~~
 
-Para conferir a composição depois de compilar e executar o CTest, rode o comando abaixo.
+To verify compositing after building and running CTest, run:
 
 ~~~powershell
 build/venv/Scripts/python tools/validate_ui_assets.py --standalone
 ~~~
 
-## Camadas e coordenadas
+## Layers and Coordinates
 
-O gerador valida IDs e hierarquia, mantém os ancestrais e as definições e oculta os demais ramos apenas na árvore em memória. O [manifesto](assets/generated/layout-manifest.json) registra a posição dos recortes em unidades do viewBox original. Os PNGs contêm as rotações iniciais. O editor aplica apenas a variação angular em torno de cada pivô global. As escalas e sombras dos knobs são pintadas antes dos sliders. O LookAndFeel gira o corpo entre −135° e +135° e aplica o reflexo fixo.
+The generator validates IDs and hierarchy, keeps ancestors and `<defs>`, and hides unselected branches only in the in-memory XML tree. The [layout manifest](assets/generated/layout-manifest.json) records crop bounds in original viewBox coordinates. PNG assets bake initial rotations; the editor applies only angular deltas around each global pivot. Knob scales and shadows are drawn before sliders; `KnobLook` rotates the body between -135° and +135° and paints the fixed specular overlay.
 
-O transporte, as sombras projetadas, os arcos de brilho e os cubos com compensação de rotação permanecem fixos. A fita interna, as flanges e as aberturas acompanham a rotação. O ângulo dos VUs é interpolado a partir das marcas extraídas do SVG. A sombra e o ponteiro usam pivôs locais distintos, (187,5, 209,5) e (182, 205). O recorte arredondado é aplicado no JUCE, com o vidro por cima.
+The transport plate, drop shadows, specular arcs, and counter-rotated hubs stay fixed, while internal tape, flanges, and windows rotate. VU angles are interpolated from tick marks extracted from the SVG. Needle shadow and needle use distinct local pivots, (187.5, 209.5) and (182, 205). Rounded clipping is applied in JUCE with the glass overlay on top.
 
-O CMake empacota os PNGs 1× e 2× e o manifesto em um recurso binário. O editor compartilha os assets decodificados entre instâncias. A seleção de resolução acompanha a escala física. Python, Inkscape e o SVG ficam fora do processamento do plugin.
+CMake packages 1× and 2× PNGs plus the manifest into binary resources. The editor shares decoded assets across instances, and resolution follows physical display scale. Python, Inkscape, and the raw SVG stay outside plugin runtime.
 
-
-O [Inkscape 1.4.4](validation/inkscape-buttons.png) perdeu os símbolos de Power e as legendas ativas com txt-glow-warm. [resvg](validation/resvg-buttons.png) e [Chromium](validation/chromium.png) preservaram esses detalhes. Os VUs usam a média retificada com resposta de 100 ms e 0 VU para uma senoide de pico −18 dBFS. Os carretéis são ilustrativos. O display mostra valores temporários e a indicação MODEL 01 da família carregada. O backend e o estado de preparação podem ser consultados sobre as teclas CPU e GPU.
+[Inkscape 1.4.4](validation/inkscape-buttons.png) dropped Power symbols and active legends using `txt-glow-warm`, whereas [resvg](validation/resvg-buttons.png) and [Chromium](validation/chromium.png) preserved them. VUs use mean-rectified level with 100 ms response and 0 VU calibrated to a -18 dBFS peak sine wave. Reels are illustrative. The LED display shows temporary readouts and the active `MODEL 01` family indicator. Backend and preparation state can be inspected via tooltips on the CPU and GPU keys.

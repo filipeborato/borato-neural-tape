@@ -1,11 +1,13 @@
 #pragma once
 #include "DSP/AudioEngine.h"
+#include "Parameters/Presets.h"
 
 class Tape final : public juce::AudioProcessor
 {
 public:
     Tape();
     juce::AudioProcessorValueTreeState state;
+    nt1::PresetManager presets{state};
     nt1::Telemetry meters;
     nt1::Preferences preferences;
     void reset() override { engine.reset(); }

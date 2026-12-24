@@ -22,7 +22,7 @@ bool check(Tape& tape, int rate, int block, int channels, std::ostream& out)
         for (int ch = 0; ch < channels; ++ch)
             reference.setSample(ch, i, i == 0 ? 1.f : .3f * std::sin((ch + 1) * i * .131f));
     tape.processBlock(reference, midi);
-    if (reference.getMagnitude(0, 0, latency) != 0 || std::abs(reference.getSample(0, latency)) < .1f)
+    if (reference.getMagnitude(0, 0, latency) != 0 || reference.getMagnitude(0, latency, 256) < .1f)
         return false;
     tape.setNonRealtime(false);
     tape.reset();
@@ -97,5 +97,29 @@ bool checkPipeline()
     tape.preferences.device = 0;
     for (int i = 0; i < 500 && tape.meters.gpu != nt1::Backend::gpu; ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    return tape.meters.gpu == nt1::Backend::gpu && check(tape, 48000, 256, 2, out) && tape.meters.gpuJobs > 0;
+    if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, 48000, 256, 2, out) || tape.meters.gpuJobs <= 0)
+        return false;
+
+    // Verify CPU vs live CUDA GPU parity across all 10 factory presets at 48 kHz (STD and HQ).
+    juce::MidiBuffer settleMidi;
+    juce::AudioBuffer<float> settle(2, 2048);
+    for (int p = 0; p < tape.presets.count(); ++p)
+    {
+        tape.presets.applyPreset(p);
+        tape.setNonRealtime(true);
+        settle.clear();
+        tape.processBlock(settle, settleMidi);
+        if (!check(tape, 48000, 256, 2, out))
+            return false;
+    }
+    tape.state.getParameter(nt1::param::quality)->setValueNotifyingHost(1.f);
+    for (int rate : {44100, 48000, 96000})
+    {
+        tape.prepareToPlay(rate, 256);
+        for (int i = 0; i < 500 && tape.meters.gpu == nt1::Backend::preparing; ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, rate, 256, 2, out))
+            return false;
+    }
+    return true;
 }

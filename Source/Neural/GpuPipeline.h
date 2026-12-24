@@ -9,7 +9,9 @@ namespace nt1
 struct Frame
 {
     Controls settings;
-    float dry[2]{}, neural[2]{}, correction[2]{};
+    bool hq = false;
+    float dry[2]{}, dryAligned[2]{}, neural[2]{}, correction[2]{};
+    float neuralHq[2][2]{}, correctionHq[2][2]{};
 };
 
 class GpuPipeline
@@ -22,8 +24,9 @@ public:
     const int latency;
     GpuPipeline(CpuNeuralBackend&, Telemetry&, const Preferences&, int maximumBlock);
     void reset() noexcept;
-    void begin(bool request) noexcept;
+    void begin(bool request, bool hq = false) noexcept;
     void push(int ch, float x) noexcept;
+    void pushHq(int ch, float x0, float x1) noexcept;
     Frame exchange(Frame, int channels, bool offline) noexcept;
 
 private:
@@ -46,6 +49,7 @@ private:
     CpuNeuralBackend& cpu;
     Telemetry& meters;
     Model models[2];
+    HqModel modelsHq[2];
     Slot slots[16];
     Frame line[11 * frames]{};
     Slot* write = nullptr;
