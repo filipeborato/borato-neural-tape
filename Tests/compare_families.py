@@ -20,10 +20,6 @@ select_akai(akai)
 presets = load_factory_presets()
 results = {}
 for name, params in [("Core", dict(mix=1.,bias=.5)), *presets.items()]:
-    if params.get("tape_speed") == "3.75 IPS":
-        np.testing.assert_array_equal(apply_and_render(akai,dry,rate,params),dry)
-        results[name] = {"status":"Akai unavailable, verified dry"}
-        continue
     results[name] = {}
     for family,fx in [("chow",chow),("akai",akai)]:
         wet = apply_and_render(fx,dry,rate,params)

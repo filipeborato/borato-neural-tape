@@ -65,6 +65,18 @@ def check_akai_bias(fx, rate):
     fx.bias = .5
 
 
+def check_scotch_tone(fx, rate):
+    """The slow Akai tape must follow its captured response, including treble that ESR barely sees."""
+    curve = json.loads(Path("validation/akai-scotch-response.json").read_text())
+    for hz in (400, 1000, 3000, 6000, 10000, 18000):
+        gain = 20*np.log10(tone(fx, rate, hz, .03, .5)[0]*8/rate/.03)
+        if hz > 12000:
+            assert gain < 3, (rate, hz, gain)
+        else:
+            expected = np.interp(np.log(hz), np.log(curve["hz"]), curve["gain_db"])
+            assert abs(gain-expected) < 2, (rate, hz, gain, expected)
+
+
 def check_family(fx, rate):
     x = np.random.default_rng(18).normal(0,.08,8192).astype("f")
     for quality in ("STD","HQ"):
@@ -74,13 +86,18 @@ def check_family(fx, rate):
         akai = render(fx,x,rate)
         assert np.std(akai-chow) > .001 and np.std(akai) > .01
         check_akai_bias(fx, rate)
+        fx.tape_speed = "3.75 IPS"
+        check_scotch_tone(fx, rate)
+        fx.tape_speed = "7.5 IPS"
         if quality == "STD":
-            path = Path(f"Tests/Vectors/nt1-akai-{rate}-7.5.test")
-            source, expected = np.fromfile(path,dtype="<f4").reshape(2,4,2048)
-            actual = render(fx,source[2],rate)
-            np.testing.assert_allclose(actual[1024:],expected[2,1024:]-expected[0,-1],atol=5e-5,rtol=0)
+            for ips in ("3.75", "7.5"):
+                path = Path(f"Tests/Vectors/nt1-akai-{rate}-{ips}.test")
+                source, expected = np.fromfile(path,dtype="<f4").reshape(2,4,2048)
+                actual = render(fx,source[2],rate,tape_speed=ips+" IPS")
+                np.testing.assert_allclose(actual[1024:],expected[2,1024:]-expected[0,-1],atol=5e-5,rtol=0)
         saved = fx.raw_state
-        np.testing.assert_allclose(render(fx,x,rate,tape_speed="3.75 IPS"),x,atol=1e-6)
+        slow = render(fx,x,rate,tape_speed="3.75 IPS")
+        assert np.std(slow-akai) > .001 and np.std(slow-x) > .001
         fx.raw_state = saved
         np.testing.assert_allclose(render(fx,x,rate),akai,atol=2e-6)
         fx.raw_state = original

@@ -20,9 +20,6 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     maxBlockSize = std::max(1, maximumBlock);
     cpu.prepare(rate);
     meters.rate = rate;
-    for (bool hq : {false, true})
-        for (bool fast : {false, true})
-            meters.akai[hq][fast] = cpu.supportsAkai(hq, fast);
 #ifdef NT1_CUDA
     if (cpu.getCapabilities().validRate)
         gpu = std::make_unique<GpuPipeline>(cpu, meters, preferences, maxBlockSize);
@@ -44,7 +41,7 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     meters.hq = activeHq;
     coefficient = rate > 0 ? float(1 - std::exp(-10. / rate)) : 1.f;
     familyMix.reset(std::max(1, rate), .02);
-    select(initial, true);
+    select(true);
     update(initial, true);
     reset();
 }
@@ -91,48 +88,28 @@ Controls AudioEngine::next() noexcept
 {
     Controls result;
     for (size_t i = 0; i < std::size(bindings); ++i)
-    {
-        const auto field = bindings[i].field;
-        result.*field =
-            holdDry && warmup > 0 && field == &Controls::bypass ? 1.f : smoothing[i].getNextValue();
-    }
+        result.*bindings[i].field = smoothing[i].getNextValue();
     return result;
 }
 
-void AudioEngine::select(Controls& c, bool initialise) noexcept
+void AudioEngine::select(bool initialise) noexcept
 {
     const bool akai = preferences.family == Family::akai;
-    const bool wasDry = drySettled;
-    missing = !cpu.getCapabilities().validRate || (akai && !cpu.supportsAkai(activeHq, c.speed > .5f));
-    if (missing)
-        c.bypass = 1.f;
+    const float target = akai ? 1.f : 0.f;
     if (initialise)
     {
         warmup = 0;
-        holdDry = false;
-        wantAkai = akai;
-        familyMix.setCurrentAndTargetValue(akai ? 1.f : 0.f);
-        meters.akaiMix = familyMix.getCurrentValue();
-        drySettled = missing;
-        meters.dry = missing;
+        familyMix.setCurrentAndTargetValue(target);
+        meters.akaiMix = target;
     }
-    else
+    else if (akai != wantAkai)
     {
-        if (akai != wantAkai)
-        {
-            wantAkai = akai;
-            const float target = akai ? 1.f : 0.f;
-            // Prime only the incoming family on live input. Reversals keep both histories.
-            // A missing profile keeps the old family until the 20 ms dry fade has finished.
-            const int hold = missing ? std::max(256, int(rate * .02) + 1) : 256;
-            warmup = !familyMix.isSmoothing() && familyMix.getCurrentValue() != target ? hold : 0;
-            holdDry = wasDry && !missing;
-            if (holdDry)
-                familyMix.setCurrentAndTargetValue(target);
-            else if (!warmup)
-                familyMix.setTargetValue(target);
-        }
+        // Prime only the incoming family on live input. Reversals keep both histories.
+        warmup = !familyMix.isSmoothing() && familyMix.getCurrentValue() != target ? 256 : 0;
+        if (!warmup)
+            familyMix.setTargetValue(target);
     }
+    wantAkai = akai;
 }
 
 void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, bool offline) noexcept
@@ -150,7 +127,7 @@ void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, boo
         if (dryOversampler)
             dryOversampler->reset();
     }
-    select(target, firstBlock);
+    select(firstBlock);
     update(target, firstBlock);
     firstBlock = false;
     render(buffer, offline);
@@ -170,7 +147,6 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
     const int totalSamples = buffer.getNumSamples();
     auto data = buffer.getArrayOfWritePointers();
     const bool hq = activeHq;
-    const bool hasAkai = cpu.supportsAkai(hq, true);
 
     for (int offset = 0; offset < totalSamples;)
     {
@@ -185,8 +161,6 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
             f.akai = familyMix.getNextValue();
             if (f.priming && --warmup == 0)
                 familyMix.setTargetValue(wantAkai ? 1.f : 0.f);
-            drySettled = missing && f.settings.bypass == 1.f;
-            f.unavailable = drySettled;
             for (int ch = 0; ch < channels; ++ch)
             {
                 const float raw = data[ch][offset + i];
@@ -215,7 +189,7 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
         {
             auto& f = frameRing[size_t(i)];
             if (gpu)
-                gpu->begin(!offline && !missing && !f.priming && (f.akai == 0.f || f.akai == 1.f) &&
+                gpu->begin(!offline && !f.priming && (f.akai == 0.f || f.akai == 1.f) &&
                                preferences.requestGpu.load(std::memory_order_relaxed),
                            hq, f.akai == 1.f);
             for (int ch = 0; ch < channels; ++ch)
@@ -235,7 +209,7 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
                         neural = hq ? cpu.processHq(ch, x, c.speed) : cpu.process(ch, x, c.speed);
                         correction = (hq ? biasHq : bias).process(ch, x, c.bias, c.speed);
                     }
-                    if (hasAkai && (f.priming || f.akai > 0.f))
+                    if (f.priming || f.akai > 0.f)
                     {
                         const float physical = cpu.processAkai(ch, x, c.speed, hq);
                         const float shift =
@@ -301,9 +275,7 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
                 output[ch] += coefficient * (std::abs(data[ch][offset + i]) - output[ch]);
             }
         }
-        const auto& last = frameRing[size_t(chunk - 1)];
-        meters.akaiMix = last.akai;
-        meters.dry = last.unavailable;
+        meters.akaiMix = frameRing[size_t(chunk - 1)].akai;
         offset += chunk;
     }
 }

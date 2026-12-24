@@ -96,6 +96,14 @@ bool checkPipeline()
     if (tape.meters.gpu != nt1::Backend::unavailable || !check(tape, 48000, 256, 2, out) ||
         tape.meters.gpuJobs != 0 || tape.meters.effective != nt1::Backend::cpu)
         return false;
+    // Akai uses the same CPU fallback when the device fails.
+    tape.selectFamily(nt1::Family::akai);
+    tape.prepareToPlay(48000, 256);
+    if (!check(tape, 48000, 256, 2, out) || tape.meters.akaiMix != 1.f || tape.meters.gpuJobs != 0 ||
+        tape.meters.effective != nt1::Backend::cpu)
+        return false;
+    tape.selectFamily(nt1::Family::chow);
+    tape.prepareToPlay(48000, 256);
     // Change device without re-preparing the host after a failed open.
     tape.preferences.device = 0;
     for (int i = 0; i < 500 && tape.meters.gpu != nt1::Backend::gpu; ++i)
@@ -127,19 +135,20 @@ bool checkPipeline()
 
     // Akai must consume real CUDA batches with its own weights, Bias included.
     tape.selectFamily(nt1::Family::akai);
-    tape.state.getParameter(nt1::param::speed)->setValueNotifyingHost(1.f);
     tape.state.getParameter("bias")->setValueNotifyingHost(.2f);
-    for (float hq : {0.f, 1.f})
-        for (int rate : {44100, 48000, 96000})
-        {
-            tape.state.getParameter(nt1::param::quality)->setValueNotifyingHost(hq);
-            tape.prepareToPlay(rate, 256);
-            for (int i = 0; i < 500 && tape.meters.gpu == nt1::Backend::preparing; ++i)
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, rate, 256, 2, out) ||
-                tape.meters.akaiMix != 1.f || tape.meters.gpuJobs <= 0 || tape.meters.mismatches != 0)
-                return false;
-        }
+    for (float speed : {0.f, 1.f})
+        for (float hq : {0.f, 1.f})
+            for (int rate : {44100, 48000, 96000})
+            {
+                tape.state.getParameter(nt1::param::speed)->setValueNotifyingHost(speed);
+                tape.state.getParameter(nt1::param::quality)->setValueNotifyingHost(hq);
+                tape.prepareToPlay(rate, 256);
+                for (int i = 0; i < 500 && tape.meters.gpu == nt1::Backend::preparing; ++i)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                if (tape.meters.gpu != nt1::Backend::gpu || !check(tape, rate, 256, 2, out) ||
+                    tape.meters.akaiMix != 1.f || tape.meters.gpuJobs <= 0 || tape.meters.mismatches != 0)
+                    return false;
+            }
     // Family changes during playback must never consume the other family's batch.
     juce::AudioBuffer<float> live(2, 256);
     for (int n = 0; n < 120; ++n)

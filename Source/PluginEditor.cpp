@@ -58,28 +58,18 @@ void Editor::bindKnobs()
     }
 }
 
-bool Editor::akaiAvailable() const
-{
-    const bool hq = processor.state.getRawParameterValue(param::quality)->load() > .5f;
-    const bool fast = processor.state.getRawParameterValue(param::speed)->load() > .5f;
-    return processor.meters.akai[hq][fast].load();
-}
-
 void Editor::openModelMenu()
 {
     PopupMenu menu;
     const bool akai = processor.preferences.family == Family::akai;
-    const bool available = akaiAvailable();
     menu.addSectionHeader("MODEL");
     menu.addItem(1, "CHOWTape", true, !akai);
     menu.addItem(2, buttons.isFast() ? "Akai 4000D  /  Maxell 7.5 IPS" : "Akai 4000D  /  Scotch 3.75 IPS",
-                 available, akai);
-    if (!available)
-        menu.addSectionHeader(buttons.isFast() ? "No pack at this rate" : "Select 7.5 IPS to use Akai");
+                 true, akai);
     menu.showMenuAsync(PopupMenu::Options().withTargetComponent(&display),
                        [safe = Component::SafePointer<Editor>(this)](int item)
                        {
-                           if (safe && (item == 1 || (item == 2 && safe->akaiAvailable())))
+                           if (safe && item != 0)
                                safe->processor.selectFamily(item == 1 ? Family::chow : Family::akai);
                        });
 }
@@ -91,12 +81,11 @@ void Editor::timerCallback()
     const auto& m = processor.meters;
     const bool akai = processor.preferences.family == Family::akai;
     const bool pending = m.akaiMix.load() != (akai ? 1.f : 0.f);
-    const String label = m.dry ? "DRY" : pending ? "..." : akai ? "AKAI 4000D" : "CHOWTAPE";
+    const bool dry = m.effective == Backend::unavailable;
+    const String label = dry ? "DRY" : pending ? "..." : akai ? "AKAI 4000D" : "CHOWTAPE";
     String tip = "MODEL - Select tape model";
-    if (m.effective == Backend::unavailable)
+    if (dry)
         tip += ". Unsupported sample rate. Dry audio.";
-    else if (akai && !akaiAvailable())
-        tip += ". Akai unavailable. Select Maxell 7.5 IPS.";
     else if (pending)
         tip += akai ? ". Switching to Akai 4000D." : ". Switching to CHOWTape.";
     else if (akai)
@@ -111,7 +100,7 @@ void Editor::timerCallback()
                                     : "Tape Bias, calibrated against CHOWTape.");
         }
     String status;
-    if (!pending && !m.dry && processor.preferences.requestGpu && processor.meters.gpuCompiled &&
+    if (!pending && !dry && processor.preferences.requestGpu && processor.meters.gpuCompiled &&
         processor.meters.effective == Backend::cpu)
         status = processor.meters.gpu == Backend::unavailable ? "CPU" : "...";
     if (display.powered != powered || display.status != status || display.model != label)

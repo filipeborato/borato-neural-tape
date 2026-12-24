@@ -1,4 +1,4 @@
-gpu-toggle requested=1 jobs=1 selected=1 pdc=640
+gpu-toggle requested=1 jobs=2 selected=1 pdc=640
 cpu-toggle requested=0 jobs=0 selected=1 pdc=640
 gpu-toggle requested=1 jobs=1 selected=1 pdc=640
 cpu-toggle requested=0 jobs=0 selected=1 pdc=640

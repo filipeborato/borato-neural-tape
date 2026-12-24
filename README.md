@@ -1,14 +1,14 @@
 # Borato Neural Tape NT-1
 
-Version 0.2.0 is a local evaluation build. Click the amber display above IPS or focus it and press Return to choose **CHOWTape** or **Akai 4000D**. Both run offline on CPU. The 12 CHOWTape 2.11.4 packs are unchanged. Six new packs were trained on aligned Akai 4000D captures. See the [support matrix](validation/model-matrix.csv), [study](docs/neural-models.md) and [change log](CHANGELOG.md).
+Version 0.2.0 is a local evaluation build. Click the amber display above IPS or focus it and press Return to choose **CHOWTape** or **Akai 4000D**. Both run offline on CPU. The 12 CHOWTape 2.11.4 packs are unchanged. Twelve new packs were trained on aligned Akai 4000D captures. See the [support matrix](validation/model-matrix.csv), [study](docs/neural-models.md) and [change log](CHANGELOG.md).
 
 | Model | Tape | IPS | Host kHz | Quality | Execution |
 |---|---|---|---|---|---|
 | CHOWTape | Virtual Tape | 3.75 / 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
-| Akai 4000D | Maxell | 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU in either build |
-| Akai 4000D | Scotch | 3.75 | All | Both | Unavailable, dry on recall |
+| Akai 4000D | Maxell | 7.5 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
+| Akai 4000D | Scotch | 3.75 | 44.1 / 48 / 96 | STD / HQ | CPU or experimental CUDA |
 
-For a comparison in REAPER, load the local VST3, choose Neutral Reference at 7.5 IPS, loop a region and switch the display. Save and reopen the project. The selection belongs to each instance. Switching preserves your output setting. Perceived loudness can differ. On Akai, Bias is modelled from published Maxell UD curves, not measured on the recorder: left is brighter and dirtier, right is darker, and center is the captured sound. Its treble direction is opposite to CHOWTape at low settings. A slow-speed preset or automation on Akai passes dry until you select 7.5 IPS or CHOWTape.
+For a comparison in REAPER, load the local VST3, choose Neutral Reference at 7.5 IPS, loop a region and switch the display. Save and reopen the project. The selection belongs to each instance. Switching preserves your output setting. Perceived loudness can differ. On Akai, Bias is modelled from published Maxell UD curves, not measured on the recorder: left is brighter and dirtier, right is darker, and center is the captured sound. Its treble direction is opposite to CHOWTape at low settings. On Akai, the IPS switch changes tape and speed together, as in the captures: Scotch at 3.75 IPS and Maxell at 7.5 IPS. The Scotch capture is naturally brighter, about 6 dB up between 6 and 10 kHz.
 
 ![JUCE Panel](validation/resized.png)
 

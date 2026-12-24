@@ -16,7 +16,6 @@ public:
     void reset() noexcept override;
     float process(int channel, float input, float speed) noexcept override;
     float processHq(int channel, float input, float speed) noexcept;
-    bool supportsAkai(bool hq, bool fastSpeed) const noexcept { return akaiReady[hq][fastSpeed]; }
     float processAkai(int channel, float input, float speed, bool hq) noexcept;
     int getLatencySamples() const noexcept override { return 0; }
     Capabilities getCapabilities() const noexcept override { return {ready, ready, ready, hqReady}; }
@@ -35,11 +34,8 @@ private:
     {
         Profile<N> slow, fast;
     };
-    // Speed used to mix a family. A lone 7.5 IPS pack is never blended with an empty one.
-    float akaiSpeed(float speed, bool hq) const noexcept { return akaiReady[hq][0] ? speed : 1.f; }
     Pair<width> chow, akai;
     Pair<hqWidth> chowHq, akaiHq;
-    bool akaiReady[2][2]{};
     bool ready = false, hqReady = false;
 };
 } // namespace nt1

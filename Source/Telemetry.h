@@ -15,8 +15,6 @@ enum class Backend
 struct Telemetry
 {
     std::atomic<float> akaiMix{0};
-    std::atomic<bool> dry{false};
-    std::atomic<bool> akai[2][2]{}; // [hq][7.5 IPS]
     std::atomic<float> input[2]{}, output[2]{};
     std::atomic<Backend> effective{Backend::cpu};
     std::atomic<Backend> gpu{Backend::unavailable};

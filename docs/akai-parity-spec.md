@@ -1,6 +1,6 @@
 # Akai 4000D Control Parity Spec
 
-Status: approved for 0.2.0. GPU parity (section 2) and Bias (section 3) are implemented. 3.75 IPS (section 4) is in progress.
+Status: approved for 0.2.0. GPU parity (section 2), Bias (section 3) and 3.75 IPS (section 4) are implemented.
 
 Maintainer decisions:
 
@@ -109,6 +109,8 @@ The full archive may also provide source-disjoint Maxell test data, which 0.2.0 
 ### Acceptance
 
 Use the 0.2.0 thresholds: validation ESR below 0.15 and below frozen CHOWTape, finite output, and C++ parity below 5e-5. Report the linear FIR baseline. If a profile fails, it stays dry and says why.
+
+Added during the work: the first Scotch models met these limits but boosted 10 kHz by 12 to 14 dB, against 5.6 dB in the capture, and 14 kHz by about 20 dB, where the capture has no usable signal. Waveform error barely sees that range. Each Scotch model must also follow the measured response within 2 dB from 300 Hz to 12 kHz. See [neural models](neural-models.md#scotch-at-375-ips).
 
 ## 5. Decisions needed
 

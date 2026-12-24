@@ -27,7 +27,7 @@ with ZipFile(destination,"w",compression=ZIP_DEFLATED) as bundle:
         bundle.write(root/file,file)
 with ZipFile(destination) as bundle:
     assert bundle.testzip() is None and files.issubset(bundle.namelist())
-    assert len([n for n in bundle.namelist() if n.startswith("Models/Weights/")]) == 18
+    assert len([n for n in bundle.namelist() if n.startswith("Models/Weights/")]) == 24
     info = bundle.read("VST3/Borato NT-1.vst3/Contents/Resources/moduleinfo.json")
     assert b'"Version": "0.2.0"' in info
     assert not any(n.endswith((".tar",".pt",".npy",".pth")) or n.startswith("build/") for n in bundle.namelist())

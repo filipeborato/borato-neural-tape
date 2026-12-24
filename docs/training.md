@@ -33,7 +33,7 @@ Each profile uses ten 4-second training seeds (0–9) and separate 4-second vali
 
 ## Physical Tape Data
 
-The [Zenodo dataset](https://zenodo.org/records/8085482) includes Akai 4000D Maxell/Scotch captures. Local research used only Maxell 7.5 IPS at 44.1 kHz (`--subset` validates the local partial prefix SHA-256).
+The [Zenodo dataset](https://zenodo.org/records/8085482) includes Akai 4000D Maxell/Scotch captures. The first local research used only Maxell 7.5 IPS at 44.1 kHz (`--subset` validates the local partial prefix SHA-256).
 
 ~~~powershell
 & $python ML/datasets.py AKAI 'AKAI_IPS[7.5]_MAXELL' --subset
@@ -65,4 +65,16 @@ $python = 'build/ml/Scripts/python.exe'
 
 The study resumes completed trials under build/v02, with separate raw windows, resampled pairs, checkpoint files, validation logs, input hashes and results. Start with a new working directory for changed data or training settings. The audit script requires the reproduction outputs. Without --subset, datasets.py verifies the full archive MD5 and streams matched MiniPulse100 WAV members via temporary files. Use only cleared profiles. The seconds option specifies bounded processing windows in full mode. The generic importer detects identical prefixes and malformed pairs. Check recording IDs and near duplicates separately before training.
 
-The [dataset record](https://zenodo.org/records/8085482) distinguishes MiniPulse100 saturation pairs, Mini192kHzPulse100 delay data, Silence noise captures and diagnostic sweeps/sines. The 192 kHz Scotch addition does not establish saturation coverage. Only Maxell 7.5 IPS at 44.1 kHz was verified locally. All other Akai rates are polyphase resamplings of the aligned 44.1 kHz pairs. Upsampling adds no measured bandwidth.
+## 0.2.0 Scotch experiment
+
+Scotch needs the full archive (11,548,002,852 bytes) at build/v02/full/AKAI-full.tar. The script checks the official MD5 before it reads any audio.
+
+~~~powershell
+& $python ML/akai.py --tape scotch
+& $python ML/export.py --akai build/v02/scotch
+& $python Tests/test_export.py
+~~~
+
+Two steps differ from Maxell. Every target, including validation and test, is delayed by 0.048 ms, because it leads the input and a causal model would boost treble to follow it. Train also gets a second copy with weak noise above 1.5 kHz, passed through the [measured response](../validation/akai-scotch-response.json). A 12 dB/octave roll-off is assumed above 12 kHz, where the capture has no usable signal. Selection also rejects models that miss the measured response by 2 dB between 300 Hz and 12 kHz, or that change by 5e-5 between float32 and float64. The float32 check also applies to Maxell reruns. The delay, noise and response check do not.
+
+The [dataset record](https://zenodo.org/records/8085482) distinguishes MiniPulse100 saturation pairs, Mini192kHzPulse100 delay data, Silence noise captures and diagnostic sweeps/sines. The 192 kHz Scotch addition does not establish saturation coverage. Both tapes were verified locally at 44.1 kHz. All other Akai rates are polyphase resamplings of the aligned 44.1 kHz pairs. Upsampling adds no measured bandwidth.

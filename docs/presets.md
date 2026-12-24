@@ -27,7 +27,7 @@ The selector is built into [Borato-NT1-Vector-Master.svg](../assets/Borato-NT1-V
 - `preset-save`: `SAVE` keycap (`Key`) glowing amber when `PresetManager::isModified()` is true and opening an async `AlertWindow` to save user presets.
 - Modified indicator: displays `<Name> *` in amber (`#ffb429`) whenever any of the 9 sound parameters diverges from the active preset snapshot.
 
-The 0.2.0 MODEL display stores its choice separately. [Family comparisons](../validation/family-presets.json) use the existing dry mix at 48 kHz. The four 3.75 IPS presets retain their speed and pass dry on Akai. Choose 7.5 IPS to resume processing. The following original sound design and measurements describe CHOWTape.
+The 0.2.0 MODEL display stores its choice separately. [Family comparisons](../validation/family-presets.json) use the existing dry mix at 48 kHz. On Akai, 3.75 IPS presets use the Scotch tape. Factory levels were matched on CHOWTape. On Akai they stay within 1.7 dB of the dry reference. The following original sound design and measurements describe CHOWTape.
 
 ## 2. Model Characterization (3.75 vs 7.5 IPS and DSP)
 
@@ -94,7 +94,7 @@ Full per-source (`voice`, `drums`, `bass`, `synth`, `piano`, `mix`) and ablation
 
 | Suite / Command | Scope | Observed Result |
 |---|---|---|
-| `ctest --test-dir build/cpu -C Release` | `ShippedModels` (12 models: 6 STD GRU16 + 6 HQ GRU32), `NT1Standalone` (`presetSystem()`, HQ invariance, `STD ↔ HQ` toggle, `PresetBar` interaction) | 2/2 passed |
+| `ctest --test-dir build/cpu -C Release` | `ShippedModels` (24 models: 12 STD GRU16 + 12 HQ GRU32), `NT1Standalone` (`presetSystem()`, HQ invariance, `STD ↔ HQ` toggle, `PresetBar` interaction) | 2/2 passed |
 | `ctest --preset release` (CUDA) | `ShippedModels`, `NeuralEquivalence`, `NT1Standalone` (`Pipeline.cpp` CUDA jobs across all 10 STD presets and HQ at 44.1/48/96 kHz, max error `2.00 × 10⁻⁶`), `CudaCheck` (STD + HQ) | 4/4 passed |
 | `tools/validate_ui_assets.py --cuda` | 1×/2× asset compositing and JUCE captures vs `master` after preset selector & HQ button activation | Passed (`standalone-1x` MAE `0.1553/255`, `standalone-2x` MAE `0.1396/255`) |
 | `Tests/test_controls.py` (CPU & CUDA) | VST3 parameter contract and Bias calibration at 44.1, 48, and 96 kHz | Passed |

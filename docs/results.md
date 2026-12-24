@@ -2,9 +2,9 @@
 
 ## 0.2.0 local evaluation
 
-The [matrix](../validation/model-matrix.csv) records all available packs and missing combinations. The [physical comparison](neural-models.md) and [switching benchmark](realtime-safety.md) use different tests. All 18 pack vectors passed the 5e-5 threshold with maximum error 7.90e-6. The CPU VST3 matched the saved 0.1.0 binary sample-for-sample at center Bias, both speeds, both quality tiers and all three host rates. The 48 kHz REAPER 7.86 CPU Akai project was loaded from a v5 fixture, saved, reopened and rendered. Its output differed from the separate Pedalboard instance by at most 5.96e-8. A separate scripted session clicked the LED menu while an isolated REAPER instance looped audio with its master send off. The project saved before the click held `virtual-tape` and the one saved after held `akai-4000d`, with playback uninterrupted. This is automated state and render verification. Human audition remains open.
+The [matrix](../validation/model-matrix.csv) records all 24 packs. The [physical comparison](neural-models.md) and [switching benchmark](realtime-safety.md) use different tests. All 24 pack vectors passed the 5e-5 threshold with maximum error 7.90e-6. The CPU VST3 matched the saved 0.1.0 binary sample-for-sample at center Bias, both speeds, both quality tiers and all three host rates. The 48 kHz REAPER 7.86 CPU Akai project was loaded from a v5 fixture, saved, reopened and rendered. Its output differed from the separate Pedalboard instance by at most 5.96e-8. A separate scripted session clicked the LED menu while an isolated REAPER instance looped audio with its master send off. The project saved before the click held `virtual-tape` and the one saved after held `akai-4000d`, with playback uninterrupted. This is automated state and render verification. Human audition remains open.
 
-Click the LED above IPS. Compare [CHOWTape](../validation/standalone@1x.png) and [Akai](../validation/akai@1x.png). Local loudness-matched WAVs are under build/v02/listening. [Preset results](../validation/family-presets.json) separate dry fallback from processed comparisons. Evaluate fidelity to aligned captures, blind discrimination and preference separately. No perceptual results have been collected.
+Click the LED above IPS. Compare [CHOWTape](../validation/standalone@1x.png) and [Akai](../validation/akai@1x.png). Local loudness-matched WAVs are under build/v02/listening. [Preset results](../validation/family-presets.json) list the level match for each preset on both models. Evaluate fidelity to aligned captures, blind discrimination and preference separately. No perceptual results have been collected.
 
 ## 0.1.0 historical baseline
 
@@ -32,7 +32,7 @@ Raw data in [metrics.json](../validation/audio/metrics.json). THD measures harmo
 ## Performance
 
 - [CPU-only](../validation/cpu-only.csv), [CPU inside CUDA build](../validation/cpu.csv), and [real-time callback review](realtime-safety.md).
-- [Parity of all 12 shipped models](../validation/shipped.csv) within `5 × 10⁻⁵` of PyTorch (`GRU16` STD and `GRU32` HQ). [Candidates](../validation/neural.csv) and [loss probes](../validation/loss-probes.csv).
+- [Parity of all 24 shipped models](../validation/shipped.csv) within `5 × 10⁻⁵` of PyTorch (`GRU16` STD and `GRU32` HQ). [Candidates](../validation/neural.csv) and [loss probes](../validation/loss-probes.csv).
 - `/arch:AVX2` ([avx2.csv](../validation/avx2.csv)) showed no consistent advantage over standard x64 SSE2 on 256 stereo samples.
 - [GPU execution and limits](gpu-backends.md). Measured impulse delay matches reported PDC.
 

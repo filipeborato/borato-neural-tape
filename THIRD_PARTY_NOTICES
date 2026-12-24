@@ -21,7 +21,7 @@ Upstream code MIT notice in docs/neural-tape-MIT.txt.
 Magnetic Tape Recorder Dataset, https://doi.org/10.5281/zenodo.8085482
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Local research uses time-aligned excerpts, subset selection and segmentation.
-New Maxell packs use 44.1 kHz pilot alignment, segmentation, resampling
+New Maxell and Scotch packs use 44.1 kHz pilot alignment, segmentation, resampling
 and local training from scratch or fine-tuning. Underlying SignalTrain LA2A
 data by Benjamin Colburn and Scott Hawley, CC BY 4.0.
 https://doi.org/10.5281/zenodo.3824876

@@ -6,7 +6,7 @@ The host receives JUCE parameters with `versionHint` 2. XML state versioning is 
 |---|---|---|---|
 | `inputDb` | -12…+12 dB | 0 | Excitation into the processed path |
 | `driveDb` | -12…+12 dB | 0 | Gain before the GRU, inverse gain after transport |
-| `bias` | 0…1 | 0.5 | Conditioned response to CHOWTape Tape Bias, neutral at center |
+| `bias` | 0…1 | 0.5 | CHOWTape: conditioned response to its Tape Bias. Akai: modelled from published tape curves. Neutral at center |
 | `mix` | 0…1 | 0.5 | Linear dry/wet interpolation |
 | `outputDb` | -12…+12 dB | 0 | Gain after mixing |
 | `wow` | 0…1 | 0 | Up to 4 ms delay swing, 0.4 or 0.8 Hz rate |
@@ -31,4 +31,4 @@ Version 5 adds `modelFamily` to the session. It is a per-instance preference out
 
 The XML also saves backend, device and optional preset name. Through v4 the family defaults to virtual-tape. V5 requires all 11 distinct parameters, finite in-range values, a valid backend/device and a consistent model ID. Invalid input is checked before replacing state. Recurrent state, delay memory and pending work are transient. Restoration before the first audio block selects the requested family immediately. Later changes use the live transition.
 
-Akai uses Maxell 7.5 IPS. A missing profile preserves the saved family and passes latency-compensated dry audio, including when a preset requests 3.75 IPS. On Akai, Bias maps 0…1 to -5…+5 dB of tape bias, using published curves for Maxell UD50/35. It is modelled, is neutral at 0.5, and is not a measurement of the recorder. Drive applies compensated excitation. Wow, Flutter and Hiss are creative effects shared by both families. No measured Akai transport or noise synthesis is claimed.
+Akai uses Scotch at 3.75 IPS and Maxell at 7.5 IPS, so `tapeSpeed` changes tape and speed together. An unsupported host rate preserves the saved family and passes dry audio. On Akai, Bias maps 0…1 to -5…+5 dB of tape bias, using published curves for Maxell UD50/35. It is modelled, is neutral at 0.5, and is not a measurement of the recorder. Drive applies compensated excitation. Wow, Flutter and Hiss are creative effects shared by both families. No measured Akai transport or noise synthesis is claimed.

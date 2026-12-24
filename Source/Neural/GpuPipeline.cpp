@@ -191,7 +191,7 @@ Frame GpuPipeline::exchange(Frame input, int channels, bool offline) noexcept
     {
         const auto& pair = akai ? cpu.akai : cpu.chow;
         const auto& pairHq = akai ? cpu.akaiHq : cpu.chowHq;
-        const float speed = akai ? cpu.akaiSpeed(output.settings.speed, output.hq) : output.settings.speed;
+        const float speed = output.settings.speed;
         if (output.hq)
         {
             float processed[2][2]{};

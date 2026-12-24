@@ -9,7 +9,7 @@ namespace nt1
 struct Frame
 {
     Controls settings;
-    bool hq = false, priming = false, unavailable = false;
+    bool hq = false, priming = false;
     float akai = 0;
     float dry[2]{}, dryAligned[2]{}, neural[2]{}, correction[2]{};
     float neuralHq[2][2]{}, correctionHq[2][2]{};

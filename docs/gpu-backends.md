@@ -18,8 +18,8 @@ Because CPU inference still executes continuously for safety verification and st
 
 ## Measurements
 
-- [CudaCheck](../validation/cuda.csv) on RTX 4060 (500 stereo jobs of 128 frames at 48 kHz): mean `109.8 µs`, p95 `241.1 µs`, p99 `382.2 µs`, max `442.2 µs`; max discrepancy vs C++ CPU reference `1.37 × 10⁻⁶` (STD) and `3.16 × 10⁻⁶` (HQ).
-- [Pipeline test](../validation/pipeline.csv): verified CPU-vs-GPU parity across 44.1, 48, and 96 kHz, 1 and 2 channels, buffer sizes 64–1,024, invalid-device fallback and recovery, all 10 factory presets in STD, and HQ mode across 44.1/48/96 kHz (`max_error <= 2.00 × 10⁻⁶`).
+- [CudaCheck](../validation/cuda.csv) on RTX 4060 (500 stereo jobs of 128 frames at 48 kHz): mean `111.0 µs`, p95 `193.2 µs`, p99 `351.5 µs`, max `394.1 µs`; max discrepancy vs C++ CPU reference `1.37 × 10⁻⁶` (STD) and `3.16 × 10⁻⁶` (HQ).
+- [Pipeline test](../validation/pipeline.csv): verified CPU-vs-GPU parity across 44.1, 48, and 96 kHz, 1 and 2 channels, buffer sizes 64–1,024, invalid-device fallback and recovery, all 10 factory presets in STD, and HQ mode across 44.1/48/96 kHz (`max_error <= 2.21 × 10⁻⁶`).
 - [nvidia-smi telemetry](../validation/device.csv) during an earlier run showed 0–45% GPU utilization and 2,265–2,625 MiB total board memory (including desktop and other apps). Multi-GPU setups, hot device removal, and heavy concurrent CUDA instances have not been benchmarked.
 
 ## 0.2.0 scope

@@ -1,5 +1,5 @@
 index 0
-binary build/BoratoNT1_artefacts/Release/VST3/Borato NT-1.vst3/Contents/x86_64-win/Borato NT-1.vst3<1104765692{ABCDEF019182FAEB426F7261424E7431
+binary build/cpu/BoratoNT1_artefacts/Release/VST3/Borato NT-1.vst3/Contents/x86_64-win/Borato NT-1.vst3<1104765692{ABCDEF019182FAEB426F7261424E7431
 num_params 14
 0 INPUT 0.583333
 1 DRIVE 0.700000

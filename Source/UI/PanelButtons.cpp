@@ -53,9 +53,7 @@ bool PanelButtons::refresh()
     cpu.setToggleState(backend == Backend::cpu, dontSendNotification);
     gpu.setToggleState(backend == Backend::gpu, dontSendNotification);
     power.setToggleState(on, dontSendNotification);
-    const bool slowReady = !akai || status.akai[hq][0];
-    slow.setEnabled(slowReady);
-    slow.setTooltip(!slowReady ? "No Akai pack at 3.75 IPS." : akai ? "Scotch 3.75 IPS" : "3.75 IPS");
+    slow.setTooltip(akai ? "Scotch 3.75 IPS" : "3.75 IPS");
     fast.setTooltip(akai ? "Maxell 7.5 IPS" : "7.5 IPS");
     slow.setToggleState(!ips, dontSendNotification);
     fast.setToggleState(ips, dontSendNotification);

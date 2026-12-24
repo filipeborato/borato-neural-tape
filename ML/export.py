@@ -9,7 +9,7 @@ import torch
 
 from teacher import RATES, HQ_RATES, SPEEDS, HASH
 from train import TapeGRU, RUNS
-from packs import pack
+from packs import pack, parity_input
 
 CHECK = Path("build/vectors")
 
@@ -27,11 +27,7 @@ def export(name, metadata=None, runs=RUNS):
         raise ValueError("Invalid weight pack")
     raw = flat.tobytes()
     (CHECK / (name+".bin")).write_bytes(raw)
-    x = torch.randn(4,2048,generator=torch.Generator().manual_seed(123))*.4
-    x[0].zero_()
-    x[1].zero_()
-    x[1,0] = 1
-    x[2] = torch.sin(torch.arange(2048)*.134)
+    x = parity_input()
     y, _ = net(x)
     torch.stack((x,y)).numpy().astype("<f4").tofile(CHECK / (name+".test"))
     if metadata:
@@ -60,10 +56,11 @@ def publish_akai(work):
         if not result["passed"]:
             raise ValueError(f"Validation failed: {report}")
         name = result["selected"]
-        meta = pack("akai-4000d","Maxell",7.5,result["rate"],result["hidden"])
+        tape, ips = result.get("tape","maxell"), result.get("ips",7.5)
+        meta = pack("akai-4000d",tape.title(),ips,result["rate"],result["hidden"])
         runs = work / "build/runs"
         sha = hashlib.sha256((runs / (name+".pt")).read_bytes()).hexdigest()
-        if sha != result["checkpoint_sha256"] or not name.startswith(f"maxell-{meta['rate']}-{meta['hidden']}-"):
+        if sha != result["checkpoint_sha256"] or not name.startswith(f"{tape}-{meta['rate']}-{meta['hidden']}-"):
             raise ValueError("Checkpoint does not match validation")
         meta["checkpoint_sha256"] = sha
         meta["training"] = json.loads((work/f"validation/{name}.json").read_text())
@@ -75,7 +72,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--publish",action="store_true",help="package the selected six NT-1 STD models")
     cli.add_argument("--publish-hq",action="store_true",help="package the selected six NT-1 HQ GRU32 models")
-    cli.add_argument("--akai",type=Path,help="Verified Maxell experiment directory")
+    cli.add_argument("--akai",type=Path,help="Verified experiment directory of one tape")
     args = cli.parse_args()
     torch.set_num_threads(1)
     CHECK.mkdir(exist_ok=True)

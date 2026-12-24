@@ -18,7 +18,6 @@ public:
 private:
     void bindKnobs();
     void openModelMenu();
-    bool akaiAvailable() const;
     void timerCallback() override;
     friend bool capture();
     TooltipWindow tooltips{this, 700};

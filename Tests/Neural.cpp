@@ -82,5 +82,5 @@ int main(int argc, char** argv)
             return 1;
         ++count;
     }
-    return count < (argc == 3 ? 18 : 6) || !out ? 1 : 0;
+    return count < (argc == 3 ? 24 : 6) || !out ? 1 : 0;
 }

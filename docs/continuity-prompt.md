@@ -21,4 +21,4 @@ Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of
 
 ## Open priorities
 
-Read [the progress log](v0.2.0-progress.md) and [model matrix](../validation/model-matrix.csv). Keep the upper LED as the model selector. Preserve virtual-tape sessions, the Akai CPU fallback and the unavailable-profile dry path. Obtain independently authorized Scotch 3.75 IPS pairs and recording IDs before extending coverage. Repeat the physical evaluation on source-disjoint data. Keep human listening and distribution clearance pending. Review serial deadline misses and 96 kHz HQ costs before recommending live use.
+Read [the progress log](v0.2.0-progress.md) and [model matrix](../validation/model-matrix.csv). Keep the upper LED as the model selector. Preserve virtual-tape sessions, the Akai CPU fallback and dry audio at unsupported rates. Resolve recording IDs before extending coverage. Real GPU offload has its own [spec](gpu-offload-spec.md). Repeat the physical evaluation on source-disjoint data. Keep human listening and distribution clearance pending. Review serial deadline misses and 96 kHz HQ costs before recommending live use.

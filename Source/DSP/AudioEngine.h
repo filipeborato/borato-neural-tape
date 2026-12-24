@@ -23,7 +23,7 @@ private:
     void update(Controls, bool initialise) noexcept;
     Controls next() noexcept;
     void render(juce::AudioBuffer<float>&, bool offline) noexcept;
-    void select(Controls&, bool initialise) noexcept;
+    void select(bool initialise) noexcept;
 
     Telemetry& meters;
     Preferences& preferences;
@@ -41,7 +41,6 @@ private:
     float input[2]{}, output[2]{}, coefficient = 0;
     int rate = 0, maxBlockSize = 0;
     int warmup = 0;
-    bool missing = false, holdDry = false, drySettled = false;
     bool activeHq = false, wantAkai = false, firstBlock = true;
 };
 } // namespace nt1

@@ -284,58 +284,39 @@ bool familySwitch(int rate, bool hq)
     }
     if (a.meters.akaiMix != 1.f || a.getLatencySamples() != delay)
         return false;
-    a.state.getParameter(nt1::param::speed)->setValueNotifyingHost(0);
+    // IPS changes crossfade between the two Akai tapes. They never click.
+    for (int n = 0; n < 24; ++n)
+    {
+        a.state.getParameter(nt1::param::speed)->setValueNotifyingHost(n / 4 % 2 ? 1.f : 0.f);
+        Block block(2, 512);
+        block.clear();
+        for (int i = 0; i < 512; ++i)
+            block.setSample(0, i, .12f * std::sin(pos++ * .15f));
+        a.processBlock(block, midi);
+        for (int i = 0; i < 512; ++i)
+        {
+            const float y = block.getSample(0, i);
+            if (!std::isfinite(y) || std::abs(y - last) > .08f)
+                return false;
+            last = y;
+        }
+        if (a.meters.akaiMix != 1.f)
+            return false;
+    }
+
+    // Without a pack for the host rate, Akai passes exact dry audio and keeps the saved family.
+    Tape missing;
+    missing.selectFamily(nt1::Family::akai);
+    missing.state.getParameter("mix")->setValueNotifyingHost(1);
+    missing.prepareToPlay(22050, 256);
     ref.clear();
-    a.processBlock(ref, midi);
+    missing.processBlock(ref, midi);
+    const int offset = missing.getLatencySamples();
     ref.clear();
     ref.setSample(0, 0, .25f);
-    a.processBlock(ref, midi);
-    if (!a.meters.dry || ref.getSample(0, delay) != .25f || a.preferences.family != nt1::Family::akai)
-        return false;
-    a.selectFamily(nt1::Family::chow);
-    ref.clear();
-    ref.setSample(0, 100, .25f);
-    a.processBlock(ref, midi);
-    if (ref.getSample(0, delay + 100) != .25f)
-        return false;
-    a.state.getParameter("bypass")->setValueNotifyingHost(1);
-    ref.clear();
-    a.processBlock(ref, midi);
-    a.selectFamily(nt1::Family::akai);
-    a.state.getParameter("bypass")->setValueNotifyingHost(0);
-    ref.clear();
-    ref.setSample(0, rate / 100, .25f);
-    a.processBlock(ref, midi);
-    if (ref.getSample(0, delay + rate / 100) != .25f)
-        return false;
-
-    // Selecting a missing Akai profile must fade like Bypass without leaking the 7.5 IPS pack.
-    Tape bypassed, missing;
-    Block x(2, 4096), y(2, 4096);
-    for (auto* t : {&bypassed, &missing})
-    {
-        t->state.getParameter("mix")->setValueNotifyingHost(1);
-        t->state.getParameter("quality")->setValueNotifyingHost(hq ? 1.f : 0.f);
-        t->state.getParameter(nt1::param::speed)->setValueNotifyingHost(0);
-        t->prepareToPlay(rate, 256);
-    }
-    // Two passes after the request cover hold, ramp and PDC at 96 kHz.
-    for (int pass = 0; pass < 3; ++pass)
-    {
-        for (int ch = 0; ch < 2; ++ch)
-            for (int i = 0; i < 4096; ++i)
-                x.setSample(ch, i, .12f * std::sin((pass * 4096 + i) * .15f));
-        y.makeCopyOf(x);
-        bypassed.processBlock(x, midi);
-        missing.processBlock(y, midi);
-        for (int ch = 0; ch < 2; ++ch)
-            for (int i = 0; i < 4096; ++i)
-                if (std::abs(x.getSample(ch, i) - y.getSample(ch, i)) > 1e-6f)
-                    return false;
-        bypassed.state.getParameter("bypass")->setValueNotifyingHost(1);
-        missing.selectFamily(nt1::Family::akai);
-    }
-    return missing.meters.dry && missing.meters.akaiMix == 1.f;
+    missing.processBlock(ref, midi);
+    return missing.meters.effective == nt1::Backend::unavailable && ref.getSample(0, offset) == .25f &&
+           missing.preferences.family == nt1::Family::akai;
 }
 
 void measure(std::ostream& out, int rate, int frames, int channels, int instances, int mode = -1)
