@@ -63,8 +63,8 @@ endforeach()
 juce_add_binary_data(TapeWeights HEADER_NAME TapeWeights.h NAMESPACE TapeWeights SOURCES ${weights})
 target_sources(BoratoNT1 PRIVATE
     Source/PluginProcessor.cpp Source/PluginEditor.cpp
-    Source/UI/Artwork.cpp Source/UI/Panel.cpp Source/UI/PanelButtons.cpp
-    Source/Parameters/ParameterLayout.cpp
+    Source/UI/Artwork.cpp Source/UI/Panel.cpp Source/UI/PanelButtons.cpp Source/UI/PresetBar.cpp
+    Source/Parameters/ParameterLayout.cpp Source/Parameters/Presets.cpp
     Source/Neural/CpuNeuralBackend.cpp Source/Neural/GpuPipeline.cpp Source/DSP/AudioEngine.cpp)
 target_include_directories(BoratoNT1 PRIVATE Source)
 

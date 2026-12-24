@@ -33,6 +33,120 @@ bool recall()
            migrated.getChild(1)["id"].toString() == "bypass" && float(migrated.getChild(1)["value"]) == 1.f;
 }
 
+bool presetSystem()
+{
+    const auto& factory = nt1::PresetManager::factoryPresets();
+    if (factory.size() != 10)
+        return false;
+    const char* expectedNames[]{"Studio Master",   "Analog Glue", "Warm Reel",     "Driven Tape",
+                                "Vintage Console", "Worn Tape",   "Dream Reel",    "Lo-Fi Archive",
+                                "Parallel Tape",   "Neutral Reference"};
+    for (size_t i = 0; i < factory.size(); ++i)
+    {
+        if (factory[i].name != expectedNames[i] || !factory[i].factory)
+            return false;
+        const auto xml = nt1::PresetManager::toXmlString(factory[i]);
+        if (xml.contains("backend") || xml.contains("device") || xml.contains("requestGpu") ||
+            xml.contains("quality") || xml.contains("bypass"))
+            return false;
+        auto parsed = nt1::PresetManager::fromXmlString(xml);
+        if (!parsed || parsed->name != factory[i].name)
+            return false;
+    }
+    if (nt1::PresetManager::fromXmlString("<NT1 version=\"3\"/>").has_value() ||
+        nt1::PresetManager::fromXmlString("<NT1Preset version=\"99\" name=\"bad\"/>").has_value())
+        return false;
+
+    const auto tempDir =
+        juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("nt1-preset-test");
+    tempDir.deleteRecursively();
+
+    Tape a;
+    a.preferences.requestGpu = true;
+    a.preferences.device = 1;
+    a.state.getParameter(nt1::param::bypass)->setValueNotifyingHost(1.f);
+    nt1::PresetManager mgrA(a.state, tempDir);
+    if (mgrA.count() != 10 || mgrA.displayLabel() != "Default")
+        return false;
+    if (!mgrA.applyPresetByName("Warm Reel"))
+        return false;
+    // Applying a sound preset must preserve hardware preferences and bypass.
+    if (!a.preferences.requestGpu || a.preferences.device != 1 ||
+        a.state.getRawParameterValue(nt1::param::bypass)->load() < .5f ||
+        mgrA.isModified() || mgrA.displayLabel() != "Warm Reel")
+        return false;
+
+    a.state.getParameter("driveDb")->setValueNotifyingHost(.9f);
+    if (!mgrA.isModified() || mgrA.displayLabel() != "Warm Reel *")
+        return false;
+    if (mgrA.saveUserPreset("Studio Master")) // Must not overwrite a factory preset
+        return false;
+    if (!mgrA.saveUserPreset("Test User Tape") || mgrA.count() != 11 || mgrA.isModified() ||
+        mgrA.displayLabel() != "Test User Tape")
+        return false;
+
+    // Reload user preset from disk in a second manager and verify no hardware state leak
+    Tape b;
+    nt1::PresetManager mgrB(b.state, tempDir);
+    if (mgrB.count() != 11 || !mgrB.applyPresetByName("Test User Tape") || b.preferences.requestGpu ||
+        b.preferences.device != 0)
+        return false;
+    if (!mgrB.deleteUserPreset(10) || mgrB.count() != 10)
+        return false;
+    tempDir.deleteRecursively();
+
+    // APVTS host state roundtrip with preset name + modified flag + backward compatibility
+    Tape hostSrc, hostDst;
+    hostSrc.presets.applyPresetByName("Driven Tape");
+    hostSrc.state.getParameter("mix")->setValueNotifyingHost(.75f);
+    juce::MemoryBlock stateBytes;
+    hostSrc.getStateInformation(stateBytes);
+    hostDst.setStateInformation(stateBytes.getData(), int(stateBytes.getSize()));
+    if (hostDst.presets.currentName() != "Driven Tape" || !hostDst.presets.isModified() ||
+        std::abs(hostDst.state.getRawParameterValue("mix")->load() - .75f) > 1e-4f)
+        return false;
+
+    // Switching continuously across all 10 presets at 44.1 / 48 / 96 kHz without clicks or NaNs
+    for (int rate : {44100, 48000, 96000})
+    {
+        Tape switcher;
+        juce::MidiBuffer midi;
+        switcher.prepareToPlay(rate, 256);
+        Block buf(2, 256);
+        float prevSample = 0.f;
+        float maxStep = 0.f;
+        for (int p = 0; p < 10; ++p)
+        {
+            switcher.presets.applyPreset(p);
+            for (int blk = 0; blk < 12; ++blk)
+            {
+                for (int i = 0; i < 256; ++i)
+                {
+                    const float s = .25f * std::sin(2.f * juce::MathConstants<float>::pi * 220.f *
+                                                    float((p * 12 + blk) * 256 + i) / float(rate));
+                    buf.setSample(0, i, s);
+                    buf.setSample(1, i, s);
+                }
+                switcher.processBlock(buf, midi);
+                for (int ch = 0; ch < 2; ++ch)
+                    for (int i = 0; i < 256; ++i)
+                    {
+                        const float v = buf.getSample(ch, i);
+                        if (!std::isfinite(v))
+                            return false;
+                        if (ch == 0 && (p > 0 || blk > 1))
+                            maxStep = std::max(maxStep, std::abs(v - prevSample));
+                        if (ch == 0)
+                            prevSample = v;
+                    }
+            }
+        }
+        if (maxStep > 0.25f)
+            return false;
+    }
+    return true;
+}
+
 bool invariant(int rate)
 {
     Tape tape;
@@ -104,7 +218,7 @@ void measure(std::ostream& out, int rate, int frames, int channels, int instance
 
 bool checkProcessing()
 {
-    if (!recall())
+    if (!recall() || !presetSystem())
         return false;
     std::ofstream out("validation/cpu.csv");
     out << "rate,frames,channels,instances,deadline_us,mean_us,p95_us,p99_us,worst_us,wall_percent,misses,"

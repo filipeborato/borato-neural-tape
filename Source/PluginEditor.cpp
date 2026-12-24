@@ -60,6 +60,7 @@ void Editor::bindKnobs()
 void Editor::timerCallback()
 {
     const auto powered = buttons.refresh();
+    presetBar.refresh();
     String status;
     if (processor.preferences.requestGpu && processor.meters.gpuCompiled &&
         processor.meters.effective == Backend::cpu)

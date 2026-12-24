@@ -1,2 +1,2 @@
 device,jobs,frames,mean_us,p95_us,p99_us,worst_us,max_error
-NVIDIA GeForce RTX 4060,500,128,99.2388,154.8,290.7,410.3,1.37091e-06
+NVIDIA GeForce RTX 4060,500,128,100.888,155.4,332.7,362.5,1.37091e-06

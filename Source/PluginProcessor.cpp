@@ -42,6 +42,7 @@ void Tape::getStateInformation(MemoryBlock& bytes)
     tree.setProperty("backend", preferences.requestGpu.load() ? "gpu" : "cpu", nullptr);
     tree.setProperty("device", preferences.device.load(), nullptr);
     tree.setProperty("model", "nt1-chow-gru16-v1", nullptr);
+    presets.writeToState(tree);
     if (auto xml = tree.createXml())
         copyXmlToBinary(*xml, bytes);
 }
@@ -56,6 +57,7 @@ void Tape::setStateInformation(const void* bytes, int size)
         preferences.device = jlimit(0, 999, int(tree["device"]));
         preferences.requestGpu = tree["backend"].toString() == "gpu";
         state.replaceState(tree);
+        presets.syncFromState(tree);
     }
 }
 

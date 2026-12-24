@@ -50,6 +50,7 @@ O CTest ShippedModels compara os pesos distribuídos com os vetores gerados no P
 ## Documentação
 
 - [Arquitetura](docs/architecture.md) e [contrato APVTS e migração](docs/parameter-contract.md)
+- [Presets e harness de validação](docs/presets.md)
 - [Pesquisa e seleção do modelo](docs/neural-models.md) e [como treinar](docs/training.md)
 - [GPU e PDC](docs/gpu-backends.md), [revisão de tempo real](docs/realtime-safety.md) e [validação](docs/results.md)
 - [Licenças](docs/licenses.md), [AGPLv3](LICENSE) e [avisos de terceiros](THIRD_PARTY_NOTICES)

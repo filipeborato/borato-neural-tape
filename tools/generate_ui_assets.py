@@ -16,7 +16,7 @@ MASTER = ROOT / "assets/Borato-NT1-Vector-Master.svg"
 OUT = ROOT / "assets/generated"
 CHECK = ROOT / "validation"
 KNOBS = "input drive bias mix output wow flutter hiss".split()
-BUTTONS = "cpu-toggle gpu-toggle power-switch speed-375 speed-75 quality-std quality-hq".split()
+BUTTONS = "cpu-toggle gpu-toggle power-switch speed-375 speed-75 quality-std quality-hq preset-prev preset-next preset-save".split()
 SIDES = ("left", "right")
 ET.register_namespace("", "http://www.w3.org/2000/svg")
 
@@ -34,7 +34,7 @@ def generate():
     ids = {e.get("id"): e for e in svg.iter() if e.get("id")}
     assert len(ids) == len(svg.findall(".//*[@id]"))
     for name in ["chassis-static", "brushed-metal-texture", "header-static", "transport-static",
-                 "model-panel-static", "model-led-display", *BUTTONS]:
+                 "model-panel-static", "model-led-display", "preset-bezel", *BUTTONS]:
         assert ids[name].tag.endswith("}g"), name
     parents = {c: p for p in svg.iter() for c in p}
     defs = svg.find("{http://www.w3.org/2000/svg}defs")
@@ -87,7 +87,7 @@ def generate():
     display = ids["model-led-display"]
     window = display[-1]
     assert [len(e) for e in window] == [0, 392, 111, 111, 222, 0, 0]
-    static = [ids[k] for k in ["chassis-static", "header-static", "cpu-gpu-bezel"]]
+    static = [ids[k] for k in ["chassis-static", "header-static", "preset-bezel", "cpu-gpu-bezel"]]
     export("reels", "transport-static", [ids["transport-static"]])
     static += [e for e in ids["model-panel-static"] if e != display] + display[:4] + window[:2]
     centres = [(228,650), (529,650), (830,650), (1131,650), (1432,650), (555,874), (830,874), (1105,874)]
@@ -152,7 +152,16 @@ def generate():
         x,y,_ = transform(button)
         cpu = key.endswith("toggle")
         power = key == "power-switch"
-        data["hit"][key] = ([x+3,y+3,77,36] if cpu else [x,y,49,69] if power else [x,y,102,47])
+        preset_btn = key.startswith("preset-")
+        if cpu:
+            data["hit"][key] = [x+3, y+3, 77, 36]
+        elif power:
+            data["hit"][key] = [x, y, 49, 69]
+        elif preset_btn:
+            w = 77 if key == "preset-save" else 38
+            data["hit"][key] = [x+1, y+3, w, 35]
+        else:
+            data["hit"][key] = [x, y, 102, 47]
         for state in ("active","inactive","pressed","disabled"):
             active = state in ("active","pressed")
             brightness = {"pressed":0.79,"disabled":0.81}.get(state,1)
@@ -163,6 +172,24 @@ def generate():
                 if not active:
                     for e in button[5:11]:
                         e.set("opacity","0.3")
+            elif preset_btn:
+                button[:] = deepcopy(original)
+                if active:
+                    swap = {
+                        "url(#keycap-silver-rim)": "url(#keycap-orange-rim)",
+                        "url(#keycap-silver-face)": "url(#keycap-orange-face)",
+                        "#585046": "#561904",
+                        "#cec4b6": "#d45418",
+                        "#857b70": "#882b06",
+                        "#f4eee5": "#f69e63",
+                        "#131211": "#fff9ee",
+                    }
+                    for elem in button:
+                        for attr in ("fill", "stroke"):
+                            val = elem.get(attr)
+                            if val in swap:
+                                elem.set(attr, swap[val])
+                    button[-1].set("filter", "url(#txt-glow-warm)")
             else:
                 # Use the original matching keycap including its lighting and type.
                 source = ("cpu-toggle" if active else "gpu-toggle") if cpu else ("speed-75" if active else "speed-375")

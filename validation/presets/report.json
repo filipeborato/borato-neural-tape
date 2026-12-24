@@ -1,0 +1,1468 @@
+{
+  "cpu_vst3": "build\\cpu\\BoratoNT1_artefacts\\Release\\VST3\\Borato NT-1.vst3\\Contents\\x86_64-win\\Borato NT-1.vst3",
+  "cuda_vst3": "build\\BoratoNT1_artefacts\\Release\\VST3\\Borato NT-1.vst3\\Contents\\x86_64-win\\Borato NT-1.vst3",
+  "rates": {},
+  "presets": {
+    "Studio Master": {
+      "parameters": {
+        "input_db": 0.5,
+        "drive_db": 1.5,
+        "bias": 0.68,
+        "mix": 1.0,
+        "output_db": 1.45,
+        "wow": 0.0,
+        "flutter": 0.0,
+        "hiss": 0.0,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.209,
+          "spectral_db": {
+            "low_40_180": -0.543,
+            "mid_200_2k": 0.79,
+            "pres_2k_6k": 0.035,
+            "air_6k_16k": -0.11
+          },
+          "harmonics": {
+            "thd_pct": 1.452,
+            "thd_db": -36.76,
+            "h2_dbc": -42.36,
+            "h3_dbc": -38.33,
+            "h4_dbc": -58.24,
+            "h5_dbc": -55.61,
+            "full_thdn_mod_db": -36.76
+          },
+          "transients_drums": {
+            "delta_peak_db": -0.915,
+            "delta_rms_db": -0.624,
+            "crest_in_db": 18.09,
+            "crest_out_db": 17.798,
+            "delta_crest_db": -0.291
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "48000": {
+          "delta_lufs_mix": 0.005,
+          "spectral_db": {
+            "low_40_180": -0.549,
+            "mid_200_2k": 0.437,
+            "pres_2k_6k": -0.201,
+            "air_6k_16k": -0.285
+          },
+          "harmonics": {
+            "thd_pct": 1.37,
+            "thd_db": -37.27,
+            "h2_dbc": -40.5,
+            "h3_dbc": -40.54,
+            "h4_dbc": -52.06,
+            "h5_dbc": -56.29,
+            "full_thdn_mod_db": -37.26
+          },
+          "transients_drums": {
+            "delta_peak_db": -0.601,
+            "delta_rms_db": -0.323,
+            "crest_in_db": 17.219,
+            "crest_out_db": 16.94,
+            "delta_crest_db": -0.279
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "96000": {
+          "delta_lufs_mix": -0.032,
+          "spectral_db": {
+            "low_40_180": -0.691,
+            "mid_200_2k": 0.576,
+            "pres_2k_6k": -0.022,
+            "air_6k_16k": -0.375
+          },
+          "harmonics": {
+            "thd_pct": 1.395,
+            "thd_db": -37.11,
+            "h2_dbc": -47.5,
+            "h3_dbc": -37.56,
+            "h4_dbc": -81.69,
+            "h5_dbc": -59.7,
+            "full_thdn_mod_db": -37.11
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.06,
+            "delta_rms_db": -0.797,
+            "crest_in_db": 18.419,
+            "crest_out_db": 17.156,
+            "delta_crest_db": -1.263
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.373,
+          "delta_rms_db": 0.391,
+          "delta_crest_db": -0.904,
+          "peak_out_dbfs": -4.23
+        },
+        "drums": {
+          "delta_lufs": -0.183,
+          "delta_rms_db": -0.323,
+          "delta_crest_db": -0.279,
+          "peak_out_dbfs": -2.1
+        },
+        "bass": {
+          "delta_lufs": -0.272,
+          "delta_rms_db": -0.428,
+          "delta_crest_db": 2.421,
+          "peak_out_dbfs": -4.8
+        },
+        "synth": {
+          "delta_lufs": 0.629,
+          "delta_rms_db": 0.625,
+          "delta_crest_db": -0.503,
+          "peak_out_dbfs": -6.16
+        },
+        "piano": {
+          "delta_lufs": 0.381,
+          "delta_rms_db": 0.361,
+          "delta_crest_db": -0.33,
+          "peak_out_dbfs": -3.17
+        },
+        "mix": {
+          "delta_lufs": 0.005,
+          "delta_rms_db": -0.215,
+          "delta_crest_db": -0.054,
+          "peak_out_dbfs": -3.69
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.006666,
+        "drive_db": 0.00237,
+        "bias": 0.004127,
+        "output_db": 0.018882,
+        "tape_speed": 0.027068
+      }
+    },
+    "Analog Glue": {
+      "parameters": {
+        "input_db": 2.8,
+        "drive_db": 6.2,
+        "bias": 0.52,
+        "mix": 0.88,
+        "output_db": -0.03,
+        "wow": 0.0,
+        "flutter": 0.0,
+        "hiss": 0.02,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.053,
+          "spectral_db": {
+            "low_40_180": -1.045,
+            "mid_200_2k": 0.817,
+            "pres_2k_6k": -0.081,
+            "air_6k_16k": -0.35
+          },
+          "harmonics": {
+            "thd_pct": 3.039,
+            "thd_db": -30.35,
+            "h2_dbc": -41.13,
+            "h3_dbc": -30.77,
+            "h4_dbc": -59.23,
+            "h5_dbc": -52.16,
+            "full_thdn_mod_db": -30.35
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.01,
+            "delta_rms_db": -0.947,
+            "crest_in_db": 18.09,
+            "crest_out_db": 17.026,
+            "delta_crest_db": -1.063
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "48000": {
+          "delta_lufs_mix": -0.005,
+          "spectral_db": {
+            "low_40_180": -0.713,
+            "mid_200_2k": 0.543,
+            "pres_2k_6k": -0.336,
+            "air_6k_16k": -0.559
+          },
+          "harmonics": {
+            "thd_pct": 3.148,
+            "thd_db": -30.04,
+            "h2_dbc": -46.35,
+            "h3_dbc": -30.17,
+            "h4_dbc": -59.45,
+            "h5_dbc": -55.53,
+            "full_thdn_mod_db": -30.04
+          },
+          "transients_drums": {
+            "delta_peak_db": -1.716,
+            "delta_rms_db": -0.518,
+            "crest_in_db": 17.219,
+            "crest_out_db": 16.021,
+            "delta_crest_db": -1.197
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "96000": {
+          "delta_lufs_mix": 0.073,
+          "spectral_db": {
+            "low_40_180": -0.74,
+            "mid_200_2k": 0.757,
+            "pres_2k_6k": 0.065,
+            "air_6k_16k": -0.415
+          },
+          "harmonics": {
+            "thd_pct": 2.873,
+            "thd_db": -30.83,
+            "h2_dbc": -44.73,
+            "h3_dbc": -31.03,
+            "h4_dbc": -63.62,
+            "h5_dbc": -56.55,
+            "full_thdn_mod_db": -30.83
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.829,
+            "delta_rms_db": -0.685,
+            "crest_in_db": 18.419,
+            "crest_out_db": 16.275,
+            "delta_crest_db": -2.144
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.001
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.722,
+          "delta_rms_db": 0.749,
+          "delta_crest_db": -2.1,
+          "peak_out_dbfs": -5.07
+        },
+        "drums": {
+          "delta_lufs": -0.29,
+          "delta_rms_db": -0.518,
+          "delta_crest_db": -1.197,
+          "peak_out_dbfs": -3.22
+        },
+        "bass": {
+          "delta_lufs": -0.871,
+          "delta_rms_db": -0.954,
+          "delta_crest_db": 1.726,
+          "peak_out_dbfs": -6.02
+        },
+        "synth": {
+          "delta_lufs": 0.813,
+          "delta_rms_db": 0.805,
+          "delta_crest_db": -1.486,
+          "peak_out_dbfs": -6.97
+        },
+        "piano": {
+          "delta_lufs": 0.444,
+          "delta_rms_db": 0.425,
+          "delta_crest_db": -1.822,
+          "peak_out_dbfs": -4.6
+        },
+        "mix": {
+          "delta_lufs": -0.005,
+          "delta_rms_db": -0.267,
+          "delta_crest_db": -1.105,
+          "peak_out_dbfs": -4.79
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.028687,
+        "drive_db": 0.013454,
+        "bias": 0.000552,
+        "mix": 0.014294,
+        "output_db": 0.000338,
+        "hiss": 1e-05,
+        "tape_speed": 0.025094
+      }
+    },
+    "Warm Reel": {
+      "parameters": {
+        "input_db": 2.0,
+        "drive_db": 4.8,
+        "bias": 0.4,
+        "mix": 1.0,
+        "output_db": -0.22,
+        "wow": 0.14,
+        "flutter": 0.06,
+        "hiss": 0.08,
+        "tape_speed": "3.75 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.032,
+          "spectral_db": {
+            "low_40_180": -0.599,
+            "mid_200_2k": 0.724,
+            "pres_2k_6k": -1.502,
+            "air_6k_16k": -3.222
+          },
+          "harmonics": {
+            "thd_pct": 1.387,
+            "thd_db": -37.16,
+            "h2_dbc": -41.43,
+            "h3_dbc": -39.46,
+            "h4_dbc": -53.28,
+            "h5_dbc": -57.69,
+            "full_thdn_mod_db": -37.24
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.399,
+            "delta_rms_db": -1.073,
+            "crest_in_db": 18.09,
+            "crest_out_db": 16.764,
+            "delta_crest_db": -1.326
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0011,
+          "cpu_cuda_spectral_max_diff_db": 0.034
+        },
+        "48000": {
+          "delta_lufs_mix": -0.004,
+          "spectral_db": {
+            "low_40_180": -0.65,
+            "mid_200_2k": 0.659,
+            "pres_2k_6k": -1.198,
+            "air_6k_16k": -2.854
+          },
+          "harmonics": {
+            "thd_pct": 1.043,
+            "thd_db": -39.63,
+            "h2_dbc": -43.5,
+            "h3_dbc": -42.61,
+            "h4_dbc": -52.62,
+            "h5_dbc": -54.58,
+            "full_thdn_mod_db": -39.7
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.51,
+            "delta_rms_db": -1.132,
+            "crest_in_db": 17.219,
+            "crest_out_db": 15.841,
+            "delta_crest_db": -1.378
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0092,
+          "cpu_cuda_spectral_max_diff_db": 0.099
+        },
+        "96000": {
+          "delta_lufs_mix": 0.07,
+          "spectral_db": {
+            "low_40_180": -0.442,
+            "mid_200_2k": 0.535,
+            "pres_2k_6k": -0.881,
+            "air_6k_16k": -2.22
+          },
+          "harmonics": {
+            "thd_pct": 0.828,
+            "thd_db": -41.64,
+            "h2_dbc": -45.15,
+            "h3_dbc": -44.5,
+            "h4_dbc": -72.42,
+            "h5_dbc": -56.47,
+            "full_thdn_mod_db": -41.64
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.446,
+            "delta_rms_db": -1.0,
+            "crest_in_db": 18.419,
+            "crest_out_db": 15.973,
+            "delta_crest_db": -2.446
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0026,
+          "cpu_cuda_spectral_max_diff_db": 0.029
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": -0.062,
+          "delta_rms_db": -0.012,
+          "delta_crest_db": -2.58,
+          "peak_out_dbfs": -6.31
+        },
+        "drums": {
+          "delta_lufs": -1.185,
+          "delta_rms_db": -1.132,
+          "delta_crest_db": -1.378,
+          "peak_out_dbfs": -4.01
+        },
+        "bass": {
+          "delta_lufs": -0.654,
+          "delta_rms_db": -1.152,
+          "delta_crest_db": 3.09,
+          "peak_out_dbfs": -4.86
+        },
+        "synth": {
+          "delta_lufs": 1.63,
+          "delta_rms_db": 1.666,
+          "delta_crest_db": -1.544,
+          "peak_out_dbfs": -6.16
+        },
+        "piano": {
+          "delta_lufs": 1.137,
+          "delta_rms_db": 1.132,
+          "delta_crest_db": -1.506,
+          "peak_out_dbfs": -3.58
+        },
+        "mix": {
+          "delta_lufs": -0.004,
+          "delta_rms_db": -0.251,
+          "delta_crest_db": -0.605,
+          "peak_out_dbfs": -4.28
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.024235,
+        "drive_db": 0.006778,
+        "bias": 0.003508,
+        "output_db": 0.003079,
+        "wow": 0.338083,
+        "flutter": 0.016857,
+        "hiss": 4.5e-05,
+        "tape_speed": 0.064887
+      }
+    },
+    "Driven Tape": {
+      "parameters": {
+        "input_db": 4.5,
+        "drive_db": 9.5,
+        "bias": 0.55,
+        "mix": 1.0,
+        "output_db": -0.73,
+        "wow": 0.08,
+        "flutter": 0.06,
+        "hiss": 0.05,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": -0.094,
+          "spectral_db": {
+            "low_40_180": -0.914,
+            "mid_200_2k": 0.656,
+            "pres_2k_6k": -0.414,
+            "air_6k_16k": -1.895
+          },
+          "harmonics": {
+            "thd_pct": 7.663,
+            "thd_db": -22.31,
+            "h2_dbc": -40.93,
+            "h3_dbc": -22.51,
+            "h4_dbc": -55.87,
+            "h5_dbc": -37.76,
+            "full_thdn_mod_db": -22.44
+          },
+          "transients_drums": {
+            "delta_peak_db": -4.091,
+            "delta_rms_db": -1.061,
+            "crest_in_db": 18.09,
+            "crest_out_db": 15.06,
+            "delta_crest_db": -3.03
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0012,
+          "cpu_cuda_spectral_max_diff_db": 0.009
+        },
+        "48000": {
+          "delta_lufs_mix": 0.007,
+          "spectral_db": {
+            "low_40_180": -0.191,
+            "mid_200_2k": 0.499,
+            "pres_2k_6k": -0.584,
+            "air_6k_16k": -2.14
+          },
+          "harmonics": {
+            "thd_pct": 8.298,
+            "thd_db": -21.62,
+            "h2_dbc": -54.37,
+            "h3_dbc": -21.76,
+            "h4_dbc": -49.23,
+            "h5_dbc": -37.28,
+            "full_thdn_mod_db": -21.71
+          },
+          "transients_drums": {
+            "delta_peak_db": -4.403,
+            "delta_rms_db": -0.563,
+            "crest_in_db": 17.219,
+            "crest_out_db": 13.379,
+            "delta_crest_db": -3.84
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.006,
+          "cpu_cuda_spectral_max_diff_db": 0.071
+        },
+        "96000": {
+          "delta_lufs_mix": 0.222,
+          "spectral_db": {
+            "low_40_180": -0.204,
+            "mid_200_2k": 0.765,
+            "pres_2k_6k": -0.064,
+            "air_6k_16k": -0.858
+          },
+          "harmonics": {
+            "thd_pct": 8.589,
+            "thd_db": -21.32,
+            "h2_dbc": -48.72,
+            "h3_dbc": -21.41,
+            "h4_dbc": -50.29,
+            "h5_dbc": -38.83,
+            "full_thdn_mod_db": -21.35
+          },
+          "transients_drums": {
+            "delta_peak_db": -4.042,
+            "delta_rms_db": 0.002,
+            "crest_in_db": 18.419,
+            "crest_out_db": 14.375,
+            "delta_crest_db": -4.044
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0009,
+          "cpu_cuda_spectral_max_diff_db": 0.003
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.685,
+          "delta_rms_db": 0.717,
+          "delta_crest_db": -5.439,
+          "peak_out_dbfs": -8.44
+        },
+        "drums": {
+          "delta_lufs": -0.967,
+          "delta_rms_db": -0.563,
+          "delta_crest_db": -3.84,
+          "peak_out_dbfs": -5.9
+        },
+        "bass": {
+          "delta_lufs": -0.799,
+          "delta_rms_db": -0.611,
+          "delta_crest_db": 0.322,
+          "peak_out_dbfs": -7.08
+        },
+        "synth": {
+          "delta_lufs": 0.995,
+          "delta_rms_db": 1.006,
+          "delta_crest_db": -2.3,
+          "peak_out_dbfs": -7.58
+        },
+        "piano": {
+          "delta_lufs": 0.449,
+          "delta_rms_db": 0.458,
+          "delta_crest_db": -3.428,
+          "peak_out_dbfs": -6.17
+        },
+        "mix": {
+          "delta_lufs": 0.007,
+          "delta_rms_db": -0.001,
+          "delta_crest_db": -2.674,
+          "peak_out_dbfs": -6.09
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.043393,
+        "drive_db": 0.035613,
+        "bias": 0.001883,
+        "output_db": 0.010879,
+        "wow": 0.231475,
+        "flutter": 0.018646,
+        "hiss": 2.7e-05,
+        "tape_speed": 0.055825
+      }
+    },
+    "Vintage Console": {
+      "parameters": {
+        "input_db": 1.5,
+        "drive_db": 3.2,
+        "bias": 0.74,
+        "mix": 1.0,
+        "output_db": 0.7,
+        "wow": 0.0,
+        "flutter": 0.0,
+        "hiss": 0.03,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.109,
+          "spectral_db": {
+            "low_40_180": -0.636,
+            "mid_200_2k": 0.632,
+            "pres_2k_6k": 0.03,
+            "air_6k_16k": -0.089
+          },
+          "harmonics": {
+            "thd_pct": 2.382,
+            "thd_db": -32.46,
+            "h2_dbc": -41.99,
+            "h3_dbc": -33.07,
+            "h4_dbc": -55.32,
+            "h5_dbc": -52.85,
+            "full_thdn_mod_db": -32.46
+          },
+          "transients_drums": {
+            "delta_peak_db": -1.251,
+            "delta_rms_db": -0.588,
+            "crest_in_db": 18.09,
+            "crest_out_db": 17.427,
+            "delta_crest_db": -0.663
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "48000": {
+          "delta_lufs_mix": -0.008,
+          "spectral_db": {
+            "low_40_180": -0.434,
+            "mid_200_2k": 0.302,
+            "pres_2k_6k": -0.243,
+            "air_6k_16k": -0.293
+          },
+          "harmonics": {
+            "thd_pct": 2.429,
+            "thd_db": -32.29,
+            "h2_dbc": -43.41,
+            "h3_dbc": -32.72,
+            "h4_dbc": -51.26,
+            "h5_dbc": -62.19,
+            "full_thdn_mod_db": -32.29
+          },
+          "transients_drums": {
+            "delta_peak_db": -0.956,
+            "delta_rms_db": -0.132,
+            "crest_in_db": 17.219,
+            "crest_out_db": 16.395,
+            "delta_crest_db": -0.823
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "96000": {
+          "delta_lufs_mix": -0.006,
+          "spectral_db": {
+            "low_40_180": -0.577,
+            "mid_200_2k": 0.528,
+            "pres_2k_6k": -0.047,
+            "air_6k_16k": -0.356
+          },
+          "harmonics": {
+            "thd_pct": 2.457,
+            "thd_db": -32.19,
+            "h2_dbc": -45.17,
+            "h3_dbc": -32.47,
+            "h4_dbc": -75.24,
+            "h5_dbc": -52.23,
+            "full_thdn_mod_db": -32.19
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.187,
+            "delta_rms_db": -0.606,
+            "crest_in_db": 18.419,
+            "crest_out_db": 16.838,
+            "delta_crest_db": -1.581
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.326,
+          "delta_rms_db": 0.341,
+          "delta_crest_db": -1.1,
+          "peak_out_dbfs": -4.48
+        },
+        "drums": {
+          "delta_lufs": -0.119,
+          "delta_rms_db": -0.132,
+          "delta_crest_db": -0.823,
+          "peak_out_dbfs": -2.46
+        },
+        "bass": {
+          "delta_lufs": -0.282,
+          "delta_rms_db": -0.367,
+          "delta_crest_db": 2.238,
+          "peak_out_dbfs": -4.92
+        },
+        "synth": {
+          "delta_lufs": 0.58,
+          "delta_rms_db": 0.577,
+          "delta_crest_db": -0.915,
+          "peak_out_dbfs": -6.62
+        },
+        "piano": {
+          "delta_lufs": 0.261,
+          "delta_rms_db": 0.244,
+          "delta_crest_db": -1.02,
+          "peak_out_dbfs": -3.98
+        },
+        "mix": {
+          "delta_lufs": -0.008,
+          "delta_rms_db": -0.182,
+          "delta_crest_db": -0.42,
+          "peak_out_dbfs": -4.02
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.018416,
+        "drive_db": 0.006516,
+        "bias": 0.006075,
+        "output_db": 0.009545,
+        "hiss": 1.9e-05,
+        "tape_speed": 0.027691
+      }
+    },
+    "Worn Tape": {
+      "parameters": {
+        "input_db": 1.5,
+        "drive_db": 7.0,
+        "bias": 0.3,
+        "mix": 1.0,
+        "output_db": 0.42,
+        "wow": 0.46,
+        "flutter": 0.34,
+        "hiss": 0.42,
+        "tape_speed": "3.75 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.022,
+          "spectral_db": {
+            "low_40_180": -0.618,
+            "mid_200_2k": 0.764,
+            "pres_2k_6k": -1.78,
+            "air_6k_16k": -3.573
+          },
+          "harmonics": {
+            "thd_pct": 1.462,
+            "thd_db": -36.7,
+            "h2_dbc": -40.74,
+            "h3_dbc": -40.03,
+            "h4_dbc": -51.26,
+            "h5_dbc": -46.88,
+            "full_thdn_mod_db": -36.75
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.167,
+            "delta_rms_db": -1.024,
+            "crest_in_db": 18.09,
+            "crest_out_db": 15.947,
+            "delta_crest_db": -2.143
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0025,
+          "cpu_cuda_spectral_max_diff_db": 0.101
+        },
+        "48000": {
+          "delta_lufs_mix": -0.001,
+          "spectral_db": {
+            "low_40_180": -0.659,
+            "mid_200_2k": 0.712,
+            "pres_2k_6k": -1.362,
+            "air_6k_16k": -3.073
+          },
+          "harmonics": {
+            "thd_pct": 1.015,
+            "thd_db": -39.87,
+            "h2_dbc": -44.49,
+            "h3_dbc": -45.95,
+            "h4_dbc": -49.75,
+            "h5_dbc": -45.28,
+            "full_thdn_mod_db": -39.87
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.177,
+            "delta_rms_db": -1.153,
+            "crest_in_db": 17.219,
+            "crest_out_db": 15.195,
+            "delta_crest_db": -2.024
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0039,
+          "cpu_cuda_spectral_max_diff_db": 0.039
+        },
+        "96000": {
+          "delta_lufs_mix": 0.033,
+          "spectral_db": {
+            "low_40_180": -0.499,
+            "mid_200_2k": 0.531,
+            "pres_2k_6k": -1.028,
+            "air_6k_16k": -2.519
+          },
+          "harmonics": {
+            "thd_pct": 0.777,
+            "thd_db": -42.19,
+            "h2_dbc": -45.1,
+            "h3_dbc": -52.21,
+            "h4_dbc": -75.83,
+            "h5_dbc": -46.62,
+            "full_thdn_mod_db": -42.03
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.891,
+            "delta_rms_db": -0.992,
+            "crest_in_db": 18.419,
+            "crest_out_db": 15.52,
+            "delta_crest_db": -2.899
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0003,
+          "cpu_cuda_spectral_max_diff_db": 0.005
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": -0.007,
+          "delta_rms_db": 0.047,
+          "delta_crest_db": -2.903,
+          "peak_out_dbfs": -6.57
+        },
+        "drums": {
+          "delta_lufs": -1.282,
+          "delta_rms_db": -1.153,
+          "delta_crest_db": -2.024,
+          "peak_out_dbfs": -4.68
+        },
+        "bass": {
+          "delta_lufs": -0.726,
+          "delta_rms_db": -1.207,
+          "delta_crest_db": 2.861,
+          "peak_out_dbfs": -5.14
+        },
+        "synth": {
+          "delta_lufs": 1.68,
+          "delta_rms_db": 1.713,
+          "delta_crest_db": -1.748,
+          "peak_out_dbfs": -6.32
+        },
+        "piano": {
+          "delta_lufs": 1.108,
+          "delta_rms_db": 1.096,
+          "delta_crest_db": -1.878,
+          "peak_out_dbfs": -3.98
+        },
+        "mix": {
+          "delta_lufs": -0.001,
+          "delta_rms_db": -0.247,
+          "delta_crest_db": -0.895,
+          "peak_out_dbfs": -4.56
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.018429,
+        "drive_db": 0.010209,
+        "bias": 0.006906,
+        "output_db": 0.005776,
+        "wow": 0.259419,
+        "flutter": 0.094811,
+        "hiss": 0.000255,
+        "tape_speed": 0.105777
+      }
+    },
+    "Dream Reel": {
+      "parameters": {
+        "input_db": 0.8,
+        "drive_db": 3.2,
+        "bias": 0.44,
+        "mix": 1.0,
+        "output_db": 0.8,
+        "wow": 0.48,
+        "flutter": 0.22,
+        "hiss": 0.14,
+        "tape_speed": "3.75 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.043,
+          "spectral_db": {
+            "low_40_180": -0.606,
+            "mid_200_2k": 0.715,
+            "pres_2k_6k": -1.319,
+            "air_6k_16k": -2.925
+          },
+          "harmonics": {
+            "thd_pct": 0.96,
+            "thd_db": -40.35,
+            "h2_dbc": -43.56,
+            "h3_dbc": -43.38,
+            "h4_dbc": -58.34,
+            "h5_dbc": -69.12,
+            "full_thdn_mod_db": -40.4
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.357,
+            "delta_rms_db": -1.183,
+            "crest_in_db": 18.09,
+            "crest_out_db": 16.916,
+            "delta_crest_db": -1.174
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0011,
+          "cpu_cuda_spectral_max_diff_db": 0.024
+        },
+        "48000": {
+          "delta_lufs_mix": -0.008,
+          "spectral_db": {
+            "low_40_180": -0.687,
+            "mid_200_2k": 0.641,
+            "pres_2k_6k": -1.105,
+            "air_6k_16k": -2.571
+          },
+          "harmonics": {
+            "thd_pct": 0.815,
+            "thd_db": -41.78,
+            "h2_dbc": -43.74,
+            "h3_dbc": -46.5,
+            "h4_dbc": -58.85,
+            "h5_dbc": -89.69,
+            "full_thdn_mod_db": -41.79
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.31,
+            "delta_rms_db": -1.14,
+            "crest_in_db": 17.219,
+            "crest_out_db": 16.049,
+            "delta_crest_db": -1.17
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0009,
+          "cpu_cuda_spectral_max_diff_db": 0.012
+        },
+        "96000": {
+          "delta_lufs_mix": 0.107,
+          "spectral_db": {
+            "low_40_180": -0.435,
+            "mid_200_2k": 0.586,
+            "pres_2k_6k": -0.749,
+            "air_6k_16k": -1.957
+          },
+          "harmonics": {
+            "thd_pct": 0.662,
+            "thd_db": -43.58,
+            "h2_dbc": -45.59,
+            "h3_dbc": -48.0,
+            "h4_dbc": -71.85,
+            "h5_dbc": -68.57,
+            "full_thdn_mod_db": -43.57
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.939,
+            "delta_rms_db": -1.072,
+            "crest_in_db": 18.419,
+            "crest_out_db": 16.553,
+            "delta_crest_db": -1.866
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0004,
+          "cpu_cuda_spectral_max_diff_db": 0.002
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": -0.085,
+          "delta_rms_db": -0.037,
+          "delta_crest_db": -1.745,
+          "peak_out_dbfs": -5.5
+        },
+        "drums": {
+          "delta_lufs": -1.047,
+          "delta_rms_db": -1.14,
+          "delta_crest_db": -1.17,
+          "peak_out_dbfs": -3.81
+        },
+        "bass": {
+          "delta_lufs": -0.604,
+          "delta_rms_db": -1.143,
+          "delta_crest_db": 3.527,
+          "peak_out_dbfs": -4.41
+        },
+        "synth": {
+          "delta_lufs": 1.583,
+          "delta_rms_db": 1.62,
+          "delta_crest_db": -1.174,
+          "peak_out_dbfs": -5.84
+        },
+        "piano": {
+          "delta_lufs": 1.218,
+          "delta_rms_db": 1.218,
+          "delta_crest_db": -0.755,
+          "peak_out_dbfs": -2.74
+        },
+        "mix": {
+          "delta_lufs": -0.008,
+          "delta_rms_db": -0.276,
+          "delta_crest_db": -0.19,
+          "peak_out_dbfs": -3.88
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.010498,
+        "drive_db": 0.003172,
+        "bias": 0.002248,
+        "output_db": 0.010731,
+        "wow": 0.224578,
+        "flutter": 0.060243,
+        "hiss": 8.9e-05,
+        "tape_speed": 0.107674
+      }
+    },
+    "Lo-Fi Archive": {
+      "parameters": {
+        "input_db": 3.2,
+        "drive_db": 9.0,
+        "bias": 0.22,
+        "mix": 1.0,
+        "output_db": -0.7,
+        "wow": 0.72,
+        "flutter": 0.62,
+        "hiss": 0.85,
+        "tape_speed": "3.75 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": -0.05,
+          "spectral_db": {
+            "low_40_180": -0.717,
+            "mid_200_2k": 0.757,
+            "pres_2k_6k": -2.102,
+            "air_6k_16k": -4.026
+          },
+          "harmonics": {
+            "thd_pct": 3.252,
+            "thd_db": -29.76,
+            "h2_dbc": -41.12,
+            "h3_dbc": -30.74,
+            "h4_dbc": -50.72,
+            "h5_dbc": -41.1,
+            "full_thdn_mod_db": -29.88
+          },
+          "transients_drums": {
+            "delta_peak_db": -4.492,
+            "delta_rms_db": -1.014,
+            "crest_in_db": 18.09,
+            "crest_out_db": 14.611,
+            "delta_crest_db": -3.478
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0014,
+          "cpu_cuda_spectral_max_diff_db": 0.036
+        },
+        "48000": {
+          "delta_lufs_mix": 0.007,
+          "spectral_db": {
+            "low_40_180": -0.724,
+            "mid_200_2k": 0.846,
+            "pres_2k_6k": -1.457,
+            "air_6k_16k": -3.441
+          },
+          "harmonics": {
+            "thd_pct": 2.734,
+            "thd_db": -31.26,
+            "h2_dbc": -50.06,
+            "h3_dbc": -32.21,
+            "h4_dbc": -48.27,
+            "h5_dbc": -41.19,
+            "full_thdn_mod_db": -31.37
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.992,
+            "delta_rms_db": -1.293,
+            "crest_in_db": 17.219,
+            "crest_out_db": 14.52,
+            "delta_crest_db": -2.699
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0034,
+          "cpu_cuda_spectral_max_diff_db": 0.053
+        },
+        "96000": {
+          "delta_lufs_mix": -0.038,
+          "spectral_db": {
+            "low_40_180": -0.595,
+            "mid_200_2k": 0.517,
+            "pres_2k_6k": -1.199,
+            "air_6k_16k": -2.974
+          },
+          "harmonics": {
+            "thd_pct": 2.146,
+            "thd_db": -33.37,
+            "h2_dbc": -43.51,
+            "h3_dbc": -35.18,
+            "h4_dbc": -55.69,
+            "h5_dbc": -41.25,
+            "full_thdn_mod_db": -33.34
+          },
+          "transients_drums": {
+            "delta_peak_db": -4.776,
+            "delta_rms_db": -0.875,
+            "crest_in_db": 18.419,
+            "crest_out_db": 14.518,
+            "delta_crest_db": -3.901
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0001,
+          "cpu_cuda_spectral_max_diff_db": 0.004
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.066,
+          "delta_rms_db": 0.126,
+          "delta_crest_db": -4.773,
+          "peak_out_dbfs": -8.36
+        },
+        "drums": {
+          "delta_lufs": -1.6,
+          "delta_rms_db": -1.293,
+          "delta_crest_db": -2.699,
+          "peak_out_dbfs": -5.49
+        },
+        "bass": {
+          "delta_lufs": -1.019,
+          "delta_rms_db": -1.429,
+          "delta_crest_db": 2.101,
+          "peak_out_dbfs": -6.12
+        },
+        "synth": {
+          "delta_lufs": 1.771,
+          "delta_rms_db": 1.798,
+          "delta_crest_db": -2.481,
+          "peak_out_dbfs": -6.97
+        },
+        "piano": {
+          "delta_lufs": 0.986,
+          "delta_rms_db": 0.954,
+          "delta_crest_db": -3.27,
+          "peak_out_dbfs": -5.52
+        },
+        "mix": {
+          "delta_lufs": 0.007,
+          "delta_rms_db": -0.242,
+          "delta_crest_db": -1.801,
+          "peak_out_dbfs": -5.46
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.034586,
+        "drive_db": 0.0197,
+        "bias": 0.011405,
+        "output_db": 0.010214,
+        "wow": 0.265478,
+        "flutter": 0.169442,
+        "hiss": 0.000453,
+        "tape_speed": 0.128739
+      }
+    },
+    "Parallel Tape": {
+      "parameters": {
+        "input_db": 5.5,
+        "drive_db": 10.5,
+        "bias": 0.58,
+        "mix": 0.42,
+        "output_db": 0.18,
+        "wow": 0.0,
+        "flutter": 0.0,
+        "hiss": 0.0,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": -0.012,
+          "spectral_db": {
+            "low_40_180": -1.417,
+            "mid_200_2k": 0.754,
+            "pres_2k_6k": 0.468,
+            "air_6k_16k": 0.315
+          },
+          "harmonics": {
+            "thd_pct": 4.555,
+            "thd_db": -26.83,
+            "h2_dbc": -50.79,
+            "h3_dbc": -27.09,
+            "h4_dbc": -60.6,
+            "h5_dbc": -39.89,
+            "full_thdn_mod_db": -26.83
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.115,
+            "delta_rms_db": -1.43,
+            "crest_in_db": 18.09,
+            "crest_out_db": 17.405,
+            "delta_crest_db": -0.685
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "48000": {
+          "delta_lufs_mix": -0.014,
+          "spectral_db": {
+            "low_40_180": -1.289,
+            "mid_200_2k": 0.691,
+            "pres_2k_6k": 0.307,
+            "air_6k_16k": 0.169
+          },
+          "harmonics": {
+            "thd_pct": 5.028,
+            "thd_db": -25.97,
+            "h2_dbc": -61.54,
+            "h3_dbc": -26.23,
+            "h4_dbc": -52.95,
+            "h5_dbc": -38.88,
+            "full_thdn_mod_db": -25.97
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.53,
+            "delta_rms_db": -1.034,
+            "crest_in_db": 17.219,
+            "crest_out_db": 15.723,
+            "delta_crest_db": -1.496
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "96000": {
+          "delta_lufs_mix": 0.109,
+          "spectral_db": {
+            "low_40_180": -1.007,
+            "mid_200_2k": 0.829,
+            "pres_2k_6k": 0.454,
+            "air_6k_16k": 0.28
+          },
+          "harmonics": {
+            "thd_pct": 5.272,
+            "thd_db": -25.56,
+            "h2_dbc": -55.75,
+            "h3_dbc": -25.76,
+            "h4_dbc": -54.89,
+            "h5_dbc": -39.41,
+            "full_thdn_mod_db": -25.56
+          },
+          "transients_drums": {
+            "delta_peak_db": -3.287,
+            "delta_rms_db": -1.065,
+            "crest_in_db": 18.419,
+            "crest_out_db": 16.196,
+            "delta_crest_db": -2.223
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.845,
+          "delta_rms_db": 0.857,
+          "delta_crest_db": -2.373,
+          "peak_out_dbfs": -5.23
+        },
+        "drums": {
+          "delta_lufs": -0.269,
+          "delta_rms_db": -1.034,
+          "delta_crest_db": -1.496,
+          "peak_out_dbfs": -4.03
+        },
+        "bass": {
+          "delta_lufs": -1.274,
+          "delta_rms_db": -1.322,
+          "delta_crest_db": -0.041,
+          "peak_out_dbfs": -8.16
+        },
+        "synth": {
+          "delta_lufs": 0.813,
+          "delta_rms_db": 0.801,
+          "delta_crest_db": -2.263,
+          "peak_out_dbfs": -7.75
+        },
+        "piano": {
+          "delta_lufs": 0.433,
+          "delta_rms_db": 0.398,
+          "delta_crest_db": -3.268,
+          "peak_out_dbfs": -6.07
+        },
+        "mix": {
+          "delta_lufs": -0.014,
+          "delta_rms_db": -0.494,
+          "delta_crest_db": -1.972,
+          "peak_out_dbfs": -5.88
+        }
+      },
+      "parameter_ablation_48k": {
+        "input_db": 0.023631,
+        "drive_db": 0.023701,
+        "bias": 0.001533,
+        "mix": 0.07651,
+        "output_db": 0.002439,
+        "tape_speed": 0.015164
+      }
+    },
+    "Neutral Reference": {
+      "parameters": {
+        "input_db": 0.0,
+        "drive_db": 0.0,
+        "bias": 0.5,
+        "mix": 1.0,
+        "output_db": 1.8,
+        "wow": 0.0,
+        "flutter": 0.0,
+        "hiss": 0.0,
+        "tape_speed": "7.5 IPS"
+      },
+      "rates": {
+        "44100": {
+          "delta_lufs_mix": 0.266,
+          "spectral_db": {
+            "low_40_180": -0.466,
+            "mid_200_2k": 0.937,
+            "pres_2k_6k": -0.172,
+            "air_6k_16k": -0.443
+          },
+          "harmonics": {
+            "thd_pct": 0.825,
+            "thd_db": -41.67,
+            "h2_dbc": -42.73,
+            "h3_dbc": -48.53,
+            "h4_dbc": -61.82,
+            "h5_dbc": -72.91,
+            "full_thdn_mod_db": -41.67
+          },
+          "transients_drums": {
+            "delta_peak_db": -0.42,
+            "delta_rms_db": -0.652,
+            "crest_in_db": 18.09,
+            "crest_out_db": 18.322,
+            "delta_crest_db": 0.233
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "48000": {
+          "delta_lufs_mix": 0.003,
+          "spectral_db": {
+            "low_40_180": -0.615,
+            "mid_200_2k": 0.575,
+            "pres_2k_6k": -0.385,
+            "air_6k_16k": -0.591
+          },
+          "harmonics": {
+            "thd_pct": 1.108,
+            "thd_db": -39.11,
+            "h2_dbc": -39.34,
+            "h3_dbc": -56.84,
+            "h4_dbc": -54.41,
+            "h5_dbc": -62.06,
+            "full_thdn_mod_db": -39.11
+          },
+          "transients_drums": {
+            "delta_peak_db": -0.435,
+            "delta_rms_db": -0.507,
+            "crest_in_db": 17.219,
+            "crest_out_db": 17.29,
+            "delta_crest_db": 0.072
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        },
+        "96000": {
+          "delta_lufs_mix": -0.036,
+          "spectral_db": {
+            "low_40_180": -0.739,
+            "mid_200_2k": 0.65,
+            "pres_2k_6k": -0.114,
+            "air_6k_16k": -0.61
+          },
+          "harmonics": {
+            "thd_pct": 0.504,
+            "thd_db": -45.95,
+            "h2_dbc": -49.39,
+            "h3_dbc": -48.57,
+            "h4_dbc": -86.74,
+            "h5_dbc": -90.39,
+            "full_thdn_mod_db": -45.95
+          },
+          "transients_drums": {
+            "delta_peak_db": -2.156,
+            "delta_rms_db": -0.93,
+            "crest_in_db": 18.419,
+            "crest_out_db": 17.193,
+            "delta_crest_db": -1.226
+          },
+          "cpu_cuda_deterministic_max_diff": 0.0,
+          "cpu_cuda_lufs_diff_db": 0.0,
+          "cpu_cuda_spectral_max_diff_db": 0.0
+        }
+      },
+      "sources_48k": {
+        "voice": {
+          "delta_lufs": 0.444,
+          "delta_rms_db": 0.471,
+          "delta_crest_db": -0.733,
+          "peak_out_dbfs": -3.98
+        },
+        "drums": {
+          "delta_lufs": -0.327,
+          "delta_rms_db": -0.507,
+          "delta_crest_db": 0.072,
+          "peak_out_dbfs": -1.93
+        },
+        "bass": {
+          "delta_lufs": -0.298,
+          "delta_rms_db": -0.511,
+          "delta_crest_db": 2.692,
+          "peak_out_dbfs": -4.61
+        },
+        "synth": {
+          "delta_lufs": 0.717,
+          "delta_rms_db": 0.714,
+          "delta_crest_db": -0.235,
+          "peak_out_dbfs": -5.81
+        },
+        "piano": {
+          "delta_lufs": 0.542,
+          "delta_rms_db": 0.523,
+          "delta_crest_db": 0.24,
+          "peak_out_dbfs": -2.44
+        },
+        "mix": {
+          "delta_lufs": 0.003,
+          "delta_rms_db": -0.227,
+          "delta_crest_db": 0.283,
+          "peak_out_dbfs": -3.36
+        }
+      },
+      "parameter_ablation_48k": {
+        "output_db": 0.022956,
+        "tape_speed": 0.026571
+      }
+    }
+  },
+  "switching_max_step": {
+    "44100": 0.08528,
+    "48000": 0.0641,
+    "96000": 0.04002
+  }
+}
