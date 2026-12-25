@@ -39,7 +39,7 @@ def export(name, metadata=None, runs=RUNS):
                     sha256=hashlib.sha256(raw).hexdigest(),input_channels=1,
                     output_channels=1,recurrent_state="per-channel",conditioned=[],
                     capabilities=["causal","dual-mono"],run=name)
-        meta["license"] = "AGPL-3.0-only" if meta["family"]=="virtual-tape" else "Local evaluation - rights review pending"
+        meta["license"] = "AGPL-3.0-only" if meta["family"]=="virtual-tape" else "AGPL-3.0-only; trained on CC BY 4.0 recordings, see THIRD_PARTY_NOTICES"
         weights = Path(f"Models/Weights/{ident}.bin")
         if weights.exists() and weights.read_bytes() != raw:
             raise ValueError(f"Pack ID collision: {ident}")

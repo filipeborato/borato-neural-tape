@@ -1,6 +1,6 @@
 # Change log
 
-## 0.2.0 local evaluation
+## 0.2.0
 
 - Select CHOWTape or Akai 4000D from the upper display. XML v7 retains the model independently per instance. Older sessions open on CHOWTape.
 - Added 12 Akai packs for STD and HQ: Maxell at 7.5 IPS and Scotch at 3.75 IPS. The existing 12 CHOWTape packs and all 11 host parameters are unchanged.
