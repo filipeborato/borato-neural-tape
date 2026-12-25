@@ -8,7 +8,7 @@ Tape::Tape()
                          .withOutput("Output", AudioChannelSet::stereo(), true)),
       state(*this, nullptr, "NT1", nt1::param::layout())
 {
-    preferences.transportSeed = uint32(jmax(1, Random().nextInt()));
+    preferences.transportSeed = uint32(2 + Random().nextInt(0x7ffffff0));
 }
 
 bool Tape::isBusesLayoutSupported(const BusesLayout& layout) const
@@ -67,8 +67,9 @@ void Tape::setStateInformation(const void* bytes, int size)
             return;
         preferences.device = jlimit(0, 999, int(tree["device"]));
         preferences.requestGpu = tree["backend"].toString() == "gpu";
-        // Sessions older than version 7 have no seed and keep the one of this instance.
-        if (const auto seed = uint32(tree["transportSeed"].toString().getLargeIntValue()))
+        // Sessions older than version 7 have no seed and keep the one of this instance. Preview builds gave
+        // half of the instances seed 1, so those also get their own.
+        if (const auto seed = uint32(tree["transportSeed"].toString().getLargeIntValue()); seed > 1)
             preferences.transportSeed = seed;
         state.replaceState(tree);
         preferences.family = tree["modelFamily"].toString() == nt1::familyId(nt1::Family::akai)

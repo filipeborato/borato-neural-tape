@@ -71,9 +71,17 @@ bool recall()
             float(moved.getChildWithProperty("id", "flutter")["value"]) != 0.f)
             return false;
     }
-    if (restored.preferences.transportSeed != source.preferences.transportSeed ||
-        Tape{}.preferences.transportSeed == source.preferences.transportSeed)
+    if (restored.preferences.transportSeed != source.preferences.transportSeed)
         return false;
+    std::array<uint32_t, 32> seeds;
+    for (auto& seed : seeds)
+        seed = Tape{}.preferences.transportSeed;
+    std::sort(seeds.begin(), seeds.end());
+    if (seeds.front() == 0 || std::adjacent_find(seeds.begin(), seeds.end()) != seeds.end())
+    {
+        std::cout << "instances share a transport seed: " << seeds.front() << '\n';
+        return false;
+    }
     struct Listener final : juce::AudioProcessorListener
     {
         bool dirty = false;
