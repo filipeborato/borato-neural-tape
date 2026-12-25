@@ -1,4 +1,5 @@
 #include "Presets.h"
+#include "../DSP/TapeTransport.h"
 #include <cmath>
 
 namespace nt1
@@ -46,12 +47,12 @@ const std::vector<Preset>& PresetManager::factoryPresets()
     static const std::vector<Preset> bank{
         {"Studio Master", true, {0.5f, 1.5f, 0.32f, 1.00f, 1.45f, 0.00f, 0.00f, 0.00f, 1}, {}},
         {"Analog Glue", true, {2.8f, 6.2f, 0.48f, 0.88f, -0.03f, 0.00f, 0.00f, 0.02f, 1}, {}},
-        {"Warm Reel", true, {2.0f, 4.8f, 0.60f, 1.00f, -0.22f, 0.14f, 0.06f, 0.08f, 0}, {}},
-        {"Driven Tape", true, {4.5f, 9.5f, 0.45f, 1.00f, -0.73f, 0.08f, 0.06f, 0.05f, 1}, {}},
+        {"Warm Reel", true, {2.0f, 4.8f, 0.60f, 1.00f, -0.22f, 0.44f, 0.28f, 0.08f, 0}, {}},
+        {"Driven Tape", true, {4.5f, 9.5f, 0.45f, 1.00f, -0.73f, 0.44f, 0.39f, 0.05f, 1}, {}},
         {"Vintage Console", true, {1.5f, 3.2f, 0.26f, 1.00f, 0.70f, 0.00f, 0.00f, 0.03f, 1}, {}},
-        {"Worn Tape", true, {1.5f, 7.0f, 0.70f, 1.00f, 0.42f, 0.46f, 0.34f, 0.42f, 0}, {}},
-        {"Dream Reel", true, {0.8f, 3.2f, 0.56f, 1.00f, 0.80f, 0.48f, 0.22f, 0.14f, 0}, {}},
-        {"Lo-Fi Archive", true, {3.2f, 9.0f, 0.78f, 1.00f, -0.70f, 0.72f, 0.62f, 0.85f, 0}, {}},
+        {"Worn Tape", true, {1.5f, 7.0f, 0.70f, 1.00f, 0.42f, 0.65f, 0.51f, 0.42f, 0}, {}},
+        {"Dream Reel", true, {0.8f, 3.2f, 0.56f, 1.00f, 0.80f, 0.66f, 0.44f, 0.14f, 0}, {}},
+        {"Lo-Fi Archive", true, {3.2f, 9.0f, 0.78f, 1.00f, -0.70f, 0.76f, 0.62f, 0.85f, 0}, {}},
         {"Parallel Tape", true, {5.5f, 10.5f, 0.42f, 0.42f, 0.18f, 0.00f, 0.00f, 0.00f, 1}, {}},
         {"Neutral Reference", true, {0.0f, 0.0f, 0.50f, 1.00f, 1.80f, 0.00f, 0.00f, 0.00f, 1}, {}},
     };
@@ -61,7 +62,7 @@ const std::vector<Preset>& PresetManager::factoryPresets()
 String PresetManager::toXmlString(const Preset& preset)
 {
     XmlElement root("NT1Preset");
-    root.setAttribute("version", 2);
+    root.setAttribute("version", 3);
     root.setAttribute("name", preset.name);
     for (const auto& spec : soundParams)
     {
@@ -81,7 +82,7 @@ std::optional<Preset> PresetManager::fromXmlString(const String& xmlText)
     if (!xml || !xml->hasTagName("NT1Preset"))
         return std::nullopt;
     const int version = xml->getIntAttribute("version", 0);
-    if (version < 1 || version > 2)
+    if (version < 1 || version > 3)
         return std::nullopt;
     const String name = xml->getStringAttribute("name").trim();
     if (name.isEmpty())
@@ -117,6 +118,13 @@ std::optional<Preset> PresetManager::fromXmlString(const String& xmlText)
     // Version 2 reversed the CHOWTape Bias knob.
     if (version < 2)
         preset.values.bias = 1 - preset.values.bias;
+    // Version 3 replaced the two sines behind Wow and Flutter.
+    if (version < 3)
+    {
+        const bool fast = preset.values.tapeSpeed > 0;
+        preset.values.wow = convertTransportKnob(preset.values.wow, false, fast);
+        preset.values.flutter = convertTransportKnob(preset.values.flutter, true, fast);
+    }
     return preset;
 }
 

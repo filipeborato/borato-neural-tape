@@ -1,4 +1,4 @@
-# State Contract (XML v6 / JUCE versionHint 2)
+# State Contract (XML v7 / JUCE versionHint 2)
 
 The host receives JUCE parameters with `versionHint` 2. XML state versioning is independent of that hint. Physical ranges are listed below; the host automates normalized values. Audio thread reads use atomic pointers captured at construction. Every target uses a 20 ms linear ramp (in linear gain for the three dB controls).
 
@@ -9,8 +9,8 @@ The host receives JUCE parameters with `versionHint` 2. XML state versioning is 
 | `bias` | 0…1 | 0.5 | CHOWTape: conditioned response to its Tape Bias, reversed since XML v6 (0 is the teacher's 1). Akai: modelled from published tape curves. Neutral at center |
 | `mix` | 0…1 | 0.5 | Linear dry/wet interpolation |
 | `outputDb` | -12…+12 dB | 0 | Gain after mixing |
-| `wow` | 0…1 | 0 | Up to 4 ms delay swing, 0.4 or 0.8 Hz rate |
-| `flutter` | 0…1 | 0 | Up to 0.4 ms delay swing, 9× wow rate |
+| `wow` | 0…1 | 0 | Measured Akai speed error from 0.2 to 6 Hz. 0.5 is the recorder, 1 is eight times that |
+| `flutter` | 0…1 | 0 | Same for 6 to 20 Hz |
 | `hiss` | 0…1 | 0 | Independent per-channel uniform white noise, 0.001 to 100% peak |
 | `tapeSpeed` | 0 or 1 | 1 | 3.75 or 7.5 IPS crossfaded between two active histories |
 | `quality` | STD or HQ | STD | STD: GRU16 at 1×; HQ: GRU32 with 2× oversampling (non-automatable) |
@@ -21,6 +21,10 @@ With `mix = 0`, `outputDb` remains active. `bypass` preserves the dry input. In 
 ## Compatibility
 
 Legacy unversioned presets migrate `input`/`output` to `inputDb`/`outputDb`, `drive` from 0…100 to -12…+12 dB, percentages to 0…1, `power` to inverted `bypass`, `speed` to `tapeSpeed`, and `hq` to `quality`. States prior to version 3 reset `bias` to 0.50 to preserve existing mixes; version 3+ restores the saved `bias`. States prior to version 4 migrate `quality` to `STD`; versions 4 and 5 preserve `STD`/`HQ`. Migration preserves control positions without guaranteeing identical timbre to older prototypes. DAW automation lanes bound to old parameter IDs may require re-mapping. Trees from other plugins or future versions are rejected.
+
+Version 7 adds `transportSeed`, the random seed of the tape motion, so renders repeat and instances differ. A duplicated track keeps the seed. It also converts `wow` and `flutter` from the earlier two-sine motion to the same RMS speed error at the saved `tapeSpeed`, as does NT1Preset version 3 for older user presets.
+
+Wow and Flutter move dry and wet together, fade out below a `mix` of 0.1, and add about 4 ms of delay while active. That delay is not reported to the host. With both at 0 the path is exact.
 
 Version 6 reverses `bias` on CHOWTape. States from versions 3 to 5 on that model are converted to 1 - `bias`, and Akai states are unchanged. NT1Preset version 2 does the same for version 1 user presets. Host automation cannot be converted.
 

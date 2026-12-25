@@ -33,6 +33,7 @@ void AudioEngine::prepare(int sampleRate, int maximumBlock, Controls initial)
     osInputBuffer.setSize(2, maxBlockSize, false, false, true);
     osDryBuffer.setSize(2, maxBlockSize, false, false, true);
     frameRing.resize(size_t(maxBlockSize));
+    TapeTransport::warmUp();
 
     activeHq = initial.quality > .5f && cpu.getCapabilities().hq;
     meters.latency = gpu ? gpu->latency : cpu.getLatencySamples();
@@ -60,7 +61,7 @@ void AudioEngine::reset() noexcept
         oversampler->reset();
     if (dryOversampler)
         dryOversampler->reset();
-    transport.prepare(rate);
+    transport.prepare(rate, preferences.transportSeed.load(std::memory_order_relaxed));
     noise = {};
     for (int ch = 0; ch < 2; ++ch)
     {
@@ -130,6 +131,10 @@ void AudioEngine::process(juce::AudioBuffer<float>& buffer, Controls target, boo
     select(firstBlock);
     update(target, firstBlock);
     firstBlock = false;
+    // A restored project brings its own motion.
+    if (const auto seed = preferences.transportSeed.load(std::memory_order_relaxed);
+        seed != transport.getSeed())
+        transport.prepare(rate, seed);
     render(buffer, offline);
 
     for (int ch = 0; ch < 2; ++ch)
@@ -253,12 +258,13 @@ void AudioEngine::render(juce::AudioBuffer<float>& buffer, bool offline) noexcep
         {
             const auto& f = frameRing[size_t(i)];
             const auto& c = f.settings;
-            transport.advance(c.wow, c.flutter, c.speed);
+            transport.advance(c.wow, c.flutter, c.mix, c.speed);
             for (int ch = 0; ch < channels; ++ch)
             {
                 const float prediction = f.hq ? osInputBuffer.getSample(ch, i) : f.y[ch][0];
-                const float wet = transport.process(ch, prediction) / c.drive + c.hiss * noise.next(ch);
-                const float mixed = std::lerp(f.dryAligned[ch], wet, c.mix) * c.output;
+                const float wet = prediction / c.drive + c.hiss * noise.next(ch);
+                // Dry and wet share the tape motion. Moving only one of them makes a comb filter.
+                const float mixed = transport.process(ch, std::lerp(f.dryAligned[ch], wet, c.mix)) * c.output;
                 const float result = std::lerp(mixed, f.dry[ch], c.bypass);
                 data[ch][offset + i] = std::isfinite(result) ? result : f.dry[ch];
                 output[ch] += coefficient * (std::abs(data[ch][offset + i]) - output[ch]);

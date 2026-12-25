@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import signal
 from pedalboard import load_plugin
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"ML"))
@@ -22,22 +23,74 @@ def render(fx, x, rate, **values):
     return y
 
 
-def select_akai(fx):
-    # JUCE stores the non-automatable selection inside the VST3 component state.
+def edit_component(fx, change):
+    # JUCE stores the non-automatable choices inside the VST3 component state.
     alphabet = b".ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+"
     state = fx.raw_state
     entry = re.search(b"<IComponent>(.+?)</IComponent>", state)[1]
     size, encoded = entry.split(b".", 1)
     value = sum(alphabet.index(c) << (6*i) for i,c in enumerate(encoded))
     component = value.to_bytes(int(size), "little")
-    assert b'version="6"' in component and b'modelFamily="virtual-tape"' in component
+    assert b'version="7"' in component
     def resize(data, delta):
         return data[:4] + (int.from_bytes(data[4:8],"little")+delta).to_bytes(4,"little") + data[8:]
-    component = resize(component.replace(b"virtual-tape",b"akai-4000d").replace(b"nt1-chow-",b"nt1-akai-"),-2)
+    changed = change(component)
+    component = resize(changed, len(changed)-len(component))
     bits = int.from_bytes(component,"little")
     body = bytes(alphabet[(bits>>i)&63] for i in range(0,len(component)*8,6))
     new = str(len(component)).encode()+b"."+body
     fx.raw_state = resize(state.replace(entry,new),len(new)-len(entry))
+
+
+def select_akai(fx):
+    def change(component):
+        assert b'modelFamily="virtual-tape"' in component
+        return component.replace(b"virtual-tape",b"akai-4000d").replace(b"nt1-chow-",b"nt1-akai-")
+    edit_component(fx, change)
+
+
+def seed_transport(fx, seed):
+    edit_component(fx, lambda c: re.sub(rb'transportSeed="\d+"', b'transportSeed="%d"' % seed, c))
+
+
+def demodulate(y, rate, hz):
+    """Level and speed error of a tone, both at rate/100."""
+    t = np.arange(len(y))/rate
+    base = signal.resample_poly(y*np.exp(-2j*np.pi*hz*t), 1, 100, window=("kaiser", 8.))[rate//200:-rate//200]
+    return np.abs(base), np.diff(np.unwrap(np.angle(base)))*rate/100/(2*np.pi*hz)
+
+
+def check_transport(fx, rate):
+    """Wow and Flutter must follow the recorder, not the DSP formula."""
+    recorder = json.loads(Path("validation/akai-transport.json").read_text())
+    neutral = dict(input_db=0., drive_db=0., bias=.5, output_db=0., hiss=0., quality="STD")
+    seed_transport(fx, 2024)
+    if rate == 44100:
+        x = (.05*np.sin(2*np.pi*3150*np.arange(240*rate)/rate)).astype("f")
+        for ips in ("3.75", "7.5"):
+            y = render(fx, x, rate, mix=1., wow=.5, flutter=.5, tape_speed=ips+" IPS", **neutral)
+            speed = demodulate(y, rate, 3150)[1]
+            f, power = signal.welch(speed, rate/100, "hann", 1<<13)
+            actual = [100*np.sqrt(power[(f>=a)&(f<b)].sum()*f[1]) for a, b in recorder["bands_hz"]]
+            error = 20*np.log10(np.divide(actual, recorder[ips]["check_bands"]))
+            print(ips, "transport band error dB", error.round(1))
+            assert np.max(abs(error)) < 4, (ips, error)
+    # Neither Mix nor the interpolator may turn motion into level changes.
+    for hz in (1000, 10000, 15000):
+        x = (.05*np.sin(2*np.pi*hz*np.arange(3*rate)/rate)).astype("f")
+        for mix in (.1, .5, 1.):
+            level = 20*np.log10(demodulate(render(fx, x, rate, mix=mix, wow=.5, flutter=.5, **neutral), rate, hz)[0])
+            assert np.ptp(level) < .5, (rate, hz, mix, np.ptp(level))
+    x = np.random.default_rng(3).normal(0, .05, rate).astype("f")
+    dry = render(fx, x, rate, mix=0., wow=1., flutter=1., **neutral)
+    np.testing.assert_allclose(dry, x, atol=1e-6)
+    first = render(fx, x, rate, mix=1., **neutral)
+    np.testing.assert_array_equal(render(fx, x, rate), first)
+    seed_transport(fx, 7)
+    assert np.std(render(fx, x, rate)-first) > .001
+    seed_transport(fx, 2024)
+    np.testing.assert_array_equal(render(fx, x, rate), first)
+    fx.wow = fx.flutter = 0.
 
 
 def tone(fx, rate, hz, level, bias):
@@ -180,4 +233,5 @@ if __name__ == "__main__":
                 np.testing.assert_array_equal(render(plugin,x,rate,**settings),render(baseline,x,rate,**settings))
             plugin.quality = baseline.quality = "STD"
         check_panel(plugin, x, rate)
+        check_transport(plugin, rate)
         check_family(plugin, rate)

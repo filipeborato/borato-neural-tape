@@ -8,6 +8,7 @@ Tape::Tape()
                          .withOutput("Output", AudioChannelSet::stereo(), true)),
       state(*this, nullptr, "NT1", nt1::param::layout())
 {
+    preferences.transportSeed = uint32(jmax(1, Random().nextInt()));
 }
 
 bool Tape::isBusesLayoutSupported(const BusesLayout& layout) const
@@ -46,7 +47,8 @@ void Tape::getStateInformation(MemoryBlock& bytes)
     auto tree = state.copyState();
     const auto family = preferences.family.load();
     const bool hq = float(tree.getChildWithProperty("id", nt1::param::quality)["value"]) > .5f;
-    tree.setProperty("version", 6, nullptr);
+    tree.setProperty("version", 7, nullptr);
+    tree.setProperty("transportSeed", String(preferences.transportSeed.load()), nullptr);
     tree.setProperty("modelFamily", nt1::familyId(family), nullptr);
     tree.setProperty("backend", preferences.requestGpu.load() ? "gpu" : "cpu", nullptr);
     tree.setProperty("device", preferences.device.load(), nullptr);
@@ -65,6 +67,9 @@ void Tape::setStateInformation(const void* bytes, int size)
             return;
         preferences.device = jlimit(0, 999, int(tree["device"]));
         preferences.requestGpu = tree["backend"].toString() == "gpu";
+        // Sessions older than version 7 have no seed and keep the one of this instance.
+        if (const auto seed = uint32(tree["transportSeed"].toString().getLargeIntValue()))
+            preferences.transportSeed = seed;
         state.replaceState(tree);
         preferences.family = tree["modelFamily"].toString() == nt1::familyId(nt1::Family::akai)
                                  ? nt1::Family::akai

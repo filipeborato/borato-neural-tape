@@ -1,4 +1,5 @@
 #include "ParameterLayout.h"
+#include "../DSP/TapeTransport.h"
 #include "../Neural/ModelFamily.h"
 #include <charconv>
 
@@ -28,7 +29,7 @@ State::ParameterLayout layout()
 ValueTree migrate(ValueTree tree)
 {
     const int sourceVersion = int(tree["version"]);
-    if (!tree.hasType("NT1") || sourceVersion < 0 || sourceVersion > 6 ||
+    if (!tree.hasType("NT1") || sourceVersion < 0 || sourceVersion > 7 ||
         (tree.hasProperty("version") && tree["version"].toString() != String(sourceVersion)))
         return {};
     auto family = Family::chow;
@@ -104,6 +105,17 @@ ValueTree migrate(ValueTree tree)
         if (sourceVersion < 6 && family == Family::chow && node["id"].toString() == "bias")
             node.setProperty("value", 1 - float(node["value"]), nullptr);
     }
+    // Version 7 replaced the two sines behind Wow and Flutter. Keep the amount of speed error.
+    if (sourceVersion < 7)
+    {
+        const auto tape = tree.getChildWithProperty("id", speed);
+        const bool fast = !tape.isValid() || float(tape["value"]) > .5f;
+        for (auto id : {"wow", "flutter"})
+            if (auto node = tree.getChildWithProperty("id", id); node.isValid())
+                node.setProperty("value",
+                                 convertTransportKnob(float(node["value"]), String(id) == "flutter", fast),
+                                 nullptr);
+    }
     auto addMissing = [&](const char* id, float value)
     {
         if (!tree.getChildWithProperty("id", id).isValid())
@@ -116,7 +128,7 @@ ValueTree migrate(ValueTree tree)
     const bool hq = float(tree.getChildWithProperty("id", quality)["value"]) > .5f;
     if (sourceVersion >= 5 && tree["model"].toString() != modelId(family, hq))
         return {};
-    tree.setProperty("version", 6, nullptr);
+    tree.setProperty("version", 7, nullptr);
     tree.setProperty("modelFamily", familyId(family), nullptr);
     tree.setProperty("model", modelId(family, hq), nullptr);
     return tree;
