@@ -41,7 +41,7 @@ Measurements on the compiled VST3 guided all parameter choices:
    - `bias > 0.50` (`0.65..0.75`) lifts 10–16 kHz relative to 1 kHz (`15 kHz = -1.69 dB` at `bias = 0.75`, 7.5 IPS), opening top-end air without dropping midrange level.
 3. **Low-frequency phase rotation and transport delay:**
    - At 60 Hz, the neural path exhibits phase shift relative to dry (correlation `-0.049` at 3.75 IPS, `+0.206` at 7.5 IPS). `Parallel Tape` uses `7.5 IPS` to minimize sub-bass cancellation when blended at `mix = 0.42`.
-   - Because `TapeTransport` adds variable sample delay whenever `wow > 0` or `flutter > 0`, presets with `mix < 1.0` (*Analog Glue* and *Parallel Tape*) keep `wow = 0` and `flutter = 0` to prevent unintended comb filtering.
+   - Wow and Flutter move dry and wet together, so they are safe at any Mix. *Analog Glue* and *Parallel Tape* keep both at 0 because they are meant to stay steady.
 4. **Noise scaling (`TapeNoise`):**
    - `hiss = 1.0` produces uniform white noise at `0.001` peak (-60 dBFS) and `-64.8 dBFS` RMS. Values from `0.02` to `0.14` yield subtle floors (`-98.8` to `-81.9 dBFS` RMS), while `0.42` and `0.85` deliver audible worn/lo-fi texture.
 
@@ -51,12 +51,12 @@ Measurements on the compiled VST3 guided all parameter choices:
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | **Studio Master** | +0.5 | +1.5 | 0.32 | 1.00 | +1.45 | 0.00 | 0.00 | 0.00 | 7.5 | Clean mastering polish, open top air (bias 0.68), subtle THD (~1.37%), zero modulation or hiss. |
 | **Analog Glue** | +2.8 | +6.2 | 0.48 | 0.88 | -0.03 | 0.00 | 0.00 | 0.02 | 7.5 | Mix/drum bus cohesion with moderate crest reduction (-1.20 dB) and phase-clean parallel blend. |
-| **Warm Reel** | +2.0 | +4.8 | 0.60 | 1.00 | -0.22 | 0.14 | 0.06 | 0.08 | 3.75 | Classic 3.75 IPS warmth exploiting the ~150 Hz head bump, softened highs, and gentle transport drift. |
-| **Driven Tape** | +4.5 | +9.5 | 0.45 | 1.00 | -0.73 | 0.08 | 0.06 | 0.05 | 7.5 | Assertive saturation and heavy transient rounding (-3.84 dB drum crest, 8.30% THD, H3 -21.8 dBc). |
+| **Warm Reel** | +2.0 | +4.8 | 0.60 | 1.00 | -0.22 | 0.44 | 0.28 | 0.08 | 3.75 | Classic 3.75 IPS warmth exploiting the ~150 Hz head bump, softened highs, and gentle transport drift. |
+| **Driven Tape** | +4.5 | +9.5 | 0.45 | 1.00 | -0.73 | 0.44 | 0.39 | 0.05 | 7.5 | Assertive saturation and heavy transient rounding (-3.84 dB drum crest, 8.30% THD, H3 -21.8 dBc). |
 | **Vintage Console** | +1.5 | +3.2 | 0.26 | 1.00 | +0.70 | 0.00 | 0.00 | 0.03 | 7.5 | Console-to-tape punch with preserved brightness (bias 0.74), balanced harmonics (2.43% THD), locked transport. |
-| **Worn Tape** | +1.5 | +7.0 | 0.70 | 1.00 | +0.42 | 0.46 | 0.34 | 0.42 | 3.75 | Aged reel-to-reel: dark tone (air -3.07 dB), clear pitch wobble, audible noise floor. |
-| **Dream Reel** | +0.8 | +3.2 | 0.56 | 1.00 | +0.80 | 0.48 | 0.22 | 0.14 | 3.75 | Slow 0.4 Hz pitch drift (3.75 IPS) with warm tone at 100% wet for pads, synths, and piano without comb notches. |
-| **Lo-Fi Archive** | +3.2 | +9.0 | 0.78 | 1.00 | -0.70 | 0.72 | 0.62 | 0.85 | 3.75 | Heavy archival/cassette degradation: steep HF rolloff (-3.44 dB), strong wobble, prominent hiss. |
+| **Worn Tape** | +1.5 | +7.0 | 0.70 | 1.00 | +0.42 | 0.65 | 0.51 | 0.42 | 3.75 | Aged reel-to-reel: dark tone (air -3.07 dB), clear pitch wobble, audible noise floor. |
+| **Dream Reel** | +0.8 | +3.2 | 0.56 | 1.00 | +0.80 | 0.66 | 0.44 | 0.14 | 3.75 | Slow pitch drift (3.75 IPS) with warm tone at 100% wet for pads, synths, and piano without comb notches. |
+| **Lo-Fi Archive** | +3.2 | +9.0 | 0.78 | 1.00 | -0.70 | 0.76 | 0.62 | 0.85 | 3.75 | Heavy archival/cassette degradation: steep HF rolloff (-3.44 dB), strong wobble, prominent hiss. |
 | **Parallel Tape** | +5.5 | +10.5 | 0.42 | 0.42 | +0.18 | 0.00 | 0.00 | 0.00 | 7.5 | Heavy wet saturation blended at 42% beneath dry transients while keeping presence/air crisp (+0.31/+0.17 dB). |
 | **Neutral Reference** | 0.0 | 0.0 | 0.50 | 1.00 | +1.80 | 0.00 | 0.00 | 0.00 | 7.5 | Pure 7.5 IPS neural baseline (bias 0.50, 100% wet) loudness-matched for fair A/B against bypass. |
 

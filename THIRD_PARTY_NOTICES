@@ -25,7 +25,10 @@ New Maxell and Scotch packs use 44.1 kHz pilot alignment, segmentation, resampli
 and local training from scratch or fine-tuning. Underlying SignalTrain LA2A
 data by Benjamin Colburn and Scott Hawley, CC BY 4.0.
 https://doi.org/10.5281/zenodo.3824876
-Akai packs are for local evaluation pending source-level rights review.
+The Wow and Flutter model is fitted to the Akai 4000D pulse trains of the same
+dataset by ML/transport.py. It holds statistics, not recordings.
+The Akai packs are distributed with the plugin under the project license, with
+the attribution above. The dataset authors do not endorse this project.
 No downloaded WAV or upstream trained checkpoint is bundled in the plugin.
 
 Synthetic teaching system

@@ -30,5 +30,6 @@ struct Preferences
     std::atomic<bool> requestGpu{false};
     std::atomic<int> device{0};
     std::atomic<unsigned> retry{0};
+    std::atomic<uint32_t> transportSeed{1}; // Keeps tape motion different per instance and repeatable.
 };
 } // namespace nt1

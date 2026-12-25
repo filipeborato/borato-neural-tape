@@ -3,6 +3,7 @@
 #include <array>
 #include <chrono>
 #include <fstream>
+#include <iostream>
 #include <limits>
 #include <numeric>
 
@@ -20,7 +21,7 @@ bool recall()
     juce::MemoryBlock saved;
     source.getStateInformation(saved);
     auto xml = juce::AudioProcessor::getXmlFromBinary(saved.getData(), int(saved.getSize()));
-    if (!xml || xml->getIntAttribute("version") != 6 ||
+    if (!xml || xml->getIntAttribute("version") != 7 ||
         xml->getStringAttribute("modelFamily") != "virtual-tape")
         return false;
     restored.setStateInformation(saved.getData(), int(saved.getSize()));
@@ -45,7 +46,7 @@ bool recall()
         old.setAttribute("modelFamily", family);
         old.setAttribute("model", nt1::modelId(akai ? nt1::Family::akai : nt1::Family::chow, false));
         const auto moved = nt1::param::migrate(juce::ValueTree::fromXml(old));
-        if (!moved.isValid() || int(moved["version"]) != 6 ||
+        if (!moved.isValid() || int(moved["version"]) != 7 ||
             float(moved.getChildWithProperty("id", "bias")["value"]) != (akai ? .875f : .125f))
             return false;
     }
@@ -53,6 +54,34 @@ bool recall()
         "<NT1Preset version=\"1\" name=\"old\"><PARAM id=\"bias\" value=\"0.25\"/></NT1Preset>");
     if (!preset || preset->values.bias != .75f)
         return false;
+    // Full old Wow at 3.75 IPS was 0.355% RMS, 4.9 times the measured recorder.
+    for (const auto* version : {"6", "7"})
+    {
+        auto tape = *xml;
+        tape.setAttribute("version", version);
+        for (auto* node : tape.getChildIterator())
+            if (node->getStringAttribute("id") == "wow")
+                node->setAttribute("value", 1);
+            else if (node->getStringAttribute("id") == "tapeSpeed")
+                node->setAttribute("value", 0);
+        const auto moved = nt1::param::migrate(juce::ValueTree::fromXml(tape));
+        const float wow = moved.getChildWithProperty("id", "wow")["value"];
+        const float expected = juce::String(version) == "6" ? .848f : 1.f;
+        if (std::abs(wow - expected) > .002f ||
+            float(moved.getChildWithProperty("id", "flutter")["value"]) != 0.f)
+            return false;
+    }
+    if (restored.preferences.transportSeed != source.preferences.transportSeed)
+        return false;
+    std::array<uint32_t, 32> seeds;
+    for (auto& seed : seeds)
+        seed = Tape{}.preferences.transportSeed;
+    std::sort(seeds.begin(), seeds.end());
+    if (seeds.front() == 0 || std::adjacent_find(seeds.begin(), seeds.end()) != seeds.end())
+    {
+        std::cout << "instances share a transport seed: " << seeds.front() << '\n';
+        return false;
+    }
     struct Listener final : juce::AudioProcessorListener
     {
         bool dirty = false;
@@ -82,7 +111,7 @@ bool recall()
         return restored.preferences.family == nt1::Family::akai &&
                restored.state.getRawParameterValue("quality")->load() == 1.f;
     };
-    if (!invalid("version", "7") || !invalid("version", "bad") || !invalid("modelFamily", "other") ||
+    if (!invalid("version", "8") || !invalid("version", "bad") || !invalid("modelFamily", "other") ||
         !invalid("model", "nt1-akai-gru16-v1") || !invalid("device", "-1"))
         return false;
     xml->setAttribute("version", 4);
@@ -97,6 +126,44 @@ bool recall()
     return migrated.getChild(0)["id"].toString() == "driveDb" &&
            std::abs(float(migrated.getChild(0)["value"]) - 6.f) < .001f &&
            migrated.getChild(1)["id"].toString() == "bypass" && float(migrated.getChild(1)["value"]) == 1.f;
+}
+
+// Full depth must stay inside the delay line, and knob moves must not click.
+bool transportMotion()
+{
+    for (int rate : {44100, 48000, 96000})
+    {
+        const float samplesPerMs = float(rate) / 1000;
+        nt1::TapeTransport tape;
+        tape.prepare(rate, 77);
+        float previous = 0, largest = 0, low = 1e9f, high = 0;
+        for (int i = 0; i < rate * 600; ++i)
+        {
+            tape.advance(1, 1, 1, i / (rate * 60) % 2 ? 1.f : 0.f);
+            low = std::min(low, tape.getDelay());
+            high = std::max(high, tape.getDelay());
+        }
+        if (low < 16 || high > 8 * samplesPerMs || high - low < 2 * samplesPerMs)
+            return false;
+        tape.prepare(rate, 77);
+        for (int i = 0; i < rate * 4; ++i)
+        {
+            const float knob = i / (rate / 2) % 2 ? 1.f : 0.f;
+            const float x = std::sin(float(i % rate) / float(rate) * 200 * juce::MathConstants<float>::twoPi);
+            tape.advance(knob, knob, 1, 1);
+            const float y = tape.process(0, x);
+            if (i < rate / 2 && y != x)
+                return false;
+            largest = std::max(largest, std::abs(y - previous));
+            previous = y;
+        }
+        const float slope = 200 * juce::MathConstants<float>::twoPi / float(rate);
+        std::cout << "transport " << rate << " delay ms " << low / samplesPerMs << " to "
+                  << high / samplesPerMs << ", largest step " << largest / slope << " of the tone\n";
+        if (largest > 2.5f * slope)
+            return false;
+    }
+    return true;
 }
 
 bool presetSystem()
@@ -379,7 +446,7 @@ void measure(std::ostream& out, int rate, int frames, int channels, int instance
 
 bool checkProcessing()
 {
-    if (!recall() || !presetSystem())
+    if (!recall() || !transportMotion() || !presetSystem())
         return false;
     std::ofstream out("validation/cpu.csv");
     out << "rate,frames,channels,instances,deadline_us,mean_us,p95_us,p99_us,worst_us,wall_percent,misses,"

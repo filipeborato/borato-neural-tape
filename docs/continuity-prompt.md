@@ -1,6 +1,6 @@
 # Borato Neural Tape NT-1 Continuity Prompt
 
-Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 tape emulation plugin. Work in English. The local evaluation build is v0.2.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
+Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of Borato Neural Tape NT-1, an open-source VST3 tape emulation plugin. Work in English. The current version is v0.2.0 with the preset system, validation harness, and HQ mode (`2× oversampling + GRU32`).
 
 ## Core Principles
 
@@ -21,4 +21,4 @@ Act as a senior DSP, audio ML, C++20, and JUCE engineer. Continue development of
 
 ## Open priorities
 
-Read [the progress log](v0.2.0-progress.md) and [model matrix](../validation/model-matrix.csv). Keep the upper LED as the model selector. Preserve virtual-tape sessions, the Akai CPU fallback and dry audio at unsupported rates. Resolve recording IDs before extending coverage. Real GPU offload has its own [spec](gpu-offload-spec.md). Repeat the physical evaluation on source-disjoint data. Keep human listening and distribution clearance pending. Review serial deadline misses and 96 kHz HQ costs before recommending live use.
+Read [the progress log](v0.2.0-progress.md) and [model matrix](../validation/model-matrix.csv). Keep the upper LED as the model selector. Preserve virtual-tape sessions, the Akai CPU fallback and dry audio at unsupported rates. Resolve recording IDs before extending coverage. Real GPU offload has its own [spec](gpu-offload-spec.md). Repeat the physical evaluation on source-disjoint data. Akai pack distribution is approved, see [licenses](licenses.md). Review serial deadline misses and 96 kHz HQ costs before recommending live use.

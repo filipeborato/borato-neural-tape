@@ -77,6 +77,6 @@
     "dual-mono"
   ],
   "run": "scotch-192000-32-mae-4000-41-scratch",
-  "license": "Local evaluation - rights review pending",
+  "license": "AGPL-3.0-only; trained on CC BY 4.0 recordings, see THIRD_PARTY_NOTICES",
   "vector_sha256": "58a06437cd97a90fe541ff1f52f8c6ded8ea451c35a7d9c051e1963cf8602d39"
 }

@@ -77,6 +77,6 @@
     "dual-mono"
   ],
   "run": "maxell-192000-32-mae-4000-41-transfer",
-  "license": "Local evaluation - rights review pending",
+  "license": "AGPL-3.0-only; trained on CC BY 4.0 recordings, see THIRD_PARTY_NOTICES",
   "vector_sha256": "03dd6a1c8958802cbec35905d2938c736794cf154944bcf40734bae64c2702ca"
 }

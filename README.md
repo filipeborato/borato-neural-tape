@@ -1,6 +1,6 @@
 # Borato Neural Tape NT-1
 
-Version 0.2.0 is a local evaluation build. Click the amber display above IPS or focus it and press Return to choose **CHOWTape** or **Akai 4000D**. Both run offline on CPU. The 12 CHOWTape 2.11.4 packs are unchanged. Twelve new packs were trained on aligned Akai 4000D captures. See the [support matrix](validation/model-matrix.csv), [study](docs/neural-models.md) and [change log](CHANGELOG.md).
+Click the amber display above IPS or focus it and press Return to choose **CHOWTape** or **Akai 4000D**. Both run offline on CPU. The 12 CHOWTape 2.11.4 packs are unchanged. Twelve new packs were trained on aligned Akai 4000D captures. See the [support matrix](validation/model-matrix.csv), [study](docs/neural-models.md) and [change log](CHANGELOG.md).
 
 | Model | Tape | IPS | Host kHz | Quality | Execution |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ cmake --build build/v02/distribution --config Release --parallel 6
 python tools/package_cpu.py
 ~~~
 
-The ZIP at `build/Borato-NT1-0.2.0-CPU-Windows-x64.zip` includes tracked sources, documentation, weights and evidence. Keep it local pending [rights review](docs/licenses.md).
+The ZIP at `build/Borato-NT1-0.2.0-CPU-Windows-x64.zip` includes tracked sources, documentation, weights and evidence. Attribution for the Akai recordings is in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) and [licenses](docs/licenses.md).
 
 CPU artifacts are placed in `build/cpu/BoratoNT1_artefacts/Release` under `Standalone` and `VST3`. For the local CUDA Toolkit 13.4, MSVC, and RTX 4060 build, use the preset below; artifacts are written to `build/BoratoNT1_artefacts/Release`.
 
