@@ -8,7 +8,7 @@ The [TensorRT guide](https://docs.nvidia.com/deeplearning/tensorrt/archives/tens
 
 ## Lifecycle
 
-The default CPU build has no driver dependency. The CUDA build uses NVCC 13.4, static runtime, and target `sm_89`. During playback, the worker enumerates devices, opens the selected device, allocates model/job buffers, and runs warm-up kernels for both STD and HQ. Only successful kernel execution and valid batch consumption illuminate the `GPU` button. Only an RTX 4060 has been tested.
+The default CPU build has no driver dependency. The CUDA build supports Windows (MSVC) and Linux (GCC/Ninja) with CUDA Toolkit 12.4+, static runtime (`CUDA::cudart_static`), and a configurable SM target (`NT1_CUDA_ARCH`, default `sm_89`). During playback, the worker enumerates devices, opens the selected device, allocates model/job buffers, and runs warm-up kernels for both STD and HQ. Only successful kernel execution and valid batch consumption illuminate the `GPU` button. Only an RTX 4060 has been tested (Windows and Ubuntu Linux).
 
 In the CUDA build at any supported sample rate, PDC is `128 × (3 + ceil(clamp(maximumBlock, 1, 1024) / 128))`: 512 samples for max block 64/128, and 640, 896, and 1,408 for 256, 512, and 1,024. Pure CPU builds report zero PDC. Transitions keep PDC constant until the next `prepareToPlay`. If initialization fails, CPU fallback keeps the reserved latency. A background worker polls `requestGpu` while idle and initializes the device only when requested. The LED display shows `...` while warming up and `CPU` if initialization fails. Offline rendering (`isNonRealtime()`) uses aligned CPU results even if CUDA is active.
 

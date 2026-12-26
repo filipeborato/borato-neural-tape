@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import platform
 import re
@@ -12,21 +13,17 @@ import sys
 import tarfile
 import zipfile
 from pathlib import Path
+from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
+JUCE_VERSION = "9.0.7"
 JUCE_COMMIT = "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a"
 DOCS_TO_SHIP = ("LICENSE", "THIRD_PARTY_NOTICES", "README.md", "docs/presets.md")
 
 
 def run(cmd: list[str], *, cwd: Path = ROOT, capture: bool = False) -> subprocess.CompletedProcess[str]:
     print("+", " ".join(cmd), flush=True)
-    return subprocess.run(
-        cmd,
-        cwd=cwd,
-        check=True,
-        text=True,
-        capture_output=capture,
-    )
+    return subprocess.run(cmd, cwd=cwd, check=True, text=True, capture_output=capture)
 
 
 def require_tool(name: str) -> str:
@@ -41,7 +38,20 @@ def parse_major(text: str, pattern: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def check_linux_compiler_compat(host_compiler: str) -> None:
+def check_linux_preflight(host_compiler: str, skip_tests: bool) -> None:
+    require_tool("ninja")
+    if not skip_tests:
+        require_tool("xvfb-run")
+    pkg_config = shutil.which("pkg-config")
+    has_xi = (
+        pkg_config is not None
+        and subprocess.run([pkg_config, "--exists", "xi"], capture_output=True).returncode == 0
+    ) or Path("/usr/include/X11/extensions/XInput2.h").is_file()
+    if not has_xi:
+        raise SystemExit(
+            "Missing XInput2 development library (xi / X11/extensions/XInput2.h). "
+            "Install it with: sudo apt-get install -y libxi-dev libgtk-3-dev"
+        )
     if host_compiler:
         if not shutil.which(host_compiler) and not Path(host_compiler).exists():
             raise SystemExit(f"Configured --host-compiler not found: {host_compiler}")
@@ -59,6 +69,19 @@ def check_linux_compiler_compat(host_compiler: str) -> None:
             "Pass --host-compiler g++-13 (or install CUDA 13.0) if compilation fails.",
             file=sys.stderr,
         )
+
+
+def verify_juce_dir(juce_dir: Path) -> None:
+    cmake_file = juce_dir / "CMakeLists.txt"
+    if not cmake_file.is_file():
+        raise SystemExit(
+            f"JUCE {JUCE_VERSION} checkout not found at: {juce_dir}\n"
+            f"Clone it with:\n"
+            f"  git clone https://github.com/juce-framework/JUCE.git \"{juce_dir}\" && "
+            f"git -C \"{juce_dir}\" checkout {JUCE_COMMIT}"
+        )
+    if f"VERSION {JUCE_VERSION}" not in cmake_file.read_text(encoding="utf-8", errors="ignore"):
+        raise SystemExit(f"Expected JUCE {JUCE_VERSION} at {juce_dir} (commit {JUCE_COMMIT}).")
 
 
 def sha256_file(path: Path) -> str:
@@ -120,39 +143,67 @@ def pack_tar_gz(pkg_dir: Path, artifact: Path) -> None:
             raise SystemExit("Packed tar.gz is missing moduleinfo.json")
 
 
+@dataclass(frozen=True)
+class PlatformConfig:
+    os_name: str
+    os_tag: str
+    test_configure: str
+    test_build: str
+    test_preset: str
+    rel_configure: str
+    rel_build: str
+    rel_dir: Path
+    juce_default: str
+    artifact: Path
+    expected_binary: str
+    ctest_prefix: tuple[str, ...]
+    pack: Callable[[Path, Path], None]
+    preflight: Callable[[str, bool], None] | None = None
+
+
+PLATFORMS: dict[str, PlatformConfig] = {
+    "Windows": PlatformConfig(
+        os_name="Windows",
+        os_tag="win",
+        test_configure="windows-cuda",
+        test_build="cuda-windows-test",
+        test_preset="cuda-windows",
+        rel_configure="windows-cuda-release",
+        rel_build="cuda-windows-release",
+        rel_dir=ROOT / "build/rel-cuda-win",
+        juce_default="C:/JUCE",
+        artifact=ROOT / "build/Borato-NT1-VST3-Windows-x64-CUDA.zip",
+        expected_binary="Contents/x86_64-win/Borato NT-1.vst3",
+        ctest_prefix=(),
+        pack=pack_zip,
+    ),
+    "Linux": PlatformConfig(
+        os_name="Linux",
+        os_tag="linux",
+        test_configure="linux-cuda",
+        test_build="cuda-linux-test",
+        test_preset="cuda-linux",
+        rel_configure="linux-cuda-release",
+        rel_build="cuda-linux-release",
+        rel_dir=ROOT / "build/rel-cuda-linux",
+        juce_default=str(ROOT / "build/JUCE"),
+        artifact=ROOT / "build/Borato-NT1-VST3-Linux-x64-CUDA.tar.gz",
+        expected_binary="Contents/x86_64-linux/Borato NT-1.so",
+        ctest_prefix=("xvfb-run", "-a"),
+        pack=pack_tar_gz,
+        preflight=check_linux_preflight,
+    ),
+}
+
+
 def main() -> int:
     os_name = platform.system()
-    if os_name == "Windows":
-        cfg = {
-            "os_tag": "win",
-            "test_configure": "windows-cuda",
-            "test_build": "cuda-windows-test",
-            "test_preset": "cuda-windows",
-            "rel_configure": "windows-cuda-release",
-            "rel_build": "cuda-windows-release",
-            "rel_dir": ROOT / "build/rel-cuda-win",
-            "juce_default": "C:/JUCE",
-            "artifact": ROOT / "build/Borato-NT1-VST3-Windows-x64-CUDA.zip",
-            "expected_binary": "Contents/x86_64-win/Borato NT-1.vst3",
-        }
-    elif os_name == "Linux":
-        cfg = {
-            "os_tag": "linux",
-            "test_configure": "linux-cuda",
-            "test_build": "cuda-linux-test",
-            "test_preset": "cuda-linux",
-            "rel_configure": "linux-cuda-release",
-            "rel_build": "cuda-linux-release",
-            "rel_dir": ROOT / "build/rel-cuda-linux",
-            "juce_default": str(ROOT / "build/JUCE"),
-            "artifact": ROOT / "build/Borato-NT1-VST3-Linux-x64-CUDA.tar.gz",
-            "expected_binary": "Contents/x86_64-linux/Borato NT-1.so",
-        }
-    else:
+    cfg = PLATFORMS.get(os_name)
+    if cfg is None:
         raise SystemExit(f"Unsupported OS for CUDA release: {os_name} (requires Windows or Linux)")
 
     parser = argparse.ArgumentParser(description="Build, test, package, and upload NT-1 CUDA VST3.")
-    parser.add_argument("--juce-dir", default=cfg["juce_default"], help="Path to JUCE 9.0.7 checkout")
+    parser.add_argument("--juce-dir", default=cfg.juce_default, help=f"Path to JUCE {JUCE_VERSION} checkout")
     parser.add_argument("--cuda-arch", default="sm_89", help="CUDA SM architecture for nvcc -arch")
     parser.add_argument("--host-compiler", default="", help="Optional host C++ compiler for nvcc -ccbin")
     parser.add_argument("--jobs", type=int, default=6, help="Parallel build jobs")
@@ -166,84 +217,67 @@ def main() -> int:
     if args.upload and not args.tag:
         raise SystemExit("Specify --tag (e.g. --tag v0.2.0) when using --upload.")
 
-    # Preflight checks
     require_tool("cmake")
     require_tool("ctest")
     require_tool("nvcc")
-    if os_name == "Linux":
-        require_tool("ninja")
-        if not args.skip_tests:
-            require_tool("xvfb-run")
-        if not Path("/usr/include/X11/extensions/XInput2.h").is_file():
-            raise SystemExit(
-                "Missing XInput2 header (/usr/include/X11/extensions/XInput2.h). "
-                "Install it with: sudo apt-get install -y libxi-dev libgtk-3-dev"
-            )
-        check_linux_compiler_compat(args.host_compiler)
+    if cfg.preflight is not None:
+        cfg.preflight(args.host_compiler, args.skip_tests)
     if args.upload:
         require_tool("gh")
         run(["gh", "auth", "status"], capture=True)
 
     juce_dir = Path(args.juce_dir)
-    if not juce_dir.is_dir():
-        raise SystemExit(
-            f"JUCE 9.0.7 directory not found: {juce_dir}\n"
-            f"Clone it with:\n"
-            f"  git clone https://github.com/juce-framework/JUCE.git \"{juce_dir}\" && "
-            f"git -C \"{juce_dir}\" checkout {JUCE_COMMIT}"
-        )
+    verify_juce_dir(juce_dir)
 
     print(
-        f"CUDA preflight OK ({os_name}): JUCE={juce_dir}, Arch={args.cuda_arch}, "
-        f"Artifact={cfg['artifact'].name}"
+        f"CUDA preflight OK ({cfg.os_name}): JUCE={juce_dir}, Arch={args.cuda_arch}, "
+        f"Artifact={cfg.artifact.name}"
     )
     if args.check_only:
         return 0
 
-    cmake_overrides = [f"-DJUCE_DIR={juce_dir}", f"-DNT1_CUDA_ARCH={args.cuda_arch}"]
-    if args.host_compiler:
-        resolved = shutil.which(args.host_compiler) or args.host_compiler
-        cmake_overrides.append(f"-DNT1_CUDA_HOST_COMPILER={resolved}")
+    resolved_host = (shutil.which(args.host_compiler) or args.host_compiler) if args.host_compiler else ""
+    cmake_overrides = [
+        f"-DJUCE_DIR={juce_dir}",
+        f"-DNT1_CUDA_ARCH={args.cuda_arch}",
+        f"-DNT1_CUDA_HOST_COMPILER={resolved_host}",
+    ]
 
     # 1. Test build + CTest
     if not args.skip_tests:
-        run(["cmake", "--preset", cfg["test_configure"], *cmake_overrides])
-        run(["cmake", "--build", "--preset", cfg["test_build"], "--parallel", str(args.jobs)])
+        run(["cmake", "--preset", cfg.test_configure, *cmake_overrides])
+        run(["cmake", "--build", "--preset", cfg.test_build, "--parallel", str(args.jobs)])
         ctest_cmd = [
+            *cfg.ctest_prefix,
             "ctest",
             "--preset",
-            cfg["test_preset"],
+            cfg.test_preset,
             "--output-on-failure",
             "--no-tests=error",
             "--timeout",
             str(args.test_timeout),
         ]
-        if os_name == "Linux":
-            ctest_cmd = ["xvfb-run", "-a", *ctest_cmd]
         run(ctest_cmd)
 
     # 2. Clean release build (BUILD_TESTING=OFF)
-    run(["cmake", "--preset", cfg["rel_configure"], *cmake_overrides])
-    run(["cmake", "--build", "--preset", cfg["rel_build"], "--parallel", str(args.jobs)])
+    run(["cmake", "--preset", cfg.rel_configure, "--fresh", *cmake_overrides])
+    run(["cmake", "--build", "--preset", cfg.rel_build, "--parallel", str(args.jobs)])
 
-    vst_path = find_vst3(cfg["rel_dir"])
-    verify_vst3(vst_path, cfg["expected_binary"])
+    vst_path = find_vst3(cfg.rel_dir)
+    verify_vst3(vst_path, cfg.expected_binary)
 
     # 3. Stage & package matching .github/workflows/release.yml
-    pkg_dir = ROOT / f"build/pkg-cuda-{cfg['os_tag']}"
+    pkg_dir = ROOT / f"build/pkg-cuda-{cfg.os_tag}"
     stage_package(vst_path, pkg_dir)
-    if os_name == "Windows":
-        pack_zip(pkg_dir, cfg["artifact"])
-    else:
-        pack_tar_gz(pkg_dir, cfg["artifact"])
+    cfg.pack(pkg_dir, cfg.artifact)
 
-    print(f"Packaged: {cfg['artifact']}")
-    print(f"SHA256:   {sha256_file(cfg['artifact'])}")
+    print(f"Packaged: {cfg.artifact}")
+    print(f"SHA256:   {sha256_file(cfg.artifact)}")
 
     # 4. Optional upload via gh
     if args.upload:
-        run(["gh", "release", "upload", args.tag, str(cfg["artifact"]), "--clobber"])
-        print(f"Uploaded {cfg['artifact'].name} to release {args.tag}")
+        run(["gh", "release", "upload", args.tag, str(cfg.artifact), "--clobber"])
+        print(f"Uploaded {cfg.artifact.name} to release {args.tag}")
 
     return 0
 

@@ -19,6 +19,7 @@
         "lhs": "${hostSystemName}",
         "rhs": "Windows"
       },
+      "binaryDir": "${sourceDir}/build/cuda-win-test",
       "cacheVariables": {
         "NT1_CUDA": "ON",
         "NT1_CUDA_ARCH": "sm_89",
@@ -27,16 +28,9 @@
     },
     {
       "name": "windows-cuda-release",
-      "inherits": "windows",
-      "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Windows"
-      },
+      "inherits": "windows-cuda",
       "binaryDir": "${sourceDir}/build/rel-cuda-win",
       "cacheVariables": {
-        "NT1_CUDA": "ON",
-        "NT1_CUDA_ARCH": "sm_89",
         "BUILD_TESTING": "OFF"
       }
     },
@@ -59,18 +53,9 @@
     },
     {
       "name": "linux-cuda-release",
-      "generator": "Ninja",
-      "condition": {
-        "type": "equals",
-        "lhs": "${hostSystemName}",
-        "rhs": "Linux"
-      },
+      "inherits": "linux-cuda",
       "binaryDir": "${sourceDir}/build/rel-cuda-linux",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "JUCE_DIR": "${sourceDir}/build/JUCE",
-        "NT1_CUDA": "ON",
-        "NT1_CUDA_ARCH": "sm_89",
         "BUILD_TESTING": "OFF"
       }
     }
