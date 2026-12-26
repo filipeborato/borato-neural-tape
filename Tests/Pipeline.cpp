@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <filesystem>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -15,6 +16,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#elif defined(__linux__)
+#include <time.h>
 #endif
 
 namespace
@@ -113,6 +116,11 @@ double processCpuSeconds()
     GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user);
     const auto ticks = [](FILETIME t) { return (uint64_t(t.dwHighDateTime) << 32) + t.dwLowDateTime; };
     return double(ticks(kernel) + ticks(user)) * 1e-7;
+#elif defined(__linux__)
+    timespec ts{};
+    if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts) == 0)
+        return double(ts.tv_sec) + double(ts.tv_nsec) * 1e-9;
+    return 0;
 #else
     return 0;
 #endif
@@ -325,6 +333,8 @@ bool checkPipeline()
         return true;
     if (std::getenv("NT1_BURST"))
     {
+        std::error_code ec;
+        std::filesystem::create_directories("build/v02/gpu", ec);
         std::ofstream out("build/v02/gpu/burst.csv");
         out << "pace,block,burst,jobs,late,switches,error,worst_ms\n";
         bool ok = true;

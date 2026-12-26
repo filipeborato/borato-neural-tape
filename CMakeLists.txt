@@ -109,16 +109,33 @@ endif()
 
 
 option(NT1_CUDA "Build experimental local CUDA backend" OFF)
+set(NT1_CUDA_ARCH "sm_89" CACHE STRING "CUDA SM architecture passed to nvcc -arch")
+set(NT1_CUDA_HOST_COMPILER "" CACHE STRING "Optional host C++ compiler passed to nvcc -ccbin")
 if(NT1_CUDA)
-    if(NOT MSVC)
-        message(FATAL_ERROR "CUDA prototype requires the tested Windows MSVC toolchain")
+    if(NOT MSVC AND NOT (UNIX AND NOT APPLE))
+        message(FATAL_ERROR "CUDA backend requires Windows (MSVC) or Linux")
     endif()
-    find_package(CUDAToolkit 13.4 REQUIRED)
-    get_filename_component(host_compiler "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    set(device "${CMAKE_CURRENT_BINARY_DIR}/NT1Cuda.lib")
+    find_package(CUDAToolkit 12.4 REQUIRED)
+    if(MSVC)
+        if(NT1_CUDA_HOST_COMPILER)
+            set(nvcc_host_args -ccbin "${NT1_CUDA_HOST_COMPILER}")
+        else()
+            get_filename_component(host_compiler "${CMAKE_CXX_COMPILER}" DIRECTORY)
+            set(nvcc_host_args -ccbin "${host_compiler}")
+        endif()
+        set(nvcc_xcompiler -Xcompiler=/MD)
+        set(device "${CMAKE_CURRENT_BINARY_DIR}/NT1Cuda.lib")
+    else()
+        set(nvcc_host_args "")
+        if(NT1_CUDA_HOST_COMPILER)
+            set(nvcc_host_args -ccbin "${NT1_CUDA_HOST_COMPILER}")
+        endif()
+        set(nvcc_xcompiler -Xcompiler=-fPIC)
+        set(device "${CMAKE_CURRENT_BINARY_DIR}/libNT1Cuda.a")
+    endif()
     add_custom_command(OUTPUT "${device}"
-        COMMAND "${CUDAToolkit_NVCC_EXECUTABLE}" --lib -O3 -std=c++20 -arch=sm_89
-            --default-stream per-thread -Xcompiler=/MD -ccbin "${host_compiler}"
+        COMMAND "${CUDAToolkit_NVCC_EXECUTABLE}" --lib -O3 -std=c++20 "-arch=${NT1_CUDA_ARCH}"
+            --default-stream per-thread ${nvcc_xcompiler} ${nvcc_host_args}
             "${CMAKE_CURRENT_SOURCE_DIR}/Source/Neural/CudaDevice.cu" -o "${device}"
         DEPENDS Source/Neural/CudaDevice.cu Source/Neural/CudaDevice.h Source/Neural/Gru.h VERBATIM)
     add_custom_target(CompileDevice DEPENDS "${device}")

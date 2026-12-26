@@ -4,14 +4,20 @@
 #include <thread>
 #include <vector>
 #ifdef NT1_CUDA
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#else
+#include <pthread.h>
+#include <sched.h>
+#endif
 #endif
 
 namespace nt1
 {
 #ifdef NT1_CUDA
+#ifdef _WIN32
 // std::this_thread::sleep_for can take 15 ms on Windows, longer than the whole delay line.
 class ShortSleep
 {
@@ -30,11 +36,34 @@ public:
         else
             Sleep(1);
     }
+    static void idle() noexcept { Sleep(5); }
 
 private:
     HANDLE timer =
         CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
 };
+
+inline void raiseWorkerPriority() noexcept
+{
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+}
+#else
+// Linux hrtimers provide microsecond sleep precision without platform waitable timers.
+class ShortSleep
+{
+public:
+    void wait() noexcept { std::this_thread::sleep_for(std::chrono::microseconds(200)); }
+    static void idle() noexcept { std::this_thread::sleep_for(std::chrono::milliseconds(5)); }
+};
+
+inline void raiseWorkerPriority() noexcept
+{
+    // Best-effort real-time priority when permitted (e.g. audio group rtprio); harmless no-op otherwise.
+    sched_param param{};
+    param.sched_priority = 10;
+    pthread_setschedparam(pthread_self(), SCHED_RR, &param);
+}
+#endif
 
 // One thread serves every plugin instance in the process and runs their batches together.
 class GpuPipeline::Worker
@@ -211,14 +240,14 @@ private:
                         {
                             ShortSleep sleep;
                             // A busy session must not keep finished batches from the audio thread.
-                            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+                            raiseWorkerPriority();
                             while (!stop.stop_requested())
                                 if (!serve())
                                 {
                                     if (serving)
                                         sleep.wait();
                                     else
-                                        Sleep(5);
+                                        ShortSleep::idle();
                                 }
                         }};
 };

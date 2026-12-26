@@ -10,6 +10,69 @@
         "JUCE_DIR": "C:/JUCE",
         "BUILD_TESTING": "ON"
       }
+    },
+    {
+      "name": "windows-cuda",
+      "inherits": "windows",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "NT1_CUDA": "ON",
+        "NT1_CUDA_ARCH": "sm_89",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "windows-cuda-release",
+      "inherits": "windows",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "binaryDir": "${sourceDir}/build/rel-cuda-win",
+      "cacheVariables": {
+        "NT1_CUDA": "ON",
+        "NT1_CUDA_ARCH": "sm_89",
+        "BUILD_TESTING": "OFF"
+      }
+    },
+    {
+      "name": "linux-cuda",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "binaryDir": "${sourceDir}/build/cuda-linux-test",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "JUCE_DIR": "${sourceDir}/build/JUCE",
+        "NT1_CUDA": "ON",
+        "NT1_CUDA_ARCH": "sm_89",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "linux-cuda-release",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "binaryDir": "${sourceDir}/build/rel-cuda-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "JUCE_DIR": "${sourceDir}/build/JUCE",
+        "NT1_CUDA": "ON",
+        "NT1_CUDA_ARCH": "sm_89",
+        "BUILD_TESTING": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -18,6 +81,28 @@
       "configurePreset": "windows",
       "configuration": "Release",
       "jobs": 6
+    },
+    {
+      "name": "cuda-windows-test",
+      "configurePreset": "windows-cuda",
+      "configuration": "Release",
+      "jobs": 6
+    },
+    {
+      "name": "cuda-windows-release",
+      "configurePreset": "windows-cuda-release",
+      "configuration": "Release",
+      "jobs": 6
+    },
+    {
+      "name": "cuda-linux-test",
+      "configurePreset": "linux-cuda",
+      "jobs": 6
+    },
+    {
+      "name": "cuda-linux-release",
+      "configurePreset": "linux-cuda-release",
+      "jobs": 6
     }
   ],
   "testPresets": [
@@ -25,6 +110,21 @@
       "name": "release",
       "configurePreset": "windows",
       "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-windows",
+      "configurePreset": "windows-cuda",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "cuda-linux",
+      "configurePreset": "linux-cuda",
       "output": {
         "outputOnFailure": true
       }
