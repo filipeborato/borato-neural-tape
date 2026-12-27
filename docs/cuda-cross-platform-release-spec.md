@@ -1,6 +1,6 @@
 # Cross-Platform CUDA Build, Test, and Release Spec (Windows & Linux)
 
-**Status:** ready-for-agent
+**Status:** implemented (Linux RTX 4060 verified and published to `v0.2.0`; Windows path preserved and covered by CLI tests)
 
 ## Problem Statement
 
