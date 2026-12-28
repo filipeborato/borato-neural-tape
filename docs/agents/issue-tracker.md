@@ -4,10 +4,10 @@ This repo follows a custom local-markdown convention inside `docs/` instead of G
 
 ## Conventions
 
-- **Specs:** versioned directly at `docs/<feature>-spec.md` (e.g., `docs/gpu-offload-spec.md`, `docs/akai-parity-spec.md`, `docs/wow-flutter-spec.md`, `docs/windows-cuda-build-spec.md`).
+- **Specs:** versioned directly at `docs/<feature>-spec.md` (e.g., `docs/gpu-offload-spec.md`, `docs/akai-parity-spec.md`, `docs/wow-flutter-spec.md`, `docs/cuda-cross-platform-release-spec.md`).
 - **Implementation tickets:** one file per ticket at `docs/tickets/<feature-slug>/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first), never a single combined file.
 - **Engineering / release logs:** `docs/v<version>-progress.md` (e.g., `docs/v0.2.0-progress.md`).
-- **Triage state:** recorded as a `**Status:** <label>` line near the top of each ticket file (see `docs/agents/triage-labels.md` for the role strings).
+- **Triage / completion state:** recorded as a `**Status:** <label>` line near the top of each ticket file using the five triage roles in `docs/agents/triage-labels.md`, or `done` once all acceptance criteria are verified and completed.
 - **Comments and updates:** appended at the bottom of the ticket file under a `## Comments` heading.
 
 ## When a skill says "publish to the issue tracker"

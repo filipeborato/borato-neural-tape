@@ -1,5 +1,9 @@
 # Borato Neural Tape NT-1
 
+## Git workflow
+
+Never commit directly to `main`. Commit work on `release` (or a feature branch) and open a pull request into `main`.
+
 ## Agent skills
 
 ### Issue tracker

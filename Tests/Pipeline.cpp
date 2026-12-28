@@ -340,7 +340,7 @@ bool checkPipeline()
         bool ok = true;
         for (auto [block, burst] : {std::pair{1024, 1}, {1024, 2}, {1024, 9}, {441, 3}, {256, 8}})
             ok = checkBursts(block, burst, out) && ok;
-        return ok;
+        return ok && bool(out);
     }
     if (std::getenv("NT1_SOAK"))
         return checkOffload();

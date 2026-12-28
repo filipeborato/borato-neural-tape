@@ -53,8 +53,6 @@ def check_linux_preflight(host_compiler: str, skip_tests: bool) -> None:
             "Install it with: sudo apt-get install -y libxi-dev libgtk-3-dev"
         )
     if host_compiler:
-        if not shutil.which(host_compiler) and not Path(host_compiler).exists():
-            raise SystemExit(f"Configured --host-compiler not found: {host_compiler}")
         return
     nvcc_out = subprocess.run(["nvcc", "--version"], text=True, capture_output=True).stdout
     gxx = shutil.which("g++")
@@ -220,6 +218,8 @@ def main() -> int:
     require_tool("cmake")
     require_tool("ctest")
     require_tool("nvcc")
+    if args.host_compiler and not shutil.which(args.host_compiler) and not Path(args.host_compiler).exists():
+        raise SystemExit(f"Configured --host-compiler not found: {args.host_compiler}")
     if cfg.preflight is not None:
         cfg.preflight(args.host_compiler, args.skip_tests)
     if args.upload:

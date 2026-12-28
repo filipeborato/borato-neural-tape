@@ -66,3 +66,8 @@ desktop.ini
 
 # REAPER waveform cache
 *.reapeaks
+
+# Generated validation audio (regenerable via ML/analyse.py and Tests/preset_harness.py)
+validation/audio/nt1.wav
+validation/audio/presets/*.wav
+!validation/audio/presets/dry_mix.wav

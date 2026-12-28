@@ -70,23 +70,43 @@
     {
       "name": "cuda-windows-test",
       "configurePreset": "windows-cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "configuration": "Release",
       "jobs": 6
     },
     {
       "name": "cuda-windows-release",
       "configurePreset": "windows-cuda-release",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "configuration": "Release",
       "jobs": 6
     },
     {
       "name": "cuda-linux-test",
       "configurePreset": "linux-cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
       "jobs": 6
     },
     {
       "name": "cuda-linux-release",
       "configurePreset": "linux-cuda-release",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
       "jobs": 6
     }
   ],
@@ -102,6 +122,11 @@
     {
       "name": "cuda-windows",
       "configurePreset": "windows-cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
@@ -110,6 +135,11 @@
     {
       "name": "cuda-linux",
       "configurePreset": "linux-cuda",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
       "output": {
         "outputOnFailure": true
       }
